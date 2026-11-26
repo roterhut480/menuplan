@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=yes">
-<title>Menüplan v7.21</title>
+<title>Menüplan v7.22</title>
 <meta name="theme-color" content="#5B7C78">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -388,7 +388,7 @@ body:has(#sc.feed.on){overflow:hidden}
 
 <!-- HOME -->
 <div class="scr on" id="sh">
-  <div class="hero"><h1>Menüplan</h1><p id="hsub">v7.21 &nbsp;·&nbsp; Deine Wochenplanung</p></div>
+  <div class="hero"><h1>Menüplan</h1><p id="hsub">v7.22 &nbsp;·&nbsp; Deine Wochenplanung</p></div>
 
   <!-- Active plan card -->
 
@@ -2956,7 +2956,7 @@ function archivEintraege() {
 }
 function archivGerichtSauber(g) {
   var c = JSON.parse(JSON.stringify(g || {}));
-  Object.keys(c).forEach(function(k) { if (k.charAt(0) === '_' && k !== '_basisPortionen' && k !== '_quellPortionen' && k !== '_fotoId' && k !== '_kompKontext') delete c[k]; });
+  Object.keys(c).forEach(function(k) { if (k.charAt(0) === '_' && k !== '_basisPortionen' && k !== '_quellPortionen' && k !== '_fotoId' && k !== '_kompKontext' && k !== '_gen') delete c[k]; });
   return c;
 }
 // Zusammenhang eines Gerichts im Komponentenplan (aufbauend): welche Komponente in welcher Menge aus welchem Gericht
@@ -4299,7 +4299,23 @@ function readAnthropicStream(response, onProgress) {
 // eigenes messages-Array. Frueher ging die Fotoanalyse an callWorker() vorbei
 // und hatte dadurch weder Streaming noch Zeitueberschreitung, Wiederholung
 // oder Diagnose.
-function callWorker(kind, message, maxTokens, opts, model, onProgress, messagesOverride, onRetry) {
+// Erzeugungsprotokoll (seit v7.22): Mit jedem erzeugten Plan, Rezept und Ersatzgericht wird gespeichert, WOMIT
+// es entstanden ist - sonst laesst sich ein Ergebnis spaeter nicht beurteilen. Gespeichert wird bewusst nicht
+// der volle Systemprompt (4-9 KB je Aufruf; ein Verlauf wuerde damit ueber die 1-MB-Grenze der GitHub-
+// Inhalts-API wachsen), sondern alles, woraus er sich exakt neu bilden laesst: Worker-Version, Aufrufart,
+// Optionen, Nachricht - dazu Hash und Laenge des tatsaechlich gesendeten Prompts als Gegenprobe.
+var APP_VERSION = 'v7.22';
+var GEN_MSG_MAX = 3000;
+function genOptsKompakt(o) {
+  var k = {};
+  for (var f in (o || {})) {
+    if (f === 'komponenten') k.komponenten = { herstellt: ((o.komponenten || {}).herstellt || []).length, verwendet: ((o.komponenten || {}).verwendet || []).length };
+    else if (f === 'gerichteListe') k.gerichteListe = (o.gerichteListe || []).length;
+    else k[f] = o[f];
+  }
+  return k;
+}
+function callWorker(kind, message, maxTokens, opts, model, onProgress, messagesOverride, onRetry, info) {
   var s = getSession();
   var h = withMpAuth({ 'Content-Type': 'application/json' });
   var _p = {
@@ -4312,8 +4328,27 @@ function callWorker(kind, message, maxTokens, opts, model, onProgress, messagesO
   if (messagesOverride) _p.messages = messagesOverride; else _p.message = message;
   var payload = JSON.stringify(_p);
   var limitErhoeht = false;          // Token-Limit wird nur EINMAL automatisch angehoben
+  var anzVersuche = 0;
+  function protokollieren(r) {
+    if (!info) return;
+    var hd = function(n) { try { return r.headers.get(n); } catch (e) { return null; } };
+    info.t = new Date().toISOString();
+    info.app = APP_VERSION;
+    info.worker = hd('X-MP-Worker');
+    info.kind = kind;
+    info.model = hd('X-MP-Model') || _p.model;
+    info.maxTokens = _p.max_tokens;
+    if (limitErhoeht) info.tokenRetry = true;
+    info.versuche = anzVersuche;
+    info.opts = genOptsKompakt(_p.opts);
+    info.msg = String(message || '').slice(0, GEN_MSG_MAX);
+    if (messagesOverride) info.mitBild = true;
+    var ph = hd('X-MP-Prompt');
+    info.prompt = ph ? { hash: ph, laenge: parseInt(hd('X-MP-Prompt-Len'), 10) || null } : null;
+  }
 
   function attempt() {
+    anzVersuche++;
     var ctrl = (typeof AbortController === 'function') ? new AbortController() : null;
     var timer = null;
     var phase = 'kopfzeilen';               // 'kopfzeilen' -> 'stream'
@@ -4338,6 +4373,7 @@ function callWorker(kind, message, maxTokens, opts, model, onProgress, messagesO
         kopfzeilenNachMs: Date.now() - t0
       };
       if (r.status === 401) { disarm(); throw new Error('Nicht angemeldet oder Zugangsdaten ungültig.'); }
+      protokollieren(r);
       if (!gestreamt) {
         // Alter Worker oder Fehlerantwort: als JSON lesen, Kopfzeilen sind da.
         disarm();
@@ -4735,7 +4771,8 @@ function goSuggest() {
           'Gericht mit Hauptbestandteil und Beilage (z.B. "Penne mit Tomatensauce"); die Komponente wird nur ZUSAETZLICH in groesserer Menge gekocht.';
       }
     }
-    return callWorker('overview', msg + _zusatz, 2000)
+    var genUe = {};
+    return callWorker('overview', msg + _zusatz, 2000, undefined, undefined, undefined, undefined, undefined, genUe)
       .then(function(raw) {
           var parsed = parseJSON(raw);
           var validErr = validateOverview(parsed, G.n, expectedCookingTags);
@@ -4773,6 +4810,8 @@ function goSuggest() {
           }
 
           sugs[0].id = id;
+          genUe.korrektur = grund || null; genUe.wiederholung = !!istWiederholung;
+          sugs[0]._gen = genUe;
           // Beginnt das Plan-Fenster nicht am Montag (z.B. Do bis Mi), merkt sich der
           // Vorschlag den ersten Wochentag und ordnet seine Gerichte nach Datum.
           setzeFensterTag(sugs[0], (G.sugWoche && G.sugWoche.woche) || G.planWoche);
@@ -5184,7 +5223,8 @@ function komponentenNeuPlanen(sug, probleme) {
 }
 
 // Fragt den gemeinsamen Plan ab. Ungueltige Antworten werden EINMAL neu angefordert.
-function ladeKomponentenplan(plan, versuch) {
+function ladeKomponentenplan(plan, versuch, gen) {
+  gen = gen || {};
   var sug = plan && plan.sug;
   sichereGerichtIds(sug);
   var aktiv = aktiveGerichteChrono(sug);
@@ -5202,16 +5242,18 @@ function ladeKomponentenplan(plan, versuch) {
       return o;
     })
   };
-  return callWorker('komponenten', 'Lege den Komponentenplan fest.', 1500, opts)
+  return callWorker('komponenten', 'Lege den Komponentenplan fest.', 1500, opts, undefined, undefined, undefined, undefined, gen)
     .then(function(raw) {
       var kp = null, fehler = null;
       try { kp = normalisiereKomponentenplan(parseJSON(raw)); } catch (pe) { fehler = 'Die Antwort war kein gültiges JSON.'; }
       if (!fehler) fehler = kp ? pruefeKomponentenplan(kp, sug) : 'Antwort enthielt keinen Komponentenplan.';
       if (fehler) { var e = new Error('Komponentenplan ungültig: ' + fehler); e.validierung = true; throw e; }
+      gen.korrektur = versuch ? 'Komponentenplan ungültig, zweiter Versuch' : null;
+      if (plan && plan.sug) plan.sug._genKomp = gen;
       return kp;
     })
     .catch(function(e) {
-      if (e && e.validierung && !versuch) return ladeKomponentenplan(plan, 1);
+      if (e && e.validierung && !versuch) return ladeKomponentenplan(plan, 1, {});
       throw e;
     });
 }
@@ -5376,7 +5418,9 @@ function rezeptTokenBudget(basis, modus) {
   return modus === 'optional' ? Math.round(basis * 1.5) : basis;
 }
 
-function ladeVollrezeptFuerGericht(g, modus, plan, versuch, zeitKorrektur) {
+function ladeVollrezeptFuerGericht(g, modus, plan, versuch, zeitKorrektur, vorKorr) {
+  var korr = vorKorr || [];
+  var gen = {};
   var msg = 'Erzeuge die vollständigen Kochschritte.';
   var extra = { dishes: gerichtBeschreibung(g), tag: g.tag };
   // Zeitvorgabe des Tages aus dem Plan des Gerichts (nicht aus einem offenen Entwurf).
@@ -5384,7 +5428,7 @@ function ladeVollrezeptFuerGericht(g, modus, plan, versuch, zeitKorrektur) {
   if (lim) extra.zeitLimit = lim;
   if (lim && zeitKorrektur) extra.zeitKorrektur = zeitKorrektur;
   var opts = plan ? planOpts(plan, g, extra) : extra;
-  return callWorker('full', msg, rezeptTokenBudget(6000, opts.modus), opts, undefined, undefined)
+  return callWorker('full', msg, rezeptTokenBudget(6000, opts.modus), opts, undefined, undefined, undefined, undefined, gen)
     .then(function(raw) {
       var parsed = parseJSON(raw);
       var validationError = validateFullRecipe(parsed, [g.tag], modus);
@@ -5394,17 +5438,18 @@ function ladeVollrezeptFuerGericht(g, modus, plan, versuch, zeitKorrektur) {
       // Rolle im Komponentenplan pruefen, BEVOR das Rezept uebernommen wird.
       var rollenFehler = pruefeKomponentenRezept(match, opts.komponenten);
       if (rollenFehler) {
-        if (!versuch) return ladeVollrezeptFuerGericht(g, modus, plan, 1, zeitKorrektur);
+        if (!versuch) return ladeVollrezeptFuerGericht(g, modus, plan, 1, zeitKorrektur, korr.concat(['rolle: ' + rollenFehler]));
         throw new Error(rollenFehler);
       }
       // Zeitvorgabe pruefen, BEVOR das Rezept uebernommen wird: einmal mit Korrekturhinweis
       // neu anfordern, danach ehrlich markieren statt es still als passend zu speichern.
       var ueber = zeitUeberschreitung(match, lim);
       if (ueber && !zeitKorrektur) {
-        return ladeVollrezeptFuerGericht(g, modus, plan, versuch, { min: ueber.min, max: lim.max });
+        return ladeVollrezeptFuerGericht(g, modus, plan, versuch, { min: ueber.min, max: lim.max }, korr.concat(['zeit: ' + ueber.min + ' Min. > ' + lim.max]));
       }
       uebernimmVollrezept(g, match);
       if (ueber) g._zeitAbweichung = ueber; else delete g._zeitAbweichung;
+      gen.korrekturen = korr; g._gen = gen;
       validateIngredients([g]);
     });
 }
@@ -6561,6 +6606,78 @@ function normSchritt(r) {
   };
 }
 
+// ─── SCHRITTE ZUSAMMENFASSEN / ENTDOPPELN (v7.22) ───────────
+// Reine Vorbereitungsschritte (schneiden, schaelen, abmessen ...), die direkt aufeinander folgen,
+// werden im Kochmodus EIN Schritt: spaeter wird ohnehin alles gemeinsam verarbeitet.
+// Nur wenn sicher: kein Timer, keine Kontrolle, kein Parallel-Hinweis, gleiche Ablage.
+var VORBEREITUNG_WORTE = /(vorbereit|schneid|schäl|schael|hack|würfel|wuerfel|wasch|putz|rüst|ruest|abmess|bereitstell|raspel|reib|abtropf|abspül|abspuel|abgiess|abgieß|pressen|zerkleiner|halbier|entkern|abzieh|in scheiben|in streifen|in stücke)/;
+var HITZE_WORTE = /(\bbrat|anbrat|erhitz|\bkoch|köchel|koechel|\bgare?n\b|\bgart\b|\bback|röst|roest|dünst|duenst|schmor|frittier|vorheiz|aufkoch|ablösch|abloesch|rühr|ruehr|vermisch|vermeng|mixen|pürier|puerier|einfrier|portionier|anrichten|servier)/;
+function istReineVorbereitung(st) {
+  if (!st || st.timer_min > 0 || st.parallel) return false;
+  if (st.kontrolle && !kontrolleRedundant(st)) return false;
+  var t = (alsText(st.titel) + ' ' + alsText(st.text)).toLowerCase();
+  return VORBEREITUNG_WORTE.test(t) && !HITZE_WORTE.test(t);
+}
+var TITEL_VERB = /^(.+?)\s+(vorbereiten|schneiden|schälen|hacken|würfeln|waschen|abmessen|rüsten|putzen)$/i;
+function titelZusammen(a, b) {
+  var ra = TITEL_VERB.exec(alsText(a).trim()), rb = TITEL_VERB.exec(alsText(b).trim());
+  if (ra && rb && ra[2].toLowerCase() === rb[2].toLowerCase()) {
+    var teile = (ra[1] + ' und ' + rb[1]).split(/\s*,\s*|\s+und\s+/).filter(function(x) { return x; });
+    if (teile.length <= 4) return teile.slice(0, -1).join(', ') + ' und ' + teile[teile.length - 1] + ' ' + ra[2].toLowerCase();
+  }
+  return 'Zutaten vorbereiten';
+}
+var SCHRITT_FELDER = ['titel', 'text', 'kontrolle', 'ablage', 'parallel'];
+function schrittVerweise(st) {
+  var out = [];
+  SCHRITT_FELDER.forEach(function(f) { alsText(st[f]).replace(/schritte?\s*(\d+)/gi, function(m, n) { out.push(parseInt(n, 10)); return m; }); });
+  return out;
+}
+// Fasst aufeinanderfolgende reine Vorbereitungsschritte zusammen. Verweise im Text ("aus Schritt 2")
+// werden auf die neue Nummerierung umgeschrieben; bei Unklarem (Bereiche wie "Schritt 2 und 3",
+// Nummer ausserhalb, Verweise bei zwei Varianten) bleibt die Liste unveraendert.
+function schritteZusammenfassen(liste, beide) {
+  var gruppen = [];
+  liste.forEach(function(st, i) {
+    var l = gruppen[gruppen.length - 1];
+    var lk = l && liste[l[l.length - 1]];
+    if (lk && istReineVorbereitung(lk) && istReineVorbereitung(st) && alsText(lk.ablage) === alsText(st.ablage)) l.push(i);
+    else gruppen.push([i]);
+  });
+  if (gruppen.length === liste.length) return liste;
+  var alle = liste.map(function(st) { return SCHRITT_FELDER.map(function(f) { return alsText(st[f]); }).join(' '); }).join(' ');
+  var hatVerweis = /schritte?\s*\d/i.test(alle);
+  if (hatVerweis) {
+    if (beide) return liste;
+    if (/schritte?\s*\d+\s*(?:-|–|und|,|bis|\/|oder)\s*\d/i.test(alle)) return liste;
+    var ausserhalb = liste.some(function(st) { return schrittVerweise(st).some(function(n) { return n < 1 || n > liste.length; }); });
+    if (ausserhalb) return liste;
+  }
+  var neuNr = {};
+  gruppen.forEach(function(g, gi) { g.forEach(function(i) { neuNr[i + 1] = gi + 1; }); });
+  var out = gruppen.map(function(g) {
+    var l = liste[g[0]];
+    for (var k = 1; k < g.length; k++) {
+      var st = liste[g[k]];
+      l.titel = titelZusammen(l.titel, st.titel);
+      l.text = (alsText(l.text) + ' ' + alsText(st.text)).trim();
+      l.zs = (l.zs || []).concat(st.zs || []);
+      st.zubehoer.forEach(function(z) { if (l.zubehoer.indexOf(z) < 0) l.zubehoer.push(z); });
+    }
+    return l;
+  });
+  if (hatVerweis) out.forEach(function(st) {
+    SCHRITT_FELDER.forEach(function(f) {
+      if (st[f]) st[f] = alsText(st[f]).replace(/(schritte?\s*)(\d+)/gi, function(m, pre, n) { return pre + (neuNr[parseInt(n, 10)] || n); });
+    });
+  });
+  return out;
+}
+var EINFRIER_WORTE = /(einfrier|tiefkühl|tiefkuehl|gefrierbeh|gefrierdose)/i;
+function schrittDecktEinfrierenAb(list) {
+  return list.some(function(st) { return EINFRIER_WORTE.test(alsText(st.titel) + ' ' + alsText(st.text)); });
+}
+
 function buildSteps(g) {
   var st = [];
   // Hier ausdruecklich die echten Arrays verwenden, NICHT rezeptSchritte():
@@ -6569,20 +6686,30 @@ function buildSteps(g) {
   var vegi = Array.isArray(g.schritte_vegi) ? g.schritte_vegi : [];
   var fleisch = Array.isArray(g.schritte_fleisch) ? g.schritte_fleisch : [];
   var beide = vegi.length > 0 && fleisch.length > 0;
-  for (var i = 0; i < vegi.length; i++) {
-    var nv = normSchritt(vegi[i]);
-    st.push({ type: beide ? 'v' : 'vo', titel: nv.titel, text: nv.text, timer_min: nv.timer_min, zs: nv.zs,
-      zubehoer: nv.zubehoer, kontrolle: nv.kontrolle, parallel: nv.parallel, ablage: nv.ablage });
-  }
-  for (var i = 0; i < fleisch.length; i++) {
-    var nf = normSchritt(fleisch[i]);
-    st.push({ type: beide ? 'f' : 'fo', titel: nf.titel, text: nf.text, timer_min: nf.timer_min, zs: nf.zs,
-      zubehoer: nf.zubehoer, kontrolle: nf.kontrolle, parallel: nf.parallel, ablage: nf.ablage });
-  }
-  if (G.reste && g.prep_next && g.prep_next.length) st.push({ type: 'p', text: g.prep_next.join('\n'), timer_min: 0, zs: [], ml: true, zubehoer: [], kontrolle: '', parallel: '' });
-  if (G.freeze && g.einfrieren && g.einfrieren.length) st.push({ type: 'fr', text: g.einfrieren.join('\n'), timer_min: 0, zs: [], ml: true, zubehoer: [], kontrolle: '', parallel: '' });
-  if (g.tipp) st.push({ type: 't', text: g.tipp, timer_min: 0, zs: [], zubehoer: [], kontrolle: '', parallel: '' });
+  var nv = vegi.map(normSchritt), nf = fleisch.map(normSchritt);
+  nv = schritteZusammenfassen(nv, beide); nf = schritteZusammenfassen(nf, beide);
+  nv.forEach(function(n) {
+    st.push({ type: beide ? 'v' : 'vo', titel: n.titel, text: n.text, timer_min: n.timer_min, zs: n.zs,
+      zubehoer: n.zubehoer, kontrolle: n.kontrolle, parallel: n.parallel, ablage: n.ablage });
+  });
+  nf.forEach(function(n) {
+    st.push({ type: beide ? 'f' : 'fo', titel: n.titel, text: n.text, timer_min: n.timer_min, zs: n.zs,
+      zubehoer: n.zubehoer, kontrolle: n.kontrolle, parallel: n.parallel, ablage: n.ablage });
+  });
+  var kochschritte = nv.concat(nf);
+  if (G.reste && g.prep_next && g.prep_next.length) st.push({ type: 'p', titel: 'Für morgen vorbereiten', text: g.prep_next.join('\n'), timer_min: 0, zs: [], ml: true, zubehoer: [], kontrolle: '', parallel: '' });
+  // Steht das Einfrieren schon in einem Kochschritt, kein zweiter Schritt mit demselben Inhalt.
+  if (G.freeze && g.einfrieren && g.einfrieren.length && !schrittDecktEinfrierenAb(kochschritte)) st.push({ type: 'fr', titel: 'Einfrieren', text: g.einfrieren.join('\n'), timer_min: 0, zs: [], ml: true, zubehoer: [], kontrolle: '', parallel: '' });
+  // Der Tipp ist KEIN Kochschritt: er steht vor dem Kochen in der Zutatenuebersicht (siehe tippBoxHtml),
+  // denn Alternativen (z.B. Zutat ersetzen) bringen am Ende nichts mehr.
   return st;
+}
+function tippBoxHtml(g) {
+  var t = alsText(g && g.tipp).trim();
+  if (!t) return '';
+  return '<div id="cook-tipp" style="background:#FFF3E3;border-left:3px solid #f9a825;padding:10px 12px;border-radius:0 8px 8px 0;margin-bottom:16px">' +
+    '<div style="font-size:11px;font-weight:700;color:#7d5a00;margin-bottom:4px">TIPP</div>' +
+    '<div style="font-size:13px;color:#7d5a00;line-height:1.5">' + esc(t) + '</div></div>';
 }
 
 var G_cook_port = 2;
@@ -7179,6 +7306,7 @@ function showIngOverview(g) {
     '<div style="background:#f9f9f9;border-radius:var(--r);padding:0 12px;margin-bottom:16px;border:.5px solid var(--bdr)">' +
     '<div style="font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--gr3);padding:10px 0 6px">' + (kompBox ? 'Zusätzlich einzukaufende Zutaten' : 'Zutaten') + '</div>' +
     rows + '</div>' +
+    tippBoxHtml(g) +
     '<div id="cook-kap-ueb"></div>' +
     kochutensilienHtml(g) +
     '<div style="font-size:12px;color:var(--blu);background:var(--bll);border-radius:8px;padding:10px 12px;margin-bottom:16px;border:.5px solid #90caf9">Alle Zutaten bereitstellen und abmessen bevor du anfängst.</div>' +
@@ -9195,6 +9323,7 @@ function setActivePlanAndGo(weekStartIso) {
     weekStart: weekStartIso,             // erster Tag des 7-Tage-Fensters (meist ein Montag)
     einkaufstag: G.einkaufstag || 'Mo',   // separat: nur Frische-/Promptlogik
     saved: new Date().toLocaleDateString('de-CH'),
+    savedIso: new Date().toISOString(), app: APP_VERSION,   // Erzeugungsprotokoll: wann und mit welcher App-Version aktiviert
     bringImportedAt: null, bringItemCount: 0,
     sugsAll: G.sugs, sugsPartial: G.sugsPartial
   };
@@ -10229,7 +10358,8 @@ function generateReplace() {
   var repKorrigiert = false;
   function repAnfrage(korrektur) {
   var o = korrektur ? Object.assign({}, repOpts, { zeitKorrektur: korrektur }) : repOpts;
-  callWorker('replace', msg, rezeptTokenBudget(5000, o.modus), o)
+  var repGen = {};
+  callWorker('replace', msg, rezeptTokenBudget(5000, o.modus), o, undefined, undefined, undefined, undefined, repGen)
     .then(function(raw) {
       if (veraltet()) return;
       // Zu lang fuer den Zeitrahmen des Tages: einmal mit Korrekturhinweis neu anfordern.
@@ -10258,6 +10388,8 @@ function generateReplace() {
         if (rollenFehler) throw new Error(rollenFehler + ' Bitte nochmals generieren.');
         var repUeber = zeitUeberschreitung(ng, repLim);
         if (repUeber) ng._zeitAbweichung = repUeber; else delete ng._zeitAbweichung;
+        repGen.wunsch = hint || null; repGen.grund = (G_rep.tags || []).slice(); repGen.korrigiert = repKorrigiert;
+        ng._gen = repGen;
         G_rep.newGericht = ng;
         $('rep-name').textContent = ng.abend;
         $('rep-meta').textContent =
@@ -12732,6 +12864,7 @@ function verarbeiteEinzelrezeptAntwort(raw, ctx) {
   if (fotoValidationError) throw new Error(fotoValidationError);
   rezept.quelle = ctx ? ctx.modus : ((G_fotoModus === 'text') ? 'text' : 'foto');
   rezept.portionen = ctx ? ctx.portionen : (G_foto.portionen || 2);       // Mengen gelten fuer genau diese Portionszahl
+  if (ctx && ctx.gen) rezept._gen = ctx.gen;                                // womit dieses Rezept erzeugt wurde
   G_foto.portionen = rezept.portionen;
   try { setFotoP(rezept.portionen); } catch (e) {}
   renderFotoRezept(rezept);
@@ -12779,6 +12912,7 @@ function analyzeEinzelrezeptText() {
   var ctx = fotoAnfrageStarten();
   var msg = 'Erstelle ein vollständiges Rezept für "' + beschreibung + '" für ' + p + ' Personen. ' +
     'Gib alle Zutaten mit genauen Mengen an. Schritte detailliert.' + (hint ? ' Hinweis: ' + hint + '.' : '');
+  var genE = { wunsch: hint || null, beschreibung: beschreibung }; if (ctx) ctx.gen = genE;
   callWorker('einzelrezept', msg, rezeptTokenBudget(6000, currentOpts().modus), currentOpts(), 'claude-sonnet-5', function(teil) {
     var el = $('foto-load');
     if (el && teil) {
@@ -12789,7 +12923,7 @@ function analyzeEinzelrezeptText() {
         el.appendChild(z); }
       z.textContent = 'Rezept wird erstellt… ' + teil.length + ' Zeichen';
     }
-  }, null, zeigeEinzelrezeptWiederholung)
+  }, null, zeigeEinzelrezeptWiederholung, genE)
   .then(function(raw) { return verarbeiteEinzelrezeptAntwort(raw, ctx); })
   .catch(function(e) { zeigeEinzelrezeptFehler(e, ctx); });
 }
@@ -12808,6 +12942,7 @@ function analyzeFoto(){
   // Ueber callWorker(): damit gelten Streaming, Leerlauf-Frist, mehrere
   // Wiederholungsversuche bei Verbindungsabbruch und die Diagnose in der
   // Fehlermeldung auch fuer die Fotoanalyse.
+  var genF = { wunsch: hint || null }; if (ctx) ctx.gen = genF;
   callWorker('photo', msg, 6000, currentOpts(), 'claude-sonnet-5', function(teil) {
     var el = $('foto-load');
     if (el && teil) {
@@ -12818,7 +12953,7 @@ function analyzeFoto(){
         el.appendChild(z); }
       z.textContent = 'Rezept wird gelesen… ' + teil.length + ' Zeichen';
     }
-  }, bildNachricht, zeigeEinzelrezeptWiederholung)
+  }, bildNachricht, zeigeEinzelrezeptWiederholung, genF)
   .then(function(raw) { return verarbeiteEinzelrezeptAntwort(raw, ctx); })
   .catch(function(e) { zeigeEinzelrezeptFehler(e, ctx); });
 }
@@ -13031,7 +13166,7 @@ function startFotoCook(){
   G_cook_port = G_cook_base_port;
   G_cook_zutaten = r.zutaten || [];
   if($('ctit'))$('ctit').textContent=r.name||'Foto-Rezept';
-  var fakeGericht={abend:r.name||'Foto-Rezept',mittag_nächster_tag:null,utensilien:r.utensilien,zutaten:r.zutaten||[],zeit_aktiv:r.zeit_aktiv||'',zeit_total:r.zeit_total||''};
+  var fakeGericht={abend:r.name||'Foto-Rezept',mittag_nächster_tag:null,utensilien:r.utensilien,zutaten:r.zutaten||[],zeit_aktiv:r.zeit_aktiv||'',zeit_total:r.zeit_total||'',tipp:r.tipp||''};
   showIngOverview(fakeGericht); go('sc');
   if(navigator.wakeLock){navigator.wakeLock.request('screen').then(function(lock){G._wakeLock=lock;}).catch(function(){});}
 }
