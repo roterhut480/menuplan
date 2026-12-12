@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=yes">
-<title>Menüplan v7.24</title>
+<title>Menüplan v7.25</title>
 <meta name="theme-color" content="#5B7C78">
 <!-- Die App hat nur ein helles Farbschema. Ohne diese Angabe dunkeln Android-Browser (Auto-Dark/Force-Dark) die Seite selbst ab
      und rechnen Farben um: gewaehlte und nicht gewaehlte Knoepfe sahen dann fast gleich aus (v7.23). -->
@@ -393,7 +393,7 @@ body:has(#sc.feed.on){overflow:hidden}
 
 <!-- HOME -->
 <div class="scr on" id="sh">
-  <div class="hero"><h1>Menüplan</h1><p id="hsub">v7.24 &nbsp;·&nbsp; Deine Wochenplanung</p></div>
+  <div class="hero"><h1>Menüplan</h1><p id="hsub">v7.25 &nbsp;·&nbsp; Deine Wochenplanung</p></div>
 
   <!-- Active plan card -->
 
@@ -4322,7 +4322,7 @@ function readAnthropicStream(response, onProgress) {
 // der volle Systemprompt (4-9 KB je Aufruf; ein Verlauf wuerde damit ueber die 1-MB-Grenze der GitHub-
 // Inhalts-API wachsen), sondern alles, woraus er sich exakt neu bilden laesst: Worker-Version, Aufrufart,
 // Optionen, Nachricht - dazu Hash und Laenge des tatsaechlich gesendeten Prompts als Gegenprobe.
-var APP_VERSION = 'v7.24';
+var APP_VERSION = 'v7.25';
 var GEN_MSG_MAX = 3000;
 function genOptsKompakt(o) {
   var k = {};
@@ -6142,7 +6142,7 @@ function updateTransferStatusUI() {
     box.style.borderColor = '#B8D5C4';
     box.style.color = '#4F8067';
     box.innerHTML = '✅ <span id="einkauf-transfer-text">' +
-      (count ? count + ' Artikel' : 'Liste') + ' übertragen am ' + plan.bringImportedAt + '.</span>';
+      (count ? count + ' Artikel' : 'Liste') + ' übertragen ' + (plan.bringImportedAt === BRING_ZEIT_FRUEHER ? 'früher' : 'am ' + plan.bringImportedAt) + '.</span>';
     box.style.display = 'block';
   } else if (plan && plan.bringImportedAt && plan.bringStale) {
     box.style.background = '#FFF3E3';
@@ -9071,7 +9071,42 @@ function markEinkaufDone(itemCount, namen, listUuid) {
   updateTransferStatusUI();
   updateEinkaufAnsicht();      // Liste einklappen, Kreise ausblenden
   saveToGH(G.activePlan);
+  // v7.25: Die Markierung auch im Verlaufs-Snapshot festhalten (bisher nur der Status). Der Snapshot dient als zweite Kopie.
+  updateHistoryEntryPlan(G.activePlan);
   updateHistoryStatus(G.activePlan, 'einkauf');
+}
+
+// v7.25: Fehlt dem aktiven Plan die Bring!-Markierung, der Verlauf weiss aber von einer Uebertragung, wird sie daraus
+// wiederhergestellt. Der Verlaufsstatus 'einkauf' setzt ausschliesslich markEinkaufDone(); ein Snapshot mit Markierung
+// liefert Zeitpunkt und Anzahl. Gibt es nur den Status, wird KEIN Zeitpunkt erfunden ('frueher', Artikelzahl unbekannt).
+var BRING_ZEIT_FRUEHER = 'früher';
+var G_bringHeilGeprueft = '';
+function bringMarkerAusVerlaufHerstellen() {
+  var p = G.activePlan;
+  if (!p || !p.sug || !p.planId || p.bringImportedAt || G.fotoImport) return false;
+  var roh = localStorage.getItem(userKey('local_history')) || '[]';
+  var key = p.planId + '|' + roh.length;
+  if (G_bringHeilGeprueft === key) return false;        // schon geprueft, Verlauf unveraendert
+  G_bringHeilGeprueft = key;
+  var hist; try { hist = JSON.parse(roh); } catch (e) { return false; }
+  var idx = findHistoryEntryIndex(hist, p);
+  if (idx < 0) return false;
+  var e = hist[idx], snap = e.plan && e.plan.planId === p.planId ? e.plan : null;
+  if (snap && snap.bringImportedAt) {
+    p.bringImportedAt = snap.bringImportedAt;
+    p.bringItemCount = snap.bringItemCount;
+    if (Array.isArray(snap.bringItems)) { p.bringItems = snap.bringItems; p.bringListUuid = snap.bringListUuid || ''; }
+    p.bringStale = !!snap.bringStale;
+  } else if (e.status === 'einkauf') {
+    p.bringImportedAt = BRING_ZEIT_FRUEHER;
+    p.bringItemCount = null;          // unbekannt: Anzeige nutzt dann die aktuelle Artikelzahl, nie "alles vorhanden"
+    p.bringStale = false;
+  } else return false;
+  p.einkaufDone = true;
+  try { localStorage.setItem(userKey('active_plan'), JSON.stringify(p)); } catch (er) {}
+  saveToGH(p);
+  updateHistoryEntryPlan(p);
+  return true;
 }
 // ─── EINKAUFSSTATUS AUS BRING! ──────────────────────────────
 // Bring! trennt "zu kaufen" (purchase) von "zuletzt gekauft" (recently). Was von der App uebertragen wurde und
@@ -9230,9 +9265,26 @@ var G_ladeRezepte = false;   // waehrend goWeek() laeuft: nicht befoerdern
 
 function befoerdereWochenplan() {
   if (G_ladeRezepte) return false;   // sonst wechselt der Plan unter dem Ladevorgang weg
+  // v7.25: Waehrend des Cloud-Abgleichs nicht befoerdern. Der Verlauf kommt vor dem aktiven Plan an; ein Verlaufs-Snapshot
+  // darf nie an die Stelle des aktiven Plans treten, solange dessen Cloud-Stand noch unterwegs ist.
+  if (typeof G_syncLaeuft !== 'undefined' && G_syncLaeuft) return false;
   var heute = new Date();
   var montag = isoDateLocal(mondayOf(heute));
   var aktiv = G.activePlan;
+  // v7.25: Hat dieses Geraet noch keinen aktiven Plan im Arbeitsspeicher, liegt aber einer im lokalen Speicher (z. B. gerade
+  // aus der Cloud geholt, neues Geraet, nach erneutem Anmelden), gilt DER - nicht ein Verlaufs-Snapshot. Der Snapshot kennt
+  // spaetere Aenderungen (etwa die Bring!-Uebertragung) nicht und hat frueher den Cloud-Plan damit ueberschrieben.
+  // (Nur wenn dieser Plan die laufende Woche abdeckt; ein vergangener oder kuenftiger Plan wird wie bisher ersetzt.)
+  if (!aktiv || !aktiv.sug) {
+    try {
+      var gespeichert = JSON.parse(localStorage.getItem(userKey('active_plan')) || 'null');
+      var tomb = syncLokalLesen('plan-geloescht.json') || {};
+      if (gespeichert && gespeichert.sug && !gespeichert.cleared && !(gespeichert.planId && tomb[gespeichert.planId]) && wocheEnthaelt(gespeichert.weekStart, heute)) {
+        normalizeMittagFeld(gespeichert.sug);
+        G.activePlan = aktiv = gespeichert;
+      }
+    } catch (e) {}
+  }
   if (aktiv && aktiv.sug && wocheEnthaelt(aktiv.weekStart, heute)) return false;   // alles gut
   var richtig = planImVerlaufFuerDatum(heute);
   if (!richtig) return false;                                   // nichts zu befoerdern
@@ -11163,6 +11215,7 @@ function updateDashboard() {
   if ($('dash-no-plan')) $('dash-no-plan').style.display = hasPlan ? 'none' : 'block';
   if ($('dash-has-plan')) $('dash-has-plan').style.display = hasPlan ? 'block' : 'none';
   if (!hasPlan) return;
+  try { bringMarkerAusVerlaufHerstellen(); } catch (e) {}
   var gerichte = plan.sug.gerichte || [];
   if ($('dash-thema')) $('dash-thema').textContent = plan.sug.thema || '';
   var todayIso = isoDateLocal(new Date());
