@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=yes">
-<title>Menüplan v7.26</title>
+<title>Menüplan v7.27</title>
 <meta name="theme-color" content="#5B7C78">
 <!-- Die App hat nur ein helles Farbschema. Ohne diese Angabe dunkeln Android-Browser (Auto-Dark/Force-Dark) die Seite selbst ab
      und rechnen Farben um: gewaehlte und nicht gewaehlte Knoepfe sahen dann fast gleich aus (v7.23). -->
@@ -393,7 +393,7 @@ body:has(#sc.feed.on){overflow:hidden}
 
 <!-- HOME -->
 <div class="scr on" id="sh">
-  <div class="hero"><h1>Menüplan</h1><p id="hsub">v7.26 &nbsp;·&nbsp; Deine Wochenplanung</p></div>
+  <div class="hero"><h1>Menüplan</h1><p id="hsub">v7.27 &nbsp;·&nbsp; Deine Wochenplanung</p></div>
 
   <!-- Active plan card -->
 
@@ -4322,7 +4322,7 @@ function readAnthropicStream(response, onProgress) {
 // der volle Systemprompt (4-9 KB je Aufruf; ein Verlauf wuerde damit ueber die 1-MB-Grenze der GitHub-
 // Inhalts-API wachsen), sondern alles, woraus er sich exakt neu bilden laesst: Worker-Version, Aufrufart,
 // Optionen, Nachricht - dazu Hash und Laenge des tatsaechlich gesendeten Prompts als Gegenprobe.
-var APP_VERSION = 'v7.26';
+var APP_VERSION = 'v7.27';
 var GEN_MSG_MAX = 3000;
 function genOptsKompakt(o) {
   var k = {};
@@ -5506,6 +5506,25 @@ function rezeptTokenBudget(basis, modus) {
   return modus === 'optional' ? Math.round(basis * 1.5) : basis;
 }
 
+// v7.27: Waehrend ein Rezept laedt (1-2 Minuten), kann ein Cloud-Abgleich den aktiven Plan durch ein NEUES Objekt ersetzen
+// (syncNachMerge). Das Rezept steckt dann nur im alten Objekt und wurde frueher nie gespeichert - das Gericht galt als "fertig",
+// war aber leer. Diese Funktion uebertraegt das frisch geladene Rezept in den aktuellen Plan (nur die Rezeptfelder; Gekocht-,
+// Absage- und Foto-Stand des aktuellen Plans bleiben unberuehrt). Gibt true zurueck, wenn sie etwas uebertragen hat.
+var REZEPT_NICHT_KOPIEREN = { tag: 1, abend: 1, gid: 1, _gekocht: 1, _cancelled: 1, _fotoId: 1 };
+function rezeptInAktivenPlanUebernehmen(planId, g) {
+  var ap = G.activePlan;
+  if (!ap || !ap.sug || !Array.isArray(ap.sug.gerichte) || !planId || ap.planId !== planId) return false;
+  var ziel = ap.sug.gerichte.filter(function(x) { return g.gid ? x.gid === g.gid : x.tag === g.tag; })[0];
+  if (!ziel || ziel === g) return false;                           // gleiches Objekt: nichts zu tun
+  Object.keys(g).forEach(function(k) { if (!REZEPT_NICHT_KOPIEREN[k]) ziel[k] = g[k]; });
+  if (G.sugs && G.sel !== null && G.sugs[G.sel] && G.sugs[G.sel] !== ap.sug && G.sugs[G.sel].gerichte && ap.sug.gerichte.indexOf(ziel) >= 0) {
+    // Die Planansicht haelt ein anderes Objekt desselben Plans: dort ebenfalls nachziehen.
+    var z2 = G.sugs[G.sel].gerichte.filter(function(x) { return g.gid ? x.gid === g.gid : x.tag === g.tag; })[0];
+    if (z2 && z2 !== g && z2 !== ziel) Object.keys(g).forEach(function(k) { if (!REZEPT_NICHT_KOPIEREN[k]) z2[k] = g[k]; });
+  }
+  return true;
+}
+
 function ladeVollrezeptFuerGericht(g, modus, plan, versuch, zeitKorrektur, vorKorr) {
   var korr = vorKorr || [];
   var gen = {};
@@ -5590,6 +5609,7 @@ function nachholeFehlendeRezepteFuerPlan(planId, onFortschritt) {
         fertig++;
         // Sofort sichern: ein spaeter scheiterndes Gericht darf ein bereits
         // gelungenes nicht mit sich reissen.
+        if (istAktiv) rezeptInAktivenPlanUebernehmen(planId, g);   // v7.27: Plan wurde waehrend des Ladens ersetzt
         if (istAktiv) {
           // Direkt persistieren statt persistActivePlan() aufzurufen: dessen
           // "G.activePlan.sug = G.sugs[G.sel]"-Zeile ist fuer den normalen
@@ -5764,7 +5784,12 @@ function goWeek() {
         fertig++;
         // SOFORT sichern: ein spaeteres Scheitern eines anderen Gerichts darf
         // dieses hier nicht mit in den Abgrund reissen.
-        if (G.activePlan && G.sel !== null && G.sugs[G.sel] === sug) persistActivePlan();
+        var uebernommen = planObj && rezeptInAktivenPlanUebernehmen(planObj.planId, g);   // v7.27: Plan wurde waehrend des Ladens ersetzt
+        if (uebernommen) {
+          try { localStorage.setItem(userKey('active_plan'), JSON.stringify(G.activePlan)); } catch (x) {}
+          saveToGH(G.activePlan); updateHistoryEntryPlan(G.activePlan);
+        }
+        else if (G.activePlan && G.sel !== null && G.sugs[G.sel] === sug) persistActivePlan();
         else if (planObj && G.activePlan === planObj) {
           // Der Nutzer hat inzwischen den Entwurf gewechselt: direkt sichern, ohne G.sugs/G.sel zu beruehren.
           try { localStorage.setItem(userKey('active_plan'), JSON.stringify(G.activePlan)); } catch (x) {}
@@ -8364,7 +8389,7 @@ function baueDruckInhalt(ri) {
   return druckHtml;
 }
 
-// v7.26: Ein Gericht, dessen Rezept nie erzeugt wurde (Plan wurde teilweise aktiviert), zeigte in der Druckansicht eine leere
+// v7.26: Ein Gericht ohne gespeichertes Rezept zeigte in der Druckansicht eine leere
 // Seite - das sah aus wie geloescht. Jetzt steht dort, was los ist, mit Knopf zum Nachholen.
 function druckLeerHinweis(ri) {
   var sug = G.sugs && G.sel !== null ? G.sugs[G.sel] : null, g = sug && sug.gerichte && sug.gerichte[ri];
@@ -8373,9 +8398,10 @@ function druckLeerHinweis(ri) {
   return '<div id="druck-leer" style="padding:18px 4px">' +
     '<h2 style="font-size:20px;margin:0 0 10px">' + esc(g.abend || 'Rezept') + '</h2>' +
     '<div style="background:#FFF3E3;border:1px solid #EBC9A0;border-radius:10px;padding:14px;font-size:14px;line-height:1.5;color:#7a4f1c">' +
-    'Für dieses Gericht gibt es noch kein Rezept. Es wurde nicht gelöscht – das Rezept wurde bei der Planung nie erzeugt ' +
-    '(der Plan war nur teilweise fertig).' +
-    (aktiv ? '<button class="btn btn-red braucht-netz" onclick="druckRezeptNachholen(this,' + ri + ')" style="width:100%;margin-top:12px;font-size:14px">Fehlende Rezepte nachholen</button>'
+    'Für dieses Gericht ist kein Rezept gespeichert – es wurde bei der Planung nicht fertig erzeugt oder ging beim Speichern verloren. ' +
+    'Mit «Fehlende Rezepte nachholen» wird es neu erzeugt.' +
+    (aktiv ? '<button class="btn btn-red braucht-netz" onclick="druckRezeptNachholen(this,' + ri + ')" style="width:100%;margin-top:12px;font-size:14px">Fehlende Rezepte nachholen</button>' +
+             '<div id="druck-fehler" style="display:none;margin-top:10px;font-size:12.5px;color:#a33;word-break:break-word"></div>'
            : '<div style="margin-top:8px">Nachholen: «Rezepte» → «Menüpläne» → «Fehlende Rezepte nachholen».</div>') +
     '</div></div>';
 }
@@ -8388,10 +8414,13 @@ function druckRezeptNachholen(btn, ri) {
   }).then(function(res) {
     if (res.fehlgeschlagen.length) {
       if (btn) { btn.disabled = false; btn.textContent = 'Nochmals versuchen'; }
+      var df = $('druck-fehler');       // Grund sichtbar machen, statt nur kurz einzublenden
+      if (df) { df.style.display = 'block'; df.textContent = 'Fehlgeschlagen: ' + res.fehlgeschlagen.map(function(f) { return f.grund; }).join('; '); }
       kurzHinweis(res.erfolgreich + ' von ' + res.gesamt + ' nachgeholt, ' + res.fehlgeschlagen.length + ' weiterhin offen.');
     } else if ($('sp') && $('sp').classList.contains('on')) showPrint(ri);
   }).catch(function(err) {
     if (btn) { btn.disabled = false; btn.textContent = 'Fehlende Rezepte nachholen'; }
+    var df2 = $('druck-fehler'); if (df2) { df2.style.display = 'block'; df2.textContent = 'Fehlgeschlagen: ' + ((err && err.message) || 'unbekannt'); }
     kurzHinweis((err && err.message) || 'Nachholen fehlgeschlagen.');
   });
 }
