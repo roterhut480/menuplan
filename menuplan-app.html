@@ -3,8 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=yes">
-<title>Menüplan v7.22</title>
+<title>Menüplan v7.24</title>
 <meta name="theme-color" content="#5B7C78">
+<!-- Die App hat nur ein helles Farbschema. Ohne diese Angabe dunkeln Android-Browser (Auto-Dark/Force-Dark) die Seite selbst ab
+     und rechnen Farben um: gewaehlte und nicht gewaehlte Knoepfe sahen dann fast gleich aus (v7.23). -->
+<meta name="color-scheme" content="only light">
+<meta name="supported-color-schemes" content="light">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -12,6 +16,7 @@
 <link rel="apple-touch-icon" href="data:image/png;base64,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">
 <style>
 :root{
+  color-scheme:only light;
   --tbar-h:48px;
 
   /* ─── Farbsystem ───────────────────────────────────────────
@@ -388,7 +393,7 @@ body:has(#sc.feed.on){overflow:hidden}
 
 <!-- HOME -->
 <div class="scr on" id="sh">
-  <div class="hero"><h1>Menüplan</h1><p id="hsub">v7.22 &nbsp;·&nbsp; Deine Wochenplanung</p></div>
+  <div class="hero"><h1>Menüplan</h1><p id="hsub">v7.24 &nbsp;·&nbsp; Deine Wochenplanung</p></div>
 
   <!-- Active plan card -->
 
@@ -4209,6 +4214,19 @@ function syncIfDue(force) {
   try { syncAllFromGH(); } catch(e) { console.warn('Sync:', e && e.message); }
 }
 
+// Auch ein dauerhaft offener, sichtbarer Tab (Desktop) holt den Stand der anderen Geraete: beim Fokus und
+// alle 2 Minuten (v7.22). Vorher gab es nur den Sync beim Start und beim Zurueckkehren in den Tab - ein Tab,
+// der einfach offen blieb, zeigte z.B. "Noch nicht an Bring! uebertragen", obwohl es auf dem Handy schon geschehen war.
+// Nicht im Kochmodus, nicht offline, nicht ohne Anmeldung (syncIfDue prueft die Anmeldung und den Mindestabstand).
+function syncPeriodisch() {
+  if (document.visibilityState !== 'visible') return;
+  if (navigator.onLine === false || G_netz.probeOk === false) return;
+  if (typeof kochmodusOffen === 'function' && kochmodusOffen()) return;
+  syncIfDue(false);
+}
+window.addEventListener('focus', syncPeriodisch);
+setInterval(syncPeriodisch, 60000);
+
 // Letzte Diagnose des juengsten Aufrufs - hilft, Streaming von Nicht-Streaming
 // zu unterscheiden, ohne die Entwicklerkonsole oeffnen zu muessen.
 var G_lastCall = null;
@@ -4304,7 +4322,7 @@ function readAnthropicStream(response, onProgress) {
 // der volle Systemprompt (4-9 KB je Aufruf; ein Verlauf wuerde damit ueber die 1-MB-Grenze der GitHub-
 // Inhalts-API wachsen), sondern alles, woraus er sich exakt neu bilden laesst: Worker-Version, Aufrufart,
 // Optionen, Nachricht - dazu Hash und Laenge des tatsaechlich gesendeten Prompts als Gegenprobe.
-var APP_VERSION = 'v7.22';
+var APP_VERSION = 'v7.24';
 var GEN_MSG_MAX = 3000;
 function genOptsKompakt(o) {
   var k = {};
@@ -4462,6 +4480,25 @@ function callWorker(kind, message, maxTokens, opts, model, onProgress, messagesO
 // Konsole erzeugte bisher sechs Anfragen statt drei.
 var G_generiertGerade = false;
 
+var FLEISCH_FISCH_RX = /(^|[^a-zäöüéè])(fleisch|hack(fleisch|braten|bällchen|baellchen)|rind|schwein|poulet|huhn|hühner|huehner|hähnchen|haehnchen|chicken|geschnetzelte|speck|schinken|wurst|würstchen|wuerstchen|salami|lamm|kalb|pute|truthahn|ente|gans|schnitzel|cordon bleu|gulasch|lachs|thon|thunfisch|fisch|forelle|garnele|crevette|scampi|shrimp|dorsch|kabeljau|zander|pangasius|egli|felchen|tintenfisch|calamari|meeresfr|miesmuschel|jakobsmuschel|sardine|anchovis)/i;
+var FLEISCH_AUSNAHME_RX = /(veg|tofu|tempeh|seitan|pflanzlich|optional|wahlweise|auf wunsch|fischstäbli-frei)/i;
+function fleischWortIn(name) {
+  var n = (name === undefined || name === null) ? '' : String(name);
+  if (!n || FLEISCH_AUSNAHME_RX.test(n)) return '';
+  var m = FLEISCH_FISCH_RX.exec(n);
+  return m ? m[2] : '';
+}
+// Wo steht das fixierte Gericht im neuen Vorschlag? Am gleichen TAG (die Reihenfolge der Gerichte kann
+// sich unterscheiden). Hat der Vorschlag keine Tag-Angaben, zaehlt die alte Position.
+function fixIndexFuer(sug, f) {
+  var l = (sug && sug.gerichte) || [];
+  if (f.tag) {
+    for (var i = 0; i < l.length; i++) if (l[i] && l[i].tag === f.tag) return i;
+    return -1;
+  }
+  return f.j < l.length ? f.j : -1;
+}
+
 function goSuggest() {
   if (typeof wechselZuEntwurf === 'function') wechselZuEntwurf();   // Planung arbeitet immer auf dem Entwurf
   if (!netzGuard()) return;
@@ -4505,6 +4542,22 @@ function goSuggest() {
   $('serr').style.display = 'none';
   // Snapshot fixierter Gerichte ZUERST (vor dem Zurücksetzen von G.sel/G.sugs)
   G.fixedSnapshot = getFixedDishes();
+  var _fixHinweise = [];
+  if (G.fixedSnapshot.length && G.fixedSig && G.fixedSig !== fixSignatur()) {
+    _fixHinweise.push('Die Fixierungen wurden verworfen, weil sich Ernährungsform, Planungsart oder Woche geändert hat.');
+    G.fixedSnapshot = [];
+  } else if (G.fixedSnapshot.length) {
+    var _tageJetzt = cookingDays();
+    var _weg = G.fixedSnapshot.filter(function(f) { return _tageJetzt.indexOf(f.tag) < 0; });
+    if (_weg.length) {
+      _fixHinweise.push('Nicht mehr fixiert (der Tag wird nicht mehr gekocht): ' + _weg.map(function(f) { return (f.tag || '') + ' ' + (f.gericht.abend || ''); }).join(', ') + '.');
+      G.fixedSnapshot = G.fixedSnapshot.filter(function(f) { return _tageJetzt.indexOf(f.tag) >= 0; });
+    }
+  }
+  if (G.fixKonflikte && G.fixKonflikte.length && G.fixedSnapshot.length) _fixHinweise.push('Pro Tag kann nur ein Gericht fixiert sein – nicht übernommen: ' + G.fixKonflikte.join(', ') + '.');
+  // Alte Markierungen weg: sie gelten fuer die bisherigen Vorschlaege. Neu gesetzt werden nur die Gerichte, die wirklich uebernommen werden.
+  G.fixedDishes = {};
+  G.fixHinweise = _fixHinweise;
   G.sel = null;
   G.sugs = [];
   // Woche, fuer die diese Vorschlaege erzeugt wurden (gebunden an das Array).
@@ -4575,7 +4628,12 @@ function goSuggest() {
   if (_fixed.length) {
     msg += ' WICHTIG: Diese Gerichte sind fixiert und muessen exakt so im Plan bleiben (gleicher Tag, gleiches Gericht): ' +
       _fixed.map(function(f){ return (f.gericht.tag||'') + ': ' + (f.gericht.abend||''); }).join(', ') +
-      '. Plane die uebrigen Gerichte passend dazu.';
+      '. Plane die uebrigen Gerichte passend dazu.' +
+      // v7.24: Die Auswahl des Nutzers gilt weiter - ein fixiertes Gericht aendert daran nichts.
+      ' Alle uebrigen Gerichte muessen weiterhin zur gewaehlten Ernaehrungsform passen (' + modusText + ')' +
+      (G.modus === 'vegi' ? ': KEIN Fleisch und KEIN Fisch' : G.modus === 'optional' ? ': vegetarische Basis, Fleisch nur als optionale Beilage, KEIN Fisch als Hauptzutat' : '') + '.' +
+      (prefKüchen ? ' Bevorzugte Kuechen bleiben: ' + prefKüchen + '.' : '') +
+      (prefAvoid ? ' Weiterhin unbedingt vermeiden: ' + prefAvoid + '.' : '');
   }
 
   // Prompt kommt aus dem Worker
@@ -4691,9 +4749,24 @@ function goSuggest() {
     return null;
   }
 
+  // Fleisch/Fisch in einer vegetarischen Planung (nur ungesperrte Gerichte; fixierte hat der Nutzer selbst gewaehlt).
+  function pruefeErnaehrung(sug) {
+    if (G.modus === 'fleisch') return null;
+    var gesperrt = (G.fixedSnapshot || []).map(function(f) { return f.tag; });
+    var l = (sug && sug.gerichte) || [];
+    for (var i = 0; i < l.length; i++) {
+      if (l[i] && gesperrt.indexOf(l[i].tag) >= 0) continue;
+      var w = fleischWortIn(l[i] && l[i].abend);
+      if (w) return l[i].tag + ' ' + l[i].abend + ' (' + w + ')';
+    }
+    return null;
+  }
+
   // Gibt null zurueck, wenn der Vorschlag taugt - sonst den Grund.
   function pruefeVielfalt(sug) {
     var zeit = pruefeZeit(sug);
+    var mod = pruefeErnaehrung(sug);
+    if (mod) return 'Ernaehrung: ' + mod;
     if (zeit) return 'Zeitrahmen: ' + zeit;
     if (planArt === 'aufbauend') { var komp = pruefeAufbauGerichte(sug); if (komp) return 'Aufbau: ' + komp; }
     var g = (sug && sug.gerichte) || [];
@@ -4766,6 +4839,10 @@ function goSuggest() {
       _zusatz += ' Der vorherige Versuch enthielt zu aehnliche Gerichte oder ueberschritt den Zeitrahmen. ' +
         'Achte besonders darauf, dass jedes Gericht eine ANDERE Gerichtsart hat und die ' +
         'Gesamtzeit pro Abend den Zeitrahmen des Tages einhaelt (schnell: max 20 Min, normal: max 45 Min).';
+      if (grund && /^Ernaehrung:/.test(grund)) {
+        _zusatz += ' KORREKTUR: ' + grund.replace(/^Ernaehrung: /, '') + ' passt nicht zur gewaehlten Ernaehrungsform (' + modusText + '). ' +
+          (G.modus === 'vegi' ? 'Kein Fleisch und kein Fisch in den Gerichten.' : 'Die Basis ist vegetarisch, kein Fisch, Fleisch nur als optionale Beilage.');
+      }
       if (grund && /^Aufbau:/.test(grund)) {
         _zusatz += ' KORREKTUR: ' + grund.replace(/^Aufbau: /, '') + '. Jeder Abend ist ein vollstaendig servierbares ' +
           'Gericht mit Hauptbestandteil und Beilage (z.B. "Penne mit Tomatensauce"); die Komponente wird nur ZUSAETZLICH in groesserer Menge gekocht.';
@@ -4787,9 +4864,8 @@ function goSuggest() {
           var fixVorab = G.fixedSnapshot || [];
           if (fixVorab.length && sugs[0].gerichte) {
             fixVorab.forEach(function(f) {
-              if (f.j < sugs[0].gerichte.length) {
-                sugs[0].gerichte[f.j] = JSON.parse(JSON.stringify(f.gericht));
-              }
+              var ix = fixIndexFuer(sugs[0], f);
+              if (ix >= 0) sugs[0].gerichte[ix] = JSON.parse(JSON.stringify(f.gericht));
             });
           }
 
@@ -4806,7 +4882,7 @@ function goSuggest() {
             // Nicht still uebernehmen: der Nutzer soll sehen, dass dieser
             // Vorschlag die Vielfaltspruefung nicht bestanden hat.
             console.warn('Vorschlag ' + id + ' bleibt eintoenig: ' + maengel);
-            sugs[0]._eintoenig = maengel;
+            if (/^Ernaehrung:/.test(maengel)) sugs[0]._ernaehrung = maengel.replace(/^Ernaehrung: /, ''); else sugs[0]._eintoenig = maengel;
           }
 
           sugs[0].id = id;
@@ -4827,10 +4903,12 @@ function goSuggest() {
             G.sugs.forEach(function(sg, si) {
               if (!sg.gerichte) return;
               fixedSnap.forEach(function(f) {
-                if (f.j < sg.gerichte.length) sg.gerichte[f.j] = JSON.parse(JSON.stringify(f.gericht));
+                var ix = fixIndexFuer(sg, f);
+                if (ix < 0) return;
+                sg.gerichte[ix] = JSON.parse(JSON.stringify(f.gericht));
+                // Fix-Markierung nur fuer das wirklich uebernommene Gericht
+                G.fixedDishes[si + '_' + ix] = true;
               });
-              // Fix-Markierungen auf den neuen Index übertragen
-              fixedSnap.forEach(function(f) { G.fixedDishes[si + '_' + f.j] = true; });
             });
           }
           // Teilergebnis sofort anzeigen - die Ladeanzeige bleibt aber
@@ -4878,6 +4956,13 @@ function goSuggest() {
         el.textContent = '';
         el.style.display = 'none';
       }
+      if (G.fixHinweise && G.fixHinweise.length && G.sugs.length) {
+        // Was mit den Fixierungen passiert ist, steht sichtbar auf dem Bildschirm (v7.24).
+        el.className = 'st inf';
+        el.textContent = ((el.textContent || '') + ' ' + G.fixHinweise.join(' ')).trim();
+        el.style.display = 'block';
+      }
+      G.fixHinweise = [];
       if ($('feedback')) $('feedback').value = '';
       $('scta').style.display = 'block';
     })
@@ -4962,6 +5047,9 @@ function renderSugs() {
       '<div class="sug-h"><div class="sug-n">Option ' + (i+1) + (sel?' &#10003;':'') + '</div><div class="sug-t">' + esc(s.thema) + '</div>' + zeitInfo +
         // Vorschlaege, die die Vielfaltspruefung auch im zweiten Anlauf nicht
         // bestanden haben, werden gekennzeichnet statt still uebernommen.
+        (s._ernaehrung
+          ? '<div style="font-size:11px;color:var(--warning);margin-top:4px">&#9888; passt evtl. nicht zur gewählten Ernährungsform – ' + esc(s._ernaehrung) + '</div>'
+          : '') +
         (s._eintoenig
           ? '<div style="font-size:11px;color:var(--warning);margin-top:4px">&#9888; wenig Abwechslung – ' + esc(s._eintoenig) + '</div>'
           : '') +
@@ -6644,14 +6732,14 @@ function schritteZusammenfassen(liste, beide) {
     if (lk && istReineVorbereitung(lk) && istReineVorbereitung(st) && alsText(lk.ablage) === alsText(st.ablage)) l.push(i);
     else gruppen.push([i]);
   });
-  if (gruppen.length === liste.length) return liste;
+  if (gruppen.length === liste.length) { liste._nr = null; return liste; }
   var alle = liste.map(function(st) { return SCHRITT_FELDER.map(function(f) { return alsText(st[f]); }).join(' '); }).join(' ');
   var hatVerweis = /schritte?\s*\d/i.test(alle);
   if (hatVerweis) {
-    if (beide) return liste;
-    if (/schritte?\s*\d+\s*(?:-|–|und|,|bis|\/|oder)\s*\d/i.test(alle)) return liste;
+    if (beide) { liste._nr = null; return liste; }
+    if (/schritte?\s*\d+\s*(?:-|–|und|,|bis|\/|oder)\s*\d/i.test(alle)) { liste._nr = null; return liste; }
     var ausserhalb = liste.some(function(st) { return schrittVerweise(st).some(function(n) { return n < 1 || n > liste.length; }); });
-    if (ausserhalb) return liste;
+    if (ausserhalb) { liste._nr = null; return liste; }
   }
   var neuNr = {};
   gruppen.forEach(function(g, gi) { g.forEach(function(i) { neuNr[i + 1] = gi + 1; }); });
@@ -6666,6 +6754,7 @@ function schritteZusammenfassen(liste, beide) {
     }
     return l;
   });
+  out._nr = neuNr;
   if (hatVerweis) out.forEach(function(st) {
     SCHRITT_FELDER.forEach(function(f) {
       if (st[f]) st[f] = alsText(st[f]).replace(/(schritte?\s*)(\d+)/gi, function(m, pre, n) { return pre + (neuNr[parseInt(n, 10)] || n); });
@@ -6678,6 +6767,68 @@ function schrittDecktEinfrierenAb(list) {
   return list.some(function(st) { return EINFRIER_WORTE.test(alsText(st.titel) + ' ' + alsText(st.text)); });
 }
 
+// ─── FLEISCH-BEILAGE (optional) IM ABLAUF (v7.24) ───────────
+// Neues Format: schritte_vegi = ganzes Rezept, schritte_fleisch = NUR die zusaetzlichen Fleischschritte,
+// jeder mit nach_schritt (Nummer des vegetarischen Schritts, nach dem er kommt; 0 = ganz am Anfang).
+// Aelteres Format (bis v7.23): schritte_fleisch war eine KOMPLETTE Kopie des Rezepts. Dann werden die Schritte
+// herausgesucht, die wirklich nur fuer das Fleisch da sind, und an der passenden Stelle eingeordnet.
+// Liefert null, wenn es keine zwei Varianten gibt (Vegi- oder Fleisch-Modus).
+function schrittWoerter(st) {
+  var t = (alsText(st && st.titel) + ' ' + alsText(st && st.text)).toLowerCase().replace(/[^a-zäöüß0-9 ]+/g, ' ');
+  var m = {}; t.split(/\s+/).forEach(function(w) { if (w.length >= 3) m[w] = 1; });
+  return m;
+}
+function woerterAehnlich(a, b) {
+  var ka = Object.keys(a), kb = Object.keys(b);
+  if (!ka.length || !kb.length) return 0;
+  var gem = ka.filter(function(w) { return b[w]; }).length;
+  return gem / (ka.length + kb.length - gem);
+}
+function zsNamen(liste) {
+  var out = [];
+  (liste || []).forEach(function(st) {
+    ((st && st.zutaten_schritt) || []).forEach(function(z) {
+      var n = alsText(z && typeof z === 'object' ? z.name : z).toLowerCase().replace(/\([^)]*\)/g, ' ').replace(/[^a-zäöüß ]+/g, ' ').trim();
+      if (n) out.push(n);
+    });
+  });
+  return out;
+}
+function fleischZusatz(g) {
+  var vegi = Array.isArray(g && g.schritte_vegi) ? g.schritte_vegi : [];
+  var fl = Array.isArray(g && g.schritte_fleisch) ? g.schritte_fleisch : [];
+  if (!vegi.length || !fl.length) return null;
+  var neu = fl.every(function(st) { return st && st.nach_schritt !== undefined && st.nach_schritt !== null && st.nach_schritt !== '' && isFinite(parseInt(st.nach_schritt, 10)); });
+  var extras = [];
+  if (neu) {
+    fl.forEach(function(st) {
+      var n = Math.max(0, Math.min(vegi.length, parseInt(st.nach_schritt, 10)));
+      extras.push({ nach: n, step: st });
+    });
+    return { extras: extras, altformat: false };
+  }
+  // Altformat: Kopie des Rezepts. Gleiche Schritte weglassen, Fleisch-Schritte behalten.
+  var vw = vegi.map(schrittWoerter);
+  var vNamen = zsNamen(vegi);
+  var fleischWorte = {};
+  zsNamen(fl).forEach(function(n) { if (vNamen.indexOf(n) < 0) n.split(/\s+/).forEach(function(w) { if (w.length >= 4) fleischWorte[w] = 1; }); });
+  (g.zutaten || []).forEach(function(z) {
+    var n = alsText(z && z.name).toLowerCase();
+    if (/optional/.test(n)) n.replace(/\([^)]*\)/g, ' ').replace(/[^a-zäöüß ]+/g, ' ').split(/\s+/).forEach(function(w) { if (w.length >= 4) fleischWorte[w] = 1; });
+  });
+  var hatWorte = Object.keys(fleischWorte).length > 0;
+  var letzte = 0;
+  fl.forEach(function(st) {
+    var w = schrittWoerter(st), best = 0, bi = -1;
+    vw.forEach(function(x, i) { var a = woerterAehnlich(w, x); if (a > best) { best = a; bi = i; } });
+    if (best >= 0.6) { if (bi + 1 > letzte) letzte = bi + 1; return; }
+    var txt = (alsText(st.titel) + ' ' + alsText(st.text) + ' ' + zsNamen([st]).join(' ')).toLowerCase();
+    var istFleisch = !hatWorte || Object.keys(fleischWorte).some(function(f) { return txt.indexOf(f) >= 0; });
+    if (istFleisch) extras.push({ nach: letzte, step: st });
+  });
+  return { extras: extras, altformat: true };
+}
+
 function buildSteps(g) {
   var st = [];
   // Hier ausdruecklich die echten Arrays verwenden, NICHT rezeptSchritte():
@@ -6685,18 +6836,31 @@ function buildSteps(g) {
   // zusaetzlich als vegetarische Variante einreihen und alles verdoppeln.
   var vegi = Array.isArray(g.schritte_vegi) ? g.schritte_vegi : [];
   var fleisch = Array.isArray(g.schritte_fleisch) ? g.schritte_fleisch : [];
-  var beide = vegi.length > 0 && fleisch.length > 0;
-  var nv = vegi.map(normSchritt), nf = fleisch.map(normSchritt);
-  nv = schritteZusammenfassen(nv, beide); nf = schritteZusammenfassen(nf, beide);
-  nv.forEach(function(n) {
-    st.push({ type: beide ? 'v' : 'vo', titel: n.titel, text: n.text, timer_min: n.timer_min, zs: n.zs,
-      zubehoer: n.zubehoer, kontrolle: n.kontrolle, parallel: n.parallel, ablage: n.ablage });
+  var zus = fleischZusatz(g);
+  var beide = !!zus;
+  var nv = schritteZusammenfassen(vegi.map(normSchritt), false);
+  function neuNr(n) { var m = nv._nr; return m ? (m[n] || n) : n; }
+  function schritt(n, typ) {
+    return { type: typ, titel: n.titel, text: n.text, timer_min: n.timer_min, zs: n.zs,
+      zubehoer: n.zubehoer, kontrolle: n.kontrolle, parallel: n.parallel, ablage: n.ablage };
+  }
+  var extras = zus ? zus.extras.map(function(e) {
+    var pos = e.nach <= 0 ? 0 : Math.min(nv.length, neuNr(e.nach));
+    return { pos: pos, n: normSchritt(e.step) };
+  }) : [];
+  var kochschritte = [];
+  function extrasBei(pos) {
+    extras.forEach(function(e) { if (e.pos === pos) { st.push(schritt(e.n, 'f')); kochschritte.push(e.n); } });
+  }
+  extrasBei(0);
+  nv.forEach(function(n, i) {
+    st.push(schritt(n, beide ? 'v' : 'vo')); kochschritte.push(n);
+    extrasBei(i + 1);
   });
-  nf.forEach(function(n) {
-    st.push({ type: beide ? 'f' : 'fo', titel: n.titel, text: n.text, timer_min: n.timer_min, zs: n.zs,
-      zubehoer: n.zubehoer, kontrolle: n.kontrolle, parallel: n.parallel, ablage: n.ablage });
-  });
-  var kochschritte = nv.concat(nf);
+  if (!zus && fleisch.length) {
+    // Nur eine Variante (Fleisch-Modus oder aelteres Rezept ohne vegetarische Schritte).
+    schritteZusammenfassen(fleisch.map(normSchritt), false).forEach(function(n) { st.push(schritt(n, 'fo')); kochschritte.push(n); });
+  }
   if (G.reste && g.prep_next && g.prep_next.length) st.push({ type: 'p', titel: 'Für morgen vorbereiten', text: g.prep_next.join('\n'), timer_min: 0, zs: [], ml: true, zubehoer: [], kontrolle: '', parallel: '' });
   // Steht das Einfrieren schon in einem Kochschritt, kein zweiter Schritt mit demselben Inhalt.
   if (G.freeze && g.einfrieren && g.einfrieren.length && !schrittDecktEinfrierenAb(kochschritte)) st.push({ type: 'fr', titel: 'Einfrieren', text: g.einfrieren.join('\n'), timer_min: 0, zs: [], ml: true, zubehoer: [], kontrolle: '', parallel: '' });
@@ -7350,7 +7514,7 @@ function beginCook() {
 // "Basis - beide" und "Fleisch-Beilage" ergeben nur Sinn, wenn BEIDE Varianten
 // vorliegen. Liefert der Worker modusbedingt nur eine, sind das die Schritte des
 // ganzen Gerichts - dann gibt es eigene Badges (vo/fo) statt irrefuehrender.
-var BADGES = { v: '<div class="badge bv">Basis - beide</div>', f: '<div class="badge bf">Fleisch-Beilage</div>', vo: '<div class="badge bv">Vegetarisch</div>', fo: '<div class="badge bf">Mit Fleisch</div>', p: '<div class="badge bp">Für morgen</div>', fr: '<div class="badge bfr">Einfrieren</div>', t: '<div class="badge bt">Tipp</div>' };
+var BADGES = { v: '<div class="badge bv">Basis - beide</div>', f: '<div class="badge bf">Fleisch-Beilage (optional)</div>', vo: '<div class="badge bv">Vegetarisch</div>', fo: '<div class="badge bf">Mit Fleisch</div>', p: '<div class="badge bp">Für morgen</div>', fr: '<div class="badge bfr">Einfrieren</div>', t: '<div class="badge bt">Tipp</div>' };
 
 function updHeader() {
   var done = Object.keys(G.done).length;
@@ -7453,7 +7617,15 @@ function vorbereitungenFuerZutat(st, name) {
       while ((m = rx.exec(ol)) !== null) {
         var davor = nennungen.filter(function(n) { return n.pos < m.index; });
         var ziel = davor.length ? davor[davor.length - 1] : nennungen.filter(function(n) { return n.pos > m.index; })[0];
-        if (ziel && ziel.stamm === mein && out.indexOf(v[1]) < 0) out.push(v[1]);
+        var ziele = ziel ? [ziel.stamm] : [];
+        // "Zwiebeln und Knoblauch schaelen": die Taetigkeit gilt fuer alle direkt mit "und" / Komma verbundenen Zutaten davor.
+        if (davor.length > 1) {
+          for (var q = davor.length - 1; q > 0; q--) {
+            var zw = t.slice(davor[q - 1].pos + davor[q - 1].stamm.length, davor[q].pos);
+            if (/^\w{0,4}\s*(,|und|sowie|&)\s*(die|den|das)?\s*$/.test(zw)) ziele.push(davor[q - 1].stamm); else break;
+          }
+        }
+        if (ziele.indexOf(mein) >= 0 && out.indexOf(v[1]) < 0) out.push(v[1]);
         if (m[0].length === 0) rx.lastIndex++;
       }
     });
@@ -7544,6 +7716,7 @@ function schrittKarteInnen(i) {
   return '<div class="cfeed-kopf"><span class="cfeed-nr">Schritt ' + (i + 1) + ' von ' + G.steps.length + '</span>' + chip + '</div>' +
     hinweisHtml +
     (BADGES[s.type] || '') +
+    (s.type === 'f' ? '<div style="font-size:12px;color:#B97836;margin:-4px 0 8px">Nur wenn du Fleisch dazu kochst &ndash; sonst einfach mit &laquo;Erledigt&raquo; weiter.</div>' : '') +
     '<div class="cfeed-titel" data-skal="' + i + ':titel">' + esc(title) + '</div>' +
     (s.text ? '<div data-skal="' + i + ':text" style="font-size:15px;color:var(--txt2);line-height:1.5;margin-bottom:14px">' + esc(sx.text) + '</div>' : '') +
     mengenHinweisHtml(i, sx.offen) +
@@ -8121,25 +8294,22 @@ function baueDruckInhalt(ri) {
   var vSteps = '', fSteps = '', prepSteps = '', frzSteps = '', zRows = '';
 
   // Bei einem reinen Fleischrezept liefert rezeptSchritte() dieselben Schritte
-  // wie schritte_fleisch. Ohne diese Unterscheidung stuenden sie erst als
-  // normale Zubereitung und danach nochmals als "Fleisch-Beilage (optional)"
-  // auf dem Ausdruck.
-  var hatVegi = Array.isArray(g.schritte_vegi) && g.schritte_vegi.length > 0;
+  // wie schritte_fleisch. Gibt es beide Varianten, steht die Fleisch-Beilage (v7.24)
+  // nicht als zweites Rezept unten, sondern als markierte Zusatzschritte im Ablauf.
   var sv = rezeptSchritte(g);
-  for (var i = 0; i < sv.length; i++) {
-    var timer = sv[i].timer_min > 0 ? '<span style="display:inline-block;background:#FFF3E3;color:#B97836;font-size:11px;padding:2px 7px;border-radius:100px;margin-left:6px;font-weight:600">&#9201; ' + sv[i].timer_min + ' Min.</span>' : '';
-    vSteps += '<div style="display:flex;gap:12px;margin-bottom:12px;align-items:flex-start">' +
-      '<div style="width:24px;height:24px;border-radius:50%;background:#5B7C78;color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0;margin-top:1px">' + (i+1) + '</div>' +
-      '<div style="flex:1"><div style="font-size:13px;line-height:1.6;color:#1a1a1a">' + esc(sv[i].text) + '</div>' + timer + '</div>' +
-    '</div>';
-  }
-
-  var sf = hatVegi ? (g.schritte_fleisch || []) : [];
-  for (var i = 0; i < sf.length; i++) {
-    var timer2 = sf[i].timer_min > 0 ? '<span style="display:inline-block;background:#FFF3E3;color:#B97836;font-size:11px;padding:2px 7px;border-radius:100px;margin-left:6px;font-weight:600">&#9201; ' + sf[i].timer_min + ' Min.</span>' : '';
-    fSteps += '<div style="display:flex;gap:12px;margin-bottom:12px;align-items:flex-start">' +
-      '<div style="width:24px;height:24px;border-radius:50%;background:#B97836;color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0;margin-top:1px">' + (i+1) + '</div>' +
-      '<div style="flex:1;font-size:13px;line-height:1.6;color:#1a1a1a">' + esc(sf[i].text) + '</div>' + timer2 +
+  var zus = fleischZusatz(g);
+  var liste = [];
+  function druckExtras(pos) { if (zus) zus.extras.forEach(function(e) { if (e.nach === pos) liste.push({ st: e.step, fleisch: true }); }); }
+  druckExtras(0);
+  sv.forEach(function(x, k) { liste.push({ st: x, fleisch: false }); druckExtras(k + 1); });
+  var kreis = function(nr, farbe) { return '<div style="width:24px;height:24px;border-radius:50%;background:' + farbe + ';color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0;margin-top:1px">' + nr + '</div>'; };
+  for (var i = 0; i < liste.length; i++) {
+    var e = liste[i], x = e.st;
+    var tm = x.timer_min > 0 ? '<span style="display:inline-block;background:#FFF3E3;color:#B97836;font-size:11px;padding:2px 7px;border-radius:100px;margin-left:6px;font-weight:600">&#9201; ' + x.timer_min + ' Min.</span>' : '';
+    vSteps += '<div style="display:flex;gap:12px;margin-bottom:12px;align-items:flex-start' + (e.fleisch ? ';background:#FFF8EE;border-left:3px solid #B97836;padding:6px 8px;border-radius:0 6px 6px 0' : '') + '">' +
+      kreis(i + 1, e.fleisch ? '#B97836' : '#5B7C78') +
+      '<div style="flex:1">' + (e.fleisch ? '<div style="font-size:10px;font-weight:700;color:#B97836;letter-spacing:.5px;text-transform:uppercase;margin-bottom:2px">Fleisch-Beilage (optional)</div>' : '') +
+      '<div style="font-size:13px;line-height:1.6;color:#1a1a1a">' + esc(x.text) + '</div>' + tm + '</div>' +
     '</div>';
   }
 
@@ -8187,7 +8357,6 @@ function baueDruckInhalt(ri) {
       '<div>' +
         '<h2 style="font-size:14px;font-weight:700;color:#1a1a1a;border-bottom:2px solid #5B7C78;padding-bottom:6px;margin-bottom:12px">Zubereitung</h2>' +
         vSteps +
-        (fSteps ? '<div style="margin-top:8px"><h3 style="font-size:12px;font-weight:700;color:#B97836;margin-bottom:8px">Fleisch-Beilage (optional)</h3>' + fSteps + '</div>' : '') +
         (g.tipp ? '<div style="background:#FFF3E3;border-left:3px solid #f9a825;padding:10px 12px;border-radius:0 6px 6px 0;margin-top:12px"><div style="font-size:11px;font-weight:700;color:#7d5a00;margin-bottom:4px">TIPP</div><div style="font-size:12px;color:#7d5a00;line-height:1.6">' + esc(g.tipp) + '</div></div>' : '') +
       '</div>' +
     '</div>' +
@@ -9299,6 +9468,8 @@ function setActivePlanAndGo(weekStartIso) {
   }
   if (!weekStartIso) { frageStartwoche(); return; }
   G_zuletztAktiviert = weekStartIso;
+  // Fixierungen gehoeren zur Planung, die jetzt aktiviert wird - sie duerfen nicht in die naechste Planung rutschen (v7.24).
+  G.fixedDishes = {}; G.fixedSnapshot = []; G.fixedSig = null;
   // Beförderung bis zum Ende des Rezeptladens aussetzen: sonst tauscht
   // updateDashboard() den gerade aktivierten Zukunftsplan sofort wieder aus,
   // und goWeek() laedt die Rezepte fuer einen Plan, der nicht mehr aktiv ist.
@@ -9566,6 +9737,7 @@ function gerichtNichtGekocht(planToken, idx) {
 function toggleFix(sugIdx, gerichtIdx) {
   var key = sugIdx + '_' + gerichtIdx;
   G.fixedDishes[key] = !G.fixedDishes[key];
+  if (G.fixedDishes[key]) G.fixedSig = fixSignatur();
   // Update button appearance
   var btn = $('fix-btn-' + key);
   if (btn) {
@@ -9584,23 +9756,34 @@ function toggleFix(sugIdx, gerichtIdx) {
   }
 }
 
+// Zu welcher Planung gehoeren die Fixierungen? Aendert sich Ernaehrungsform, Planungsart oder Woche,
+// passen sie nicht mehr (z.B. ein Fleischgericht in einer vegetarischen Planung) und werden verworfen.
+function fixSignatur() {
+  return [G.modus || '', G.planungsart || '', (G.sugWoche && G.sugWoche.woche) || G.planWoche || ''].join('|');
+}
 function getFixedDishes() {
-  // Liefert [{j, gericht}] der fixierten Gerichte.
-  // Funktioniert auch wenn G.sel null ist (Vorschlagsansicht): nutzt den Vorschlag,
-  // in dem tatsaechlich etwas fixiert wurde.
+  // Liefert [{j, tag, gericht}] ALLER fixierten Gerichte - auch wenn sie in verschiedenen Vorschlaegen
+  // fixiert wurden (v7.24: frueher zaehlte nur EIN Vorschlag, die uebrigen Fixierungen gingen verloren).
+  // Reihenfolge: zuerst der gewaehlte Vorschlag (G.sel), dann die uebrigen aufsteigend.
+  // Pro Tag nur ein fixiertes Gericht; bei Konflikt gilt das erste, die uebrigen stehen in G.fixKonflikte.
   var fixed = [];
+  G.fixKonflikte = [];
   if (!G.sugs || !G.sugs.length) return fixed;
-  var srcIdx = G.sel;
-  if (srcIdx === null || srcIdx === undefined) {
-    for (var k in G.fixedDishes) {
-      if (G.fixedDishes[k]) { srcIdx = parseInt(k.split('_')[0], 10); break; }
+  var reihe = [];
+  if (G.sel !== null && G.sel !== undefined && G.sugs[G.sel]) reihe.push(G.sel);
+  for (var k = 0; k < G.sugs.length; k++) if (reihe.indexOf(k) < 0) reihe.push(k);
+  var tage = {};
+  reihe.forEach(function(si) {
+    var gerichte = (G.sugs[si] && G.sugs[si].gerichte) || [];
+    for (var j = 0; j < gerichte.length; j++) {
+      if (!G.fixedDishes[si + '_' + j]) continue;
+      var g = gerichte[j], tag = g && g.tag;
+      if (!g) continue;
+      if (tag && tage[tag]) { if (tage[tag] !== g.abend) G.fixKonflikte.push(tag + ': ' + g.abend); continue; }
+      if (tag) tage[tag] = g.abend || true;
+      fixed.push({ j: j, tag: tag, gericht: g });
     }
-  }
-  if (srcIdx === null || srcIdx === undefined || !G.sugs[srcIdx]) return fixed;
-  var gerichte = G.sugs[srcIdx].gerichte || [];
-  for (var j = 0; j < gerichte.length; j++) {
-    if (G.fixedDishes[srcIdx + '_' + j]) fixed.push({ j: j, gericht: gerichte[j] });
-  }
+  });
   return fixed;
 }
 
