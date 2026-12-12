@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=yes">
-<title>Menüplan v7.25</title>
+<title>Menüplan v7.26</title>
 <meta name="theme-color" content="#5B7C78">
 <!-- Die App hat nur ein helles Farbschema. Ohne diese Angabe dunkeln Android-Browser (Auto-Dark/Force-Dark) die Seite selbst ab
      und rechnen Farben um: gewaehlte und nicht gewaehlte Knoepfe sahen dann fast gleich aus (v7.23). -->
@@ -393,7 +393,7 @@ body:has(#sc.feed.on){overflow:hidden}
 
 <!-- HOME -->
 <div class="scr on" id="sh">
-  <div class="hero"><h1>Menüplan</h1><p id="hsub">v7.25 &nbsp;·&nbsp; Deine Wochenplanung</p></div>
+  <div class="hero"><h1>Menüplan</h1><p id="hsub">v7.26 &nbsp;·&nbsp; Deine Wochenplanung</p></div>
 
   <!-- Active plan card -->
 
@@ -4322,7 +4322,7 @@ function readAnthropicStream(response, onProgress) {
 // der volle Systemprompt (4-9 KB je Aufruf; ein Verlauf wuerde damit ueber die 1-MB-Grenze der GitHub-
 // Inhalts-API wachsen), sondern alles, woraus er sich exakt neu bilden laesst: Worker-Version, Aufrufart,
 // Optionen, Nachricht - dazu Hash und Laenge des tatsaechlich gesendeten Prompts als Gegenprobe.
-var APP_VERSION = 'v7.25';
+var APP_VERSION = 'v7.26';
 var GEN_MSG_MAX = 3000;
 function genOptsKompakt(o) {
   var k = {};
@@ -8364,8 +8364,49 @@ function baueDruckInhalt(ri) {
   return druckHtml;
 }
 
+// v7.26: Ein Gericht, dessen Rezept nie erzeugt wurde (Plan wurde teilweise aktiviert), zeigte in der Druckansicht eine leere
+// Seite - das sah aus wie geloescht. Jetzt steht dort, was los ist, mit Knopf zum Nachholen.
+function druckLeerHinweis(ri) {
+  var sug = G.sugs && G.sel !== null ? G.sugs[G.sel] : null, g = sug && sug.gerichte && sug.gerichte[ri];
+  if (!g || (g.zutaten && g.zutaten.length) || rezeptSchritte(g).length) return '';
+  var aktiv = !!(G.activePlan && G.activePlan.sug === sug && G.activePlan.planId);
+  return '<div id="druck-leer" style="padding:18px 4px">' +
+    '<h2 style="font-size:20px;margin:0 0 10px">' + esc(g.abend || 'Rezept') + '</h2>' +
+    '<div style="background:#FFF3E3;border:1px solid #EBC9A0;border-radius:10px;padding:14px;font-size:14px;line-height:1.5;color:#7a4f1c">' +
+    'Für dieses Gericht gibt es noch kein Rezept. Es wurde nicht gelöscht – das Rezept wurde bei der Planung nie erzeugt ' +
+    '(der Plan war nur teilweise fertig).' +
+    (aktiv ? '<button class="btn btn-red braucht-netz" onclick="druckRezeptNachholen(this,' + ri + ')" style="width:100%;margin-top:12px;font-size:14px">Fehlende Rezepte nachholen</button>'
+           : '<div style="margin-top:8px">Nachholen: «Rezepte» → «Menüpläne» → «Fehlende Rezepte nachholen».</div>') +
+    '</div></div>';
+}
+function druckRezeptNachholen(btn, ri) {
+  if (!netzGuard()) return;
+  var ap = G.activePlan; if (!ap || !ap.planId) return;
+  if (btn) { btn.disabled = true; btn.textContent = '⏳ Wird geladen …'; }
+  nachholeFehlendeRezepteFuerPlan(ap.planId, function(fertig, gesamt) {
+    if (btn) btn.textContent = '⏳ Wird geladen … ' + fertig + '/' + gesamt;
+  }).then(function(res) {
+    if (res.fehlgeschlagen.length) {
+      if (btn) { btn.disabled = false; btn.textContent = 'Nochmals versuchen'; }
+      kurzHinweis(res.erfolgreich + ' von ' + res.gesamt + ' nachgeholt, ' + res.fehlgeschlagen.length + ' weiterhin offen.');
+    } else if ($('sp') && $('sp').classList.contains('on')) showPrint(ri);
+  }).catch(function(err) {
+    if (btn) { btn.disabled = false; btn.textContent = 'Fehlende Rezepte nachholen'; }
+    kurzHinweis((err && err.message) || 'Nachholen fehlgeschlagen.');
+  });
+}
+
 function showPrint(ri) {
   planAktionKontext();
+  var leer = druckLeerHinweis(ri);
+  if (leer) {
+    merkeRuecksprung();
+    $('pcon').innerHTML = leer;
+    var sg = G.sugs[G.sel], gg = sg && sg.gerichte[ri];
+    if ($('ptit')) $('ptit').textContent = (gg && gg.abend) || 'Rezept';
+    go('sp');
+    return;
+  }
   var inhalt = baueDruckInhalt(ri);
   if (!inhalt) return;
   merkeRuecksprung();
@@ -11788,7 +11829,7 @@ function fehlendeRezepteNachholen(btn, i) {
     loadHistory();
   }).catch(function(err) {
     if (btn) { btn.disabled = false; btn.textContent = '⏳ Fehlende Rezepte nachholen'; }
-    showSt('ist', (err && err.message) || 'Nachholen fehlgeschlagen.', 'er');
+    kurzHinweis((err && err.message) || 'Nachholen fehlgeschlagen.');
   });
 }
 
