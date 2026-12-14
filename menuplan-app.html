@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=yes">
-<title>Menüplan v7.27</title>
+<title>Menüplan v7.29</title>
 <meta name="theme-color" content="#5B7C78">
 <!-- Die App hat nur ein helles Farbschema. Ohne diese Angabe dunkeln Android-Browser (Auto-Dark/Force-Dark) die Seite selbst ab
      und rechnen Farben um: gewaehlte und nicht gewaehlte Knoepfe sahen dann fast gleich aus (v7.23). -->
@@ -134,12 +134,24 @@ button:focus:not(:focus-visible),[role=button]:focus:not(:focus-visible){outline
 .day-row.heute{box-shadow:inset 0 0 0 1.5px var(--red)}
 .day-row.vergangen{opacity:.7}
 .ez-row{display:flex;align-items:center;gap:10px;min-height:46px;padding:0 10px;margin-bottom:2px;border-radius:6px;background:#F1EFEA;border:.5px solid var(--bdr);border-left:3px solid #C3C9C7;box-sizing:border-box}
-.ez-row .kl-tap{flex:1}
+.ez-row .kl-tap{flex:1;min-width:0;width:auto}   /* v7.28: sonst schiebt der Kochtag-Knopf die Seite seitlich breiter als den Bildschirm */
 .kl-tap{display:flex;align-items:center;gap:10px;width:100%;min-height:46px;border:none;background:none;font-family:inherit;text-align:left;padding:0;color:var(--txt);cursor:pointer}
 .kl-datum{font-size:14px;font-weight:700;min-width:70px;white-space:nowrap}
 .kl-titel{flex:1;min-width:0;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .kl-detail{margin:0 0 6px;padding:0 4px}
 .kl-gedaempft{opacity:.55}
+/* Kalender: Gericht gedrueckt halten und ziehen (verschieben / entfernen) */
+.day-row[data-drag]{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.day-row.kl-quelle{opacity:.35}
+.day-row.kl-drop{outline:2px solid var(--red);outline-offset:-2px;background:var(--grl)!important}
+#kl-ghost{position:fixed;z-index:300;pointer-events:none;box-shadow:0 6px 20px rgba(0,0,0,.25);opacity:.95;margin:0!important}
+#kl-papierkorb{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;box-sizing:border-box;z-index:250;display:flex;height:calc(76px + env(safe-area-inset-bottom));pointer-events:none}
+.kl-zone{flex:1;display:flex;align-items:center;justify-content:center;padding-bottom:env(safe-area-inset-bottom);color:#fff;font-size:15px;font-weight:700}
+#kl-zone-ausfall{background:#6B6F6D}
+#kl-zone-entfernen{background:#8A3A36}
+#kl-zone-ausfall.an{background:#4A4D4C;box-shadow:inset 0 0 0 3px #fff}
+#kl-zone-entfernen.an{background:#C0392B;box-shadow:inset 0 0 0 3px #fff}
+.kl-tipp{font-size:11px;color:var(--gr3);margin:0 0 4px}
 .foto-box{margin-top:10px}
 .foto-img{display:block;width:100%;max-height:260px;object-fit:cover;border-radius:var(--r);border:.5px solid var(--bdr);background:var(--gr);cursor:zoom-in;min-height:60px}
 .foto-img.foto-thumb{width:40px;height:40px;min-height:40px;max-height:40px;flex:none;border-radius:8px;cursor:pointer}
@@ -393,7 +405,7 @@ body:has(#sc.feed.on){overflow:hidden}
 
 <!-- HOME -->
 <div class="scr on" id="sh">
-  <div class="hero"><h1>Menüplan</h1><p id="hsub">v7.27 &nbsp;·&nbsp; Deine Wochenplanung</p></div>
+  <div class="hero"><h1>Menüplan</h1><p id="hsub">v7.29 &nbsp;·&nbsp; Deine Wochenplanung</p></div>
 
   <!-- Active plan card -->
 
@@ -447,7 +459,7 @@ body:has(#sc.feed.on){overflow:hidden}
             <div id="dash-thema" style="font-size:12px;color:var(--gr3);font-style:italic"></div>
           </div>
           <div id="dash-week-days"></div>
-          <button onclick="openActivePlan('r')" style="width:100%;margin-top:12px;background:#f5f5f5;border:none;border-radius:8px;padding:10px;font-size:13px;font-weight:600;color:var(--txt);cursor:pointer">Alle Rezepte öffnen →</button>
+          <button onclick="openKalender()" style="width:100%;margin-top:12px;background:#f5f5f5;border:none;border-radius:8px;padding:10px;font-size:13px;font-weight:600;color:var(--txt);cursor:pointer">Alle Tage im Kalender →</button>
         </div>
         <div id="dash-einkauf-card" style="display:none;background:#fff;border-radius:var(--rlg);border:.5px solid var(--bdr);padding:14px 16px;margin-bottom:12px">
           <div style="font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--gr3);margin-bottom:8px">Einkauf</div>
@@ -680,7 +692,9 @@ body:has(#sc.feed.on){overflow:hidden}
     <div class="tbar-bk" onclick="go('sh')">&#8592;</div><div class="tbar-bk" onclick="go('sh')" style="margin-left:4px" title="Startseite">&#8962;</div>
     <div><h1 id="wtit" style="font-size:15px"></h1><div class="tbar-sub" id="wsub"></div></div>
   </div>
-  <div class="tabs">
+  <!-- v7.29: Es gibt nur noch EINEN Kalender. Der Reiter "Rezepte" (zweite Zeitachse) ist ausgeblendet; dieser Bildschirm ist der Einkauf.
+       Das Ladefenster der Kochschritte nutzt den Rezepte-Bereich weiterhin. -->
+  <div class="tabs" id="sw-tabs" style="display:none">
     <div class="tab on" onclick="wtab('e')">Einkauf</div>
     <div class="tab" onclick="wtab('r')">Rezepte</div>
   </div>
@@ -1727,6 +1741,7 @@ var PLAN_FARBEN = [
   { bg: '#E8F2EC', bd: '#4F8067' }, { bg: '#E7EFED', bd: '#5B7C78' }
 ];
 
+var KL_RUECK_STANDARD = 4;   // so viele vergangene Wochen sind standardmaessig sichtbar, aeltere hinter einem Knopf
 var KL_MAX_RUECK = 26;   // hoechstens so viele vergangene Wochen anzeigen
 
 // Wochen von der aeltesten verplanten Woche (max. KL_MAX_RUECK zurueck) bis
@@ -1900,10 +1915,16 @@ function initDayPicker() {
   }); });
   var gewaehlt = cookingDays().length > 0;
   var gewIso = gewaehlteTageIso(), gewListe = Object.keys(gewIso);
-  var html = '';
+  var html = '', nZiehbar = 0;
+  // v7.28: Wochen, die mehr als KL_RUECK_STANDARD Wochen zurueckliegen, sind zugeklappt (Knopf oben). Ein geoeffneter Tag
+  // in so einer Woche klappt sie auf, sonst waere er unsichtbar.
+  var thisMo = mondayOf(new Date()), versteckt = 0;
+  var alterWoche = function(w) { return Math.round((thisMo - mondayOf(new Date(w.iso + 'T12:00:00'))) / (7 * 86400000)); };
+  if (G_kal.tag && !G_kal.alle) { wochen.forEach(function(w) { if (alterWoche(w) > KL_RUECK_STANDARD && w.tage.some(function(t) { return t.iso === G_kal.tag; })) G_kal.alle = true; }); }
   wochen.forEach(function(w) {
     var zeilen = w.tage.filter(function(t) { return !t.vergangen || t.titel || (t.einzel && t.einzel.length); });
     if (!zeilen.length) return;
+    if (!G_kal.alle && alterWoche(w) > KL_RUECK_STANDARD) { versteckt++; return; }
     var hatAuswahl = w.tage.some(function(t) { return !!gewIso[t.iso]; });
     var istAktiv = hatAuswahl;
     var ende = w.tage[6].date;
@@ -1935,6 +1956,8 @@ function initDayPicker() {
       if (t.titel) {
         var offen = G_kal.tag === t.iso;
         var icon = t.status === 'g' ? KL_SVG.haken : t.status === 'x' ? KL_SVG.aus : KL_SVG.offen;
+        var te = tl[t.iso], ziehbar = !!(te && te.isActivePlan && t.status === 'p' && te.gericht && !te.gericht._gekocht && !te.gericht._cancelled && te.gerichtIdx != null);
+        if (ziehbar) { attr += ' data-drag="1" data-gi="' + te.gerichtIdx + '"'; nZiehbar++; }
         html += '<div class="' + kl + ' day-gesperrt belegt"' + attr + ' style="' + tint + '">' +
           '<button class="kl-tap" onclick="kalenderTag(\'' + t.iso + '\')" aria-expanded="' + (offen ? 'true' : 'false') + '">' +
             icon + '<span class="kl-datum">' + datum + '</span><span class="kl-titel dp-titel">' + esc(t.titel) + (t.sterne ? sterneHtml(t.sterne) : (t.status === 'g' ? bewertenLinkHtml(t.planId || '@aktiv', t.gi) : '')) + '</span>' +
@@ -1943,7 +1966,7 @@ function initDayPicker() {
           '</button></div>';
         if (offen && tl[t.iso]) {
           var det = '';
-          try { det = timelineCardDetail(tl[t.iso]); } catch (ex) { det = ''; }
+          try { det = timelineCardDetail(tl[t.iso], true); } catch (ex) { det = ''; }
           html += '<div class="kl-detail">' + det + '</div>';
         }
         html += ezHtml;
@@ -1964,6 +1987,8 @@ function initDayPicker() {
     });
     html += '</div>';
   });
+  if (versteckt) html = '<button type="button" id="kl-aeltere" class="btn btn-out" onclick="kalenderAeltereZeigen()" style="margin:8px 0 2px;font-size:13px">Ältere Wochen anzeigen (' + versteckt + ')</button>' + html;
+  if (nZiehbar) html = '<div class="kl-tipp" style="padding:8px 4px 0">Geplantes Gericht gedrückt halten: auf einen freien Tag ziehen verschiebt es, auf ein anderes Gericht tauscht beide. Unten: «Fällt aus» oder «Entfernen».</div>' + html;
   if (dp) dp.innerHTML = html || '<div style="padding:24px 8px;color:var(--gr3);font-size:13px;text-align:center">Noch nichts geplant.</div>';
   var lg = $('day-picker-legend');
   if (lg) {
@@ -1980,6 +2005,32 @@ function initDayPicker() {
   if (hint) hint.textContent = 'Ein Plan umfasst bis zu 7 aufeinanderfolgende Tage – auch über das Wochenende hinaus (z. B. Do bis Mi). Tippst du einen freien Tag ausserhalb dieser 7 Tage an, beginnt die Auswahl dort neu.';
   updateNFromDays();
   try { fotosHydrate(dp); } catch (e) {}
+  try { kalenderZiehenInit(); } catch (e) {}
+}
+
+// Hinweis nach dem automatischen Verwerfen der Tageauswahl (Tag ausserhalb der 7 Tage angetippt).
+function auswahlVerworfenHinweis(isos, tage, woche) {
+  var alt = document.getElementById('auswahl-toast'); if (alt) alt.remove();
+  var namen = isos.slice().sort().map(function(i) { return kalenderTagKurz(new Date(i + 'T12:00:00')); }).join(', ');
+  var box = document.createElement('div');
+  box.id = 'auswahl-toast';
+  box.setAttribute('role', 'status');
+  box.style.cssText = 'position:fixed;bottom:130px;left:50%;transform:translateX(-50%);background:#333;color:#fff;padding:10px 12px 10px 16px;' +
+    'border-radius:8px;font-size:13px;font-weight:600;z-index:999;width:calc(100% - 28px);max-width:440px;box-sizing:border-box;display:flex;align-items:center;gap:12px';
+  var text = document.createElement('span');
+  text.style.cssText = 'flex:1;min-width:0;line-height:1.35;font-weight:600';
+  text.textContent = 'Ein Plan umfasst höchstens 7 Tage. Die bisherige Auswahl (' + namen + ') wurde abgewählt.';
+  var knopf = document.createElement('button');
+  knopf.type = 'button'; knopf.textContent = 'Rückgängig';
+  knopf.style.cssText = 'background:rgba(255,255,255,.2);border:none;color:#fff;font-weight:700;font-size:12px;padding:8px 10px;border-radius:6px;cursor:pointer;font-family:inherit;flex-shrink:0';
+  knopf.onclick = function() {
+    box.remove();
+    G.days = tage; G.planWoche = woche;
+    kalenderNeuZeichnen();
+  };
+  box.appendChild(text); box.appendChild(knopf);
+  document.body.appendChild(box);
+  setTimeout(function() { if (box.parentNode) box.remove(); }, 10000);
 }
 
 // iso = ISO-Datum der angetippten Zeile. Die Auswahl darf bis zu 7 aufeinander-
@@ -1994,10 +2045,13 @@ function toggleDay(iso) {
     if (isos.length && !imPlanSpann(iso, isos)) {
       // Ausserhalb der 7 Tage: bisherige Auswahl verwerfen (G.days ist nur
       // kuerzel-basiert und kann nicht zwei Zeitraeume zugleich halten).
+      var vorherTage = JSON.parse(JSON.stringify(G.days || {})), vorherWoche = G.planWoche, vorherIsos = isos.slice();
       DAYS_ORDER.forEach(function(d) { if (G.days[d] !== 'auswaerts') G.days[d] = null; });
       G.days[tag] = 'normal';
       G.planWoche = planFensterStart([iso]);
       kalenderNeuZeichnen();
+      // v7.28: nicht mehr kommentarlos - sagen, was passiert ist, und Rueckgaengig anbieten.
+      auswahlVerworfenHinweis(vorherIsos, vorherTage, vorherWoche);
       return;
     }
     G.days[tag] = 'normal';
@@ -4322,7 +4376,7 @@ function readAnthropicStream(response, onProgress) {
 // der volle Systemprompt (4-9 KB je Aufruf; ein Verlauf wuerde damit ueber die 1-MB-Grenze der GitHub-
 // Inhalts-API wachsen), sondern alles, woraus er sich exakt neu bilden laesst: Worker-Version, Aufrufart,
 // Optionen, Nachricht - dazu Hash und Laenge des tatsaechlich gesendeten Prompts als Gegenprobe.
-var APP_VERSION = 'v7.27';
+var APP_VERSION = 'v7.29';
 var GEN_MSG_MAX = 3000;
 function genOptsKompakt(o) {
   var k = {};
@@ -6338,7 +6392,7 @@ function mittagTagFuer(g) {
   return i < 0 ? 'Am Folgetag' : DAYS_ORDER[(i + 1) % 7];
 }
 
-function timelineCardDetail(entry) {
+function timelineCardDetail(entry, imKalender) {
   var g = entry.gericht;
   var i = entry.gerichtIdx;
   var next = g.mittag_nächster_tag ? ('&#8594; ' + esc(mittagTagFuer(g)) + ': ' + esc(g.mittag_nächster_tag)) : '';
@@ -6396,9 +6450,10 @@ function timelineCardDetail(entry) {
     '<button class="btn btn-red" onclick="startCook(' + i + ')" style="margin-top:10px">👨‍🍳 Jetzt kochen</button>' +
     '<div class="btnrow">' +
       '<button class="btn btn-out" onclick="showReplaceGericht(' + i + ')" style="font-size:13px">↺ Austauschen</button>' +
-      ((g._gekocht || entry.entryStatus === 'gekocht') ? ''
+      // Im Kalender ersetzt Ziehen (gedrueckt halten) die Knoepfe "Verschieben" und "Faellt aus".
+      ((g._gekocht || entry.entryStatus === 'gekocht' || imKalender) ? ''
                   : '<button class="btn btn-out" onclick="showRescheduleGericht(' + i + ')" style="font-size:13px">📅 Verschieben</button>') +
-      '<button class="btn btn-out" onclick="cancelGericht(' + i + ')" style="font-size:13px">❌ Fällt aus</button>' +
+      (imKalender ? '' : '<button class="btn btn-out" onclick="cancelGericht(' + i + ')" style="font-size:13px">❌ Fällt aus</button>') +
       ((g._gekocht || entry.entryStatus === 'gekocht')
         ? '<button class="btn btn-out" onclick="gerichtNichtGekocht(\'@aktiv\',' + i + ')" style="font-size:13px">↩ Nicht gekocht</button>'
         : '<button class="btn btn-out" onclick="gerichtGekochtMarkieren(' + i + ')" style="font-size:13px">✓ Gekocht</button>') +
@@ -8948,7 +9003,7 @@ function timelineFotoHtml(entry) {
 // Ein Bildschirm fuer Nachschauen UND Planen: dieselbe Liste (siehe
 // initDayPicker). Verplante Tage klappen beim Antippen ihre Details auf (Zutaten,
 // Bewerten, Foto), freie Tage sind waehlbar; "Planen" fuehrt zu den Einstellungen.
-var G_kal = { tag: null };
+var G_kal = { tag: null, alle: false };
 
 function kalenderNeuZeichnen() {
   var y = window.scrollY || 0;
@@ -8958,6 +9013,14 @@ function kalenderNeuZeichnen() {
 
 // Nach Aenderungen anderswo (Bewerten, Foto, Plan geaendert): Liste nachziehen,
 // aber nur wenn der Kalender gerade offen ist.
+// Ältere Wochen aufklappen; die Ansicht bleibt an derselben Stelle (die neuen Zeilen entstehen oberhalb).
+function kalenderAeltereZeigen() {
+  var y = window.scrollY || 0, h = document.documentElement.scrollHeight;
+  G_kal.alle = true;
+  initDayPicker();
+  window.scrollTo(0, y + (document.documentElement.scrollHeight - h));
+}
+
 function kalenderAktualisieren() {
   var sk = $('skal');
   if (sk && sk.classList && sk.classList.contains('on')) kalenderNeuZeichnen();
@@ -8996,6 +9059,7 @@ function kalenderZuHeute(sofort) {
 }
 
 function openKalender() {
+  G_kal.alle = false;  // aeltere Wochen zugeklappt
   G_kal.tag = null;    // frisch geoeffnet: nichts aufgeklappt, also auch kein Plan-Kontext noetig
   go('skal');          // zeichnet nachtraeglich neu und springt zu heute
   initDayPicker();     // sofort, damit die Liste ohne Verzoegerung steht
@@ -9717,6 +9781,7 @@ function entwurfWert(feld) {
 
 function openActivePlan(tab) {
   if (!wechselZuPlan()) return;
+  if (tab === 'r') { openKalender(); return; }       // v7.29: Rezepte/Zeitachse = Kalender
   goWeekRender(G.sugs[G.sel]);
   setTimeout(function() { wtab(tab); }, 50);
 }
@@ -9997,6 +10062,267 @@ function doVerschiebeAufTag(ri, tag) {
   persistActivePlan();
   updateDashboard();
   toastOderAbhaengigkeit(sug, snap, '↕️ ' + g.abend + ': ' + (altTag || '') + ' → ' + tag, 'var(--grn)', 'Gericht verschoben');
+}
+
+// ─── KALENDER: GERICHT GEDRUECKT HALTEN UND ZIEHEN ──────────
+// Verschiebt ein ungekochtes Gericht des aktiven Plans auf einen freien Kalendertag (heute oder spaeter). Liegt der Tag
+// im Fenster des Plans, ist es das normale Verschieben. Sonst (z.B. in die naechste Woche, wenn die Planwoche vorbei ist)
+// wandert das Gericht samt Rezept in den Plan, dessen Fenster den Tag enthaelt - gibt es keinen, entsteht ein Plan mit
+// diesem einen Gericht (Einstellungen und Einkaufsstatus vom bisherigen Plan; die Zutaten sind ja schon eingekauft).
+// Rueckgabe: true, wenn verschoben wurde.
+function verschiebeGerichtAufDatum(ri, iso) {
+  if (!wechselZuPlan()) return false;
+  var alt = G.activePlan;
+  if (!alt || !alt.sug || !G.sugs || G.sel === null || G.sugs[G.sel] !== alt.sug) return false;
+  var g = (alt.sug.gerichte || [])[ri];
+  if (!g || !/^\d{4}-\d{2}-\d{2}$/.test(iso || '')) return false;
+  if (g._gekocht) { showSwapToast('Ein bereits gekochtes Gericht lässt sich nicht verschieben.', '#B97836'); return false; }
+  if (g._cancelled) { showSwapToast('Ein ausgefallenes Gericht lässt sich nicht verschieben.', '#B97836'); return false; }
+  var heute = new Date(); heute.setHours(0, 0, 0, 0);
+  var zielDatum = new Date(iso + 'T12:00:00');
+  if (zielDatum < heute) { showSwapToast('In die Vergangenheit lässt sich nichts verschieben.', '#B97836'); return false; }
+  var belegt = {};
+  try { belegt = belegteTageMap() || {}; } catch (e) {}
+  if (belegt[iso]) { showSwapToast('Dieser Tag ist schon belegt.', '#B97836'); return false; }
+  var fenster = planFensterMap(alt);
+  if (fenster[iso]) { doVerschiebeAufTag(ri, fenster[iso]); return true; }       // gleicher Plan: normales Verschieben mit Rueckgaengig
+
+  var tag = DAYS_ORDER[wochentagIdx(zielDatum)];
+  var kopie = JSON.parse(JSON.stringify(g));
+  kopie.tag = tag;
+  if (kopie.mittag_tag) kopie.mittag_tag = DAYS_ORDER[(DAYS_ORDER.indexOf(tag) + 1) % 7];
+  // Die Mengen gelten fuer die Portionen des bisherigen Plans - das bleibt auch im Zielplan so.
+  if (!kopie._basisPortionen) kopie._basisPortionen = planGesamtPortionen(alt, g);
+  var ziel = planFuerDatum(iso);
+  var zielPlan = null, neu = false;
+  var aktivEnde = alt.weekStart ? new Date(alt.weekStart + 'T12:00:00') : null;
+  if (aktivEnde) aktivEnde.setDate(aktivEnde.getDate() + 6);
+  var aktivVeraltet = !!(aktivEnde && aktivEnde < heute);
+  var neuerStart = null;
+  if (ziel && ziel.plan !== alt) {
+    zielPlan = ziel.plan; kopie.tag = ziel.tag;
+    if (kopie.mittag_tag) kopie.mittag_tag = DAYS_ORDER[(DAYS_ORDER.indexOf(ziel.tag) + 1) % 7];
+    zielPlan.sug.gerichte.push(kopie);
+    zielPlan.sug.gerichte.sort(function(a, b) { return tagPos((a.tag || '').slice(0, 2), zielPlan.sug) - tagPos((b.tag || '').slice(0, 2), zielPlan.sug); });
+    aktualisierePlanKennzahlen(zielPlan);
+  } else {
+    neu = true;
+    neuerStart = neuerPlanStart(iso);
+    var startD = new Date(neuerStart + 'T12:00:00');
+    var uebertragen = !!(alt.bringImportedAt && !alt.bringStale);
+    zielPlan = {
+      planId: generatePlanId(),
+      sug: { thema: g.abend || 'Verschobenes Gericht', gerichte: [kopie] },
+      sel: 0, n: 1, personen: alt.personen || 2,
+      reste: alt.reste, freeze: alt.freeze, budget: alt.budget,
+      modus: alt.modus || G.modus || 'optional', resteMode: alt.resteMode, days: alt.days, planungsart: 'frei',
+      weekStart: neuerStart,
+      einkaufstag: alt.einkaufstag || G.einkaufstag || 'Mo',
+      saved: new Date().toLocaleDateString('de-CH'),
+      // Die Zutaten dieses Gerichts standen schon auf der uebertragenen Liste des bisherigen Plans.
+      bringImportedAt: uebertragen ? alt.bringImportedAt : null, bringItemCount: 0,
+      einkaufDone: uebertragen
+    };
+    if (startD.getDay() !== 1) zielPlan.sug.startTag = DAYS_ORDER[startD.getDay() === 0 ? 6 : startD.getDay() - 1];
+    zielPlan.sugsAll = [zielPlan.sug]; zielPlan.sugsPartial = false;
+    aktualisierePlanKennzahlen(zielPlan);
+  }
+  // Aus dem bisherigen Plan nehmen (Fixierungen rutschen mit).
+  alt.sug.gerichte.splice(ri, 1);
+  var fix = G.fixedDishes || {}, neuFix = {}, pre = G.sel + '_';
+  Object.keys(fix).forEach(function(k) {
+    if (k.indexOf(pre) !== 0) { neuFix[k] = fix[k]; return; }
+    var n = parseInt(k.slice(pre.length), 10);
+    if (n === ri) return;
+    neuFix[pre + (n > ri ? n - 1 : n)] = fix[k];
+  });
+  G.fixedDishes = neuFix;
+  aktualisierePlanKennzahlen(alt);
+
+  if (neu) saveToHistory(zielPlan);
+  if (neu && aktivVeraltet) {
+    // Die Planwoche ist vorbei: der neue Plan wird aktiv, der bisherige bleibt im Verlauf.
+    try { updateHistoryEntryPlan(alt); } catch (e) {}
+    G.activePlan = zielPlan; G.sugs = [zielPlan.sug]; G.sel = 0; G.checked = {};
+    G.sugsPartial = false;
+    wechselZuPlan();
+    persistActivePlan();
+  } else {
+    if (!neu) { try { updateHistoryEntryPlan(zielPlan); } catch (e) {} }
+    markPlanChangedSinceTransfer();
+    persistActivePlan();
+  }
+  G_kal.tag = null;
+  try { renderActivePlan(); } catch (e) {}
+  try { planAnsichtAktualisieren(); } catch (e) {}
+  try { kalenderAktualisieren(); } catch (e) {}
+  showSwapToast('Verschoben auf ' + zielDatum.toLocaleDateString('de-CH', { weekday: 'short', day: 'numeric', month: 'short' }) + (neu ? ' (neuer Plan)' : ''), '#4F8067');
+  return true;
+}
+
+// Gericht per Ziehen entfernen: wie "Gericht endgültig entfernen", mit Rueckgaengig.
+function kalenderGerichtEntfernen(ri) {
+  if (!wechselZuPlan()) return false;
+  var alt = G.activePlan;
+  var g = alt && alt.sug && (alt.sug.gerichte || [])[ri];
+  if (!g || g._gekocht) return false;
+  deleteGerichtFromPlan(ri);
+  G_kal.tag = null;
+  try { kalenderAktualisieren(); } catch (e) {}
+  return true;
+}
+
+// Gericht per Ziehen als "faellt aus" markieren (bleibt durchgestrichen stehen, kein Einkauf noetig), mit Rueckgaengig.
+function kalenderGerichtAusfall(ri) {
+  if (!wechselZuPlan()) return false;
+  var alt = G.activePlan;
+  var g = alt && alt.sug && (alt.sug.gerichte || [])[ri];
+  if (!g || g._gekocht || g._cancelled) return false;
+  cancelGericht(ri);
+  G_kal.tag = null;
+  try { kalenderAktualisieren(); } catch (e) {}
+  return true;
+}
+// Zwei ungekochte Gerichte per Ziehen tauschen (Tage bleiben, die Gerichte wechseln).
+function kalenderGerichteTauschen(a, b) {
+  if (!wechselZuPlan() || a === b) return false;
+  var alt = G.activePlan, gl = alt && alt.sug && alt.sug.gerichte;
+  if (!gl || !gl[a] || !gl[b] || gl[a]._gekocht || gl[b]._gekocht) return false;
+  swapGerichte(G.sel, a, b);
+  G_kal.tag = null;
+  try { kalenderAktualisieren(); } catch (e) {}
+  return true;
+}
+
+var KD_HALTEN_MS = 450;     // so lange gedrueckt halten, bis das Ziehen beginnt
+var KD_RAND = 110;          // Abstand zum oberen Rand, ab dem die Liste hochscrollt
+var G_kd = null;
+
+function kdZeile(el) { return el && el.closest ? el.closest('.day-row[data-drag="1"]') : null; }
+function kdTouchSperre(ev) { if (G_kd && G_kd.aktiv && ev.cancelable) ev.preventDefault(); }
+function kdKontextSperre(ev) { if (G_kd) ev.preventDefault(); }
+function kdClickSperre(ev) { ev.stopPropagation(); ev.preventDefault(); }
+
+function kdStart(e) {
+  if (G_kd || (e.button !== undefined && e.button > 0)) return;
+  var row = kdZeile(e.target);
+  if (!row || !row.id || row.id.indexOf('dr-') !== 0) return;
+  G_kd = { row: row, iso: row.id.slice(3), gi: parseInt(row.getAttribute('data-gi'), 10), id: e.pointerId, art: e.pointerType,
+           x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, aktiv: false, ghost: null, korb: null, ziel: null, scroll: null, dx: 0, dy: 0 };
+  G_kd.timer = setTimeout(kdAktivieren, KD_HALTEN_MS);
+  document.addEventListener('pointermove', kdBewegt);
+  document.addEventListener('pointerup', kdEnde);
+  document.addEventListener('pointercancel', kdAbbruch);
+  document.addEventListener('contextmenu', kdKontextSperre, true);
+  if (e.pointerType === 'touch') document.addEventListener('touchmove', kdTouchSperre, { passive: false });
+}
+
+function kdAktivieren() {
+  var k = G_kd; if (!k || k.aktiv) return;
+  k.aktiv = true;
+  var r = k.row.getBoundingClientRect();
+  k.dx = k.x - r.left; k.dy = k.y - r.top;
+  var gh = k.row.cloneNode(true);
+  gh.removeAttribute('id'); gh.removeAttribute('data-drag');
+  Array.prototype.forEach.call(gh.querySelectorAll('[id]'), function(n) { n.removeAttribute('id'); });
+  gh.id = 'kl-ghost';
+  gh.style.width = r.width + 'px'; gh.style.left = r.left + 'px'; gh.style.top = r.top + 'px';
+  document.body.appendChild(gh);
+  k.ghost = gh;
+  var korb = document.createElement('div');
+  korb.id = 'kl-papierkorb';
+  var zAus = document.createElement('div'), zEnt = document.createElement('div');
+  zAus.id = 'kl-zone-ausfall'; zAus.className = 'kl-zone'; zAus.textContent = '⊘  Fällt aus';
+  zEnt.id = 'kl-zone-entfernen'; zEnt.className = 'kl-zone'; zEnt.textContent = '✕  Entfernen';
+  korb.appendChild(zAus); korb.appendChild(zEnt);
+  document.body.appendChild(korb);
+  k.korb = korb; k.zAus = zAus; k.zEnt = zEnt;
+  k.row.classList.add('kl-quelle');
+  try { if (navigator.vibrate) navigator.vibrate(15); } catch (e) {}
+  k.scroll = setInterval(kdScrollen, 30);
+  kdPruefeZiel();
+}
+
+function kdBewegt(e) {
+  var k = G_kd; if (!k || e.pointerId !== k.id) return;
+  k.x = e.clientX; k.y = e.clientY;
+  if (!k.aktiv) {
+    // Wer vor Ablauf der Haltezeit wegzieht, will scrollen.
+    if (Math.abs(k.x - k.x0) > 10 || Math.abs(k.y - k.y0) > 10) kdAbbruch();
+    return;
+  }
+  k.ghost.style.left = (k.x - k.dx) + 'px'; k.ghost.style.top = (k.y - k.dy) + 'px';
+  kdPruefeZiel();
+}
+
+// Was liegt unter dem Finger: Papierkorb, freier Tag oder nichts.
+function kdZielAn(x, y) {
+  var el = document.elementFromPoint(x, y);
+  if (!el) return null;
+  var k = G_kd;
+  if (k && k.korb && y >= k.korb.getBoundingClientRect().top) el = k.korb;
+  if (k && k.korb) {
+    var kr = k.korb.getBoundingClientRect();
+    if (y >= kr.top) { var links = x < kr.left + kr.width / 2; return { art: links ? 'ausfall' : 'korb', el: links ? k.zAus : k.zEnt }; }
+  }
+  var row = el.closest ? el.closest('.day-row') : null;
+  if (row && row.id && row.id.indexOf('dr-') === 0 && row.querySelector('input[id^="dc-"]')) return { art: 'tag', el: row, iso: row.id.slice(3) };
+  // Auf ein anderes ziehbares Gericht = die beiden tauschen
+  if (row && k && row !== k.row && row.getAttribute('data-drag') === '1') return { art: 'gericht', el: row, gi: parseInt(row.getAttribute('data-gi'), 10) };
+  return null;
+}
+function kdPruefeZiel() {
+  var k = G_kd; if (!k || !k.aktiv) return;
+  var z = kdZielAn(k.x, k.y);
+  var zeile = function(a) { return a === 'tag' || a === 'gericht'; };
+  if (k.ziel && (!z || z.el !== k.ziel.el)) { if (zeile(k.ziel.art)) k.ziel.el.classList.remove('kl-drop'); else k.ziel.el.classList.remove('an'); }
+  if (z && (!k.ziel || z.el !== k.ziel.el)) { if (zeile(z.art)) z.el.classList.add('kl-drop'); else z.el.classList.add('an'); }
+  k.ziel = z;
+}
+function kdScrollen() {
+  var k = G_kd; if (!k || !k.aktiv) return;
+  var h = window.innerHeight, v = 0;
+  if (k.y < KD_RAND) v = -Math.ceil((KD_RAND - k.y) / 6 + 2);
+  else if (k.y > h - 190 && !(k.ziel && (k.ziel.art === 'korb' || k.ziel.art === 'ausfall'))) v = Math.ceil((k.y - (h - 190)) / 6 + 2);
+  if (v) { window.scrollBy(0, Math.max(-24, Math.min(24, v))); kdPruefeZiel(); }
+}
+
+function kdAufraeumen() {
+  var k = G_kd; if (!k) return;
+  clearTimeout(k.timer); clearInterval(k.scroll);
+  if (k.ghost) k.ghost.remove();
+  if (k.korb) k.korb.remove();
+  k.row.classList.remove('kl-quelle');
+  Array.prototype.forEach.call(document.querySelectorAll('.kl-drop'), function(n) { n.classList.remove('kl-drop'); });
+  document.removeEventListener('pointermove', kdBewegt);
+  document.removeEventListener('pointerup', kdEnde);
+  document.removeEventListener('pointercancel', kdAbbruch);
+  document.removeEventListener('contextmenu', kdKontextSperre, true);
+  document.removeEventListener('touchmove', kdTouchSperre, { passive: false });
+  G_kd = null;
+}
+function kdAbbruch() { kdAufraeumen(); }
+function kdEnde(e) {
+  var k = G_kd; if (!k || (e && e.pointerId !== k.id)) return;
+  if (!k.aktiv) { kdAufraeumen(); return; }                // kurzer Tipp: normales Aufklappen
+  if (e && e.clientX !== undefined) { k.x = e.clientX; k.y = e.clientY; }
+  var z = kdZielAn(k.x, k.y), gi = k.gi;
+  // Der Klick nach dem Loslassen darf den Tag nicht aufklappen.
+  window.addEventListener('click', kdClickSperre, true);
+  setTimeout(function() { window.removeEventListener('click', kdClickSperre, true); }, 400);
+  kdAufraeumen();
+  if (!z) return;
+  if (z.art === 'korb') kalenderGerichtEntfernen(gi);
+  else if (z.art === 'ausfall') kalenderGerichtAusfall(gi);
+  else if (z.art === 'gericht') kalenderGerichteTauschen(gi, z.gi);
+  else verschiebeGerichtAufDatum(gi, z.iso);
+}
+
+function kalenderZiehenInit() {
+  var dp = $('day-picker');
+  if (!dp || dp._kdInit) return;
+  dp._kdInit = true;
+  dp.addEventListener('pointerdown', kdStart);
 }
 
 // Entfernt ein Gericht ENDGUELTIG aus dem Plan (anders als cancelGericht/
@@ -11348,10 +11674,13 @@ function updateDashboard() {
       var gi = gerichte.indexOf(featured);
       if (todayDish) {
         btn.textContent = '👨‍🍳 Jetzt kochen';
-        btn.onclick = function() { openActivePlan('r'); setTimeout(function(){ startCook(gi); }, 350); };
+        btn.onclick = function() { if (wechselZuPlan()) startCook(gi); };
       } else {
         btn.textContent = '👀 Rezept ansehen';
-        btn.onclick = function() { openActivePlan('r'); setTimeout(function(){ openTimelineToGericht(plan, featured); }, 350); };
+        btn.onclick = function() {
+          var d = plan && plan.weekStart && featured && featured.tag ? dateFromTag(plan.weekStart, featured.tag) : null;
+          if (d) kalenderOeffneTag(isoDateLocal(d)); else openKalender();
+        };
       }
     }
   } else if ($('dash-today-card')) {
