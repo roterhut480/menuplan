@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=yes">
-<title>Menüplan v7.30</title>
+<title>Menüplan v7.31</title>
 <meta name="theme-color" content="#5B7C78">
 <!-- Die App hat nur ein helles Farbschema. Ohne diese Angabe dunkeln Android-Browser (Auto-Dark/Force-Dark) die Seite selbst ab
      und rechnen Farben um: gewaehlte und nicht gewaehlte Knoepfe sahen dann fast gleich aus (v7.23). -->
@@ -405,7 +405,7 @@ body:has(#sc.feed.on){overflow:hidden}
 
 <!-- HOME -->
 <div class="scr on" id="sh">
-  <div class="hero"><h1>Menüplan</h1><p id="hsub">v7.30 &nbsp;·&nbsp; Deine Wochenplanung</p></div>
+  <div class="hero"><h1>Menüplan</h1><p id="hsub">v7.31 &nbsp;·&nbsp; Deine Wochenplanung</p></div>
 
   <!-- Active plan card -->
 
@@ -4375,7 +4375,7 @@ function readAnthropicStream(response, onProgress) {
 // der volle Systemprompt (4-9 KB je Aufruf; ein Verlauf wuerde damit ueber die 1-MB-Grenze der GitHub-
 // Inhalts-API wachsen), sondern alles, woraus er sich exakt neu bilden laesst: Worker-Version, Aufrufart,
 // Optionen, Nachricht - dazu Hash und Laenge des tatsaechlich gesendeten Prompts als Gegenprobe.
-var APP_VERSION = 'v7.30';
+var APP_VERSION = 'v7.31';
 var GEN_MSG_MAX = 3000;
 function genOptsKompakt(o) {
   var k = {};
@@ -9170,6 +9170,22 @@ function buildTimelineDays() {
   // 2) Aktiver Plan zuletzt (hat Vorrang bei Datumsueberschneidungen)
   if (G.activePlan) addPlanDays(G.activePlan, true, G.activePlan.date, null);
 
+  // 3) Verschobene Gerichte: die Kopie im Ursprungsplan ausblenden (nur wenn dort ungekocht und nicht ausgefallen).
+  // Erkannt ueber die Markierung _verschobenVon (Plan + Tag + Name) oder - fuer schon verschobene Gerichte ohne
+  // Markierung - ueber dieselbe Gericht-ID und denselben Namen in einem spaeteren Plan.
+  var eintraege = Object.keys(days).map(function(k) { return days[k]; });
+  Object.keys(days).forEach(function(k) {
+    var e = days[k], g = e.gericht;
+    if (!g || g._gekocht || g._cancelled || e.entryStatus === 'gekocht') return;
+    var weg = eintraege.some(function(o) {
+      if (o === e || !o.gericht || o.planId === e.planId || o.gericht._cancelled) return false;
+      var v = o.gericht._verschobenVon;
+      if (v && v.planId && v.planId === e.planId && v.tag === g.tag && (v.abend || '') === (g.abend || '')) return true;
+      return !v && !!g.gid && o.gericht.gid === g.gid && (o.gericht.abend || '') === (g.abend || '') && o.dateIso > e.dateIso;
+    });
+    if (weg) delete days[k];
+  });
+
   return days;
 }
 
@@ -10092,6 +10108,9 @@ function verschiebeGerichtAufDatum(ri, iso) {
   if (kopie.mittag_tag) kopie.mittag_tag = DAYS_ORDER[(DAYS_ORDER.indexOf(tag) + 1) % 7];
   // Die Mengen gelten fuer die Portionen des bisherigen Plans - das bleibt auch im Zielplan so.
   if (!kopie._basisPortionen) kopie._basisPortionen = planGesamtPortionen(alt, g);
+  // Herkunft merken: ein Geraet mit altem Planstand kann das Gericht spaeter wieder in den alten Plan schreiben
+  // (der Abgleich behaelt Gerichte, die anderswo geaendert wurden). Mit dieser Markierung zeigt der Kalender die Kopie am alten Tag nicht an.
+  kopie._verschobenVon = { planId: alt.planId || null, tag: g.tag, abend: g.abend, gid: g.gid || null };
   var ziel = planFuerDatum(iso);
   var zielPlan = null, neu = false;
   var aktivEnde = alt.weekStart ? new Date(alt.weekStart + 'T12:00:00') : null;
