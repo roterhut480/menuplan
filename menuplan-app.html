@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=yes">
-<title>Menüplan v7.33</title>
+<title>Menüplan v7.34</title>
 <meta name="theme-color" content="#5B7C78">
 <!-- Die App hat nur ein helles Farbschema. Ohne diese Angabe dunkeln Android-Browser (Auto-Dark/Force-Dark) die Seite selbst ab
      und rechnen Farben um: gewaehlte und nicht gewaehlte Knoepfe sahen dann fast gleich aus (v7.23). -->
@@ -410,7 +410,7 @@ body:has(#sc.feed.on){overflow:hidden}
 
 <!-- HOME -->
 <div class="scr on" id="sh">
-  <div class="hero"><h1>Menüplan</h1><p id="hsub">v7.33 &nbsp;·&nbsp; Deine Wochenplanung</p></div>
+  <div class="hero"><h1>Menüplan</h1><p id="hsub">v7.34 &nbsp;·&nbsp; Deine Wochenplanung</p></div>
 
   <!-- Active plan card -->
 
@@ -505,11 +505,16 @@ body:has(#sc.feed.on){overflow:hidden}
           <div style="font-size:12px;color:var(--grn)">Melde dich mit den Zugangsdaten an, die du erhalten hast. Ein Konto muss vorher vom Admin angelegt werden.</div>
         </div>
         <div class="clbl" id="login-title">Anmelden</div>
+        <div class="fld" id="login-code-fld" style="display:none"><label for="login-code">Einladungscode</label><input id="login-code" placeholder="ABCD-EFGH" autocapitalize="characters" autocorrect="off" spellcheck="false" maxlength="12" autocomplete="off" onkeydown="if(event.key==='Enter')$('login-user').focus()" aria-label="Einladungscode"></div>
         <div class="fld"><label for="login-user">Benutzername</label><input id="login-user" placeholder="z.B. roman, anna..." autocomplete="username" onkeydown="if(event.key==='Enter')$('login-pw').focus()" aria-label="z.B. roman, anna..."></div>
-        <div class="fld"><label for="login-pw">Passwort</label><input type="password" id="login-pw" placeholder="Passwort..." autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()" aria-label="Passwort..."></div>
+        <div class="fld"><label for="login-pw">Passwort</label><input type="password" id="login-pw" placeholder="Passwort..." autocomplete="current-password" onkeydown="if(event.key==='Enter')loginHauptAktion()" aria-label="Passwort..."></div>
         <div id="login-err" style="font-size:12px;color:var(--danger);margin-bottom:8px;display:none"></div>
-        <button class="btn btn-red" id="login-btn" onclick="doLogin()" style="padding:11px">Anmelden</button>
-        <div style="margin-top:8px;text-align:center">
+        <button class="btn btn-red" id="login-btn" onclick="loginHauptAktion()" style="padding:11px">Anmelden</button>
+        <div style="margin-top:6px;text-align:center">
+          <button id="login-modus-btn" onclick="loginModusUmschalten()" style="background:none;border:none;font-size:13px;color:var(--red);cursor:pointer;font-family:inherit;text-decoration:underline;min-height:44px;padding:0 8px">Ich habe einen Einladungscode</button>
+        </div>
+        <div style="margin-top:2px;text-align:center"><a href="datenschutz.html" target="_blank" rel="noopener" id="login-datenschutz" style="font-size:12px;color:var(--gr3);text-decoration:underline">Datenschutz</a></div>
+        <div style="margin-top:2px;text-align:center">
           <button onclick="resetLocalUsers()" style="background:none;border:none;font-size:12px;color:var(--gr3);cursor:pointer;font-family:inherit;text-decoration:underline;min-height:44px;padding:0 8px">Neues Gerät einrichten</button>
         </div>
       </div>
@@ -2407,6 +2412,50 @@ window.addEventListener('DOMContentLoaded', function() {
 // Current session: gh_session = {username, password}
 
 
+// ─── REGISTRIEREN MIT EINLADUNGSCODE ───────────────────────
+var G_regModus = false;
+function loginHauptAktion() { if (G_regModus) doRegister(); else doLogin(); }
+function loginModusUmschalten(an) {
+  G_regModus = (typeof an === 'boolean') ? an : !G_regModus;
+  if ($('login-code-fld')) $('login-code-fld').style.display = G_regModus ? 'block' : 'none';
+  if ($('login-title')) $('login-title').textContent = G_regModus ? 'Konto anlegen' : 'Anmelden';
+  if ($('login-btn')) $('login-btn').textContent = G_regModus ? 'Konto anlegen' : 'Anmelden';
+  if ($('login-modus-btn')) $('login-modus-btn').textContent = G_regModus ? 'Ich habe schon ein Konto' : 'Ich habe einen Einladungscode';
+  if ($('login-pw')) {
+    $('login-pw').setAttribute('autocomplete', G_regModus ? 'new-password' : 'current-password');
+    $('login-pw').placeholder = G_regModus ? 'Passwort wählen (mind. 8 Zeichen)' : 'Passwort...';
+  }
+  if ($('login-user')) $('login-user').placeholder = G_regModus ? 'Benutzername wählen, z.B. anna' : 'z.B. roman, anna...';
+  var err = $('login-err'); if (err) err.style.display = 'none';
+  if (G_regModus && $('login-code')) { try { $('login-code').focus(); } catch (e) {} }
+}
+function doRegister() {
+  var code = ($('login-code').value || '').trim();
+  var username = ($('login-user').value || '').trim().toLowerCase();
+  var pw = $('login-pw').value;
+  var err = $('login-err'), btn = $('login-btn');
+  function fehler(t) { if (btn) { btn.disabled = false; btn.textContent = 'Konto anlegen'; } err.textContent = t; err.style.display = 'block'; }
+  err.style.display = 'none';
+  if (!code) return fehler('Bitte den Einladungscode eingeben.');
+  if (!/^[a-z0-9_-]{2,32}$/.test(username)) return fehler('Benutzername: 2–32 Zeichen, nur a–z, 0–9, _ und – (keine Punkte, kein @).');
+  if (!pw || pw.length < 8) return fehler('Das Passwort braucht mindestens 8 Zeichen.');
+  if (btn) { btn.disabled = true; btn.textContent = 'Lege Konto an...'; }
+  fetch(PROXY + '/register', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code: code, username: username, password: pw }) })
+    .then(function(r) { return r.json().catch(function() { return {}; }).then(function(d) { return { r: r, d: d }; }); })
+    .then(function(x) {
+      if (x.r.ok) {
+        if (btn) { btn.disabled = false; }
+        loginModusUmschalten(false);       // danach normal anmelden: derselbe Weg wie sonst, inkl. Sitzung
+        $('login-user').value = username; $('login-pw').value = pw;
+        return doLogin();
+      }
+      if (x.r.status === 429) { var min = Math.max(1, Math.ceil(((x.d && x.d.retryAfter) || 3600) / 60)); return fehler('Zu viele Versuche. Bitte ' + min + ' Minuten warten.'); }
+      if (x.r.status === 404 || x.r.status === 501) return fehler('Die Registrierung ist auf diesem Server noch nicht verfügbar.');
+      fehler((x.d && x.d.error) || ('Anlegen fehlgeschlagen (Status ' + x.r.status + ').'));
+    })
+    .catch(function() { fehler('Keine Verbindung. Bitte später nochmals versuchen.'); });
+}
+
 function doLogin() {
   // Gleiche Regel wie validUsername() im Worker: a-z, 0-9, _ und -, 2 bis 32
   // Zeichen. NICHT stillschweigend zurechtschneiden - aus "pam.test" wuerde
@@ -2547,6 +2596,13 @@ function updateGHUI() {
     return;
   }
   var params = new URLSearchParams(window.location.search);
+  // Link mit Einladungscode: ?code=ABCD-EFGH oeffnet direkt die Registrierung
+  var codeParam = params.get('code');
+  if (codeParam && /^[A-Za-z0-9-]{8,12}$/.test(codeParam) && $('login-code')) {
+    loginModusUmschalten(true);
+    $('login-code').value = codeParam.toUpperCase();
+    return;
+  }
   // Invite link
   var invite = params.get('invite');
   if (invite) {
@@ -4381,7 +4437,7 @@ function readAnthropicStream(response, onProgress) {
 // der volle Systemprompt (4-9 KB je Aufruf; ein Verlauf wuerde damit ueber die 1-MB-Grenze der GitHub-
 // Inhalts-API wachsen), sondern alles, woraus er sich exakt neu bilden laesst: Worker-Version, Aufrufart,
 // Optionen, Nachricht - dazu Hash und Laenge des tatsaechlich gesendeten Prompts als Gegenprobe.
-var APP_VERSION = 'v7.33';
+var APP_VERSION = 'v7.34';
 var GEN_MSG_MAX = 3000;
 function genOptsKompakt(o) {
   var k = {};
@@ -11169,6 +11225,8 @@ function showLoggedIn() {
   var showAdmin = !!(session && session.admin);
   if ($('menu-admin')) $('menu-admin').style.display = showAdmin ? 'flex' : 'none';
   if ($('menu-admin-sep')) $('menu-admin-sep').style.display = showAdmin ? 'block' : 'none';
+  // Selbst loeschen darf jedes Konto ausser Admins (deren Konto loescht der Betreiber).
+  if ($('menu-konto-loeschen')) $('menu-konto-loeschen').style.display = (session && !session.admin) ? 'flex' : 'none';
   migrateOldLocalStorageKeys();
   loadPrefs();
   sitzungMigrieren();
@@ -11270,6 +11328,7 @@ function openAdmin() {
   if (!isAdmin()) return;
   go('sadmin');
   loadAdminUsers();
+  loadAdminInvites();
 }
 
 function adminMsg(text, kind) {
@@ -11302,7 +11361,10 @@ function renderAdminUsers(users) {
     var src = u.source === 'env'
       ? '<span style="font-size:10px;color:var(--gr3);border:.5px solid var(--bdr);padding:2px 6px;border-radius:4px">MP_USERS</span>'
       : '';
-    var actions = '<button class="btn btn-out" style="padding:6px 10px;font-size:11px" onclick="adminResetPw(\'' + esc(u.username) + '\')">Passwort</button>';
+    var actions = '<button class="btn btn-out" style="padding:6px 10px;font-size:11px" onclick="adminSetLimit(\'' + esc(u.username) + '\')">Limit</button>' +
+      '<button class="btn btn-out" style="padding:6px 10px;font-size:11px" onclick="adminResetPw(\'' + esc(u.username) + '\')">Passwort</button>';
+    var ki = (u.used !== undefined)
+      ? '<div class="u-ki" style="font-size:11px;color:var(--gr3)">KI diesen Monat: ' + u.used + (u.limit ? ' von ' + u.limit : ' (kein Limit)') + (u.limitQuelle === 'eigen' ? ' · eigenes Limit' : '') + '</div>' : '';
     if (u.username !== me) {
       actions += '<button class="btn btn-out" style="padding:6px 10px;font-size:11px;color:var(--danger)" onclick="adminDelete(\'' + esc(u.username) + '\')">Löschen</button>';
     }
@@ -11311,13 +11373,78 @@ function renderAdminUsers(users) {
         '<div style="font-size:14px;font-weight:600;color:var(--txt);display:flex;align-items:center;gap:6px;flex-wrap:wrap">' +
           esc(u.username) + badge + src + '</div>' +
         (u.created ? '<div style="font-size:11px;color:var(--gr3)">seit ' +
-           esc(new Date(u.created).toLocaleDateString('de-CH')) + '</div>' : '') +
+           esc(new Date(u.created).toLocaleDateString('de-CH')) + '</div>' : '') + ki +
       '</div><div style="display:flex;gap:6px">' + actions + '</div></div>';
   }).join('');
   var el = $('admin-list');
   if (el) el.innerHTML = html || '<div style="padding:14px;color:var(--gr3);font-size:13px">Keine Benutzer</div>';
   var cnt = $('admin-count');
   if (cnt) cnt.textContent = users.length + (users.length === 1 ? ' Konto' : ' Konten');
+}
+
+var G_adminInvites = [];
+function loadAdminInvites() {
+  var el = $('admin-invites');
+  if (el) el.innerHTML = '<div style="padding:14px;color:var(--gr3);font-size:13px">Lädt...</div>';
+  fetch(PROXY + '/invites', { headers: adminHeaders() })
+    .then(function(r) { return r.json().catch(function() { return {}; }).then(function(d) { return { r: r, d: d }; }); })
+    .then(function(x) {
+      if (x.r.status === 404 || x.r.status === 501) { if (el) el.innerHTML = '<div style="padding:14px;color:var(--gr3);font-size:12px">Einladungscodes sind auf diesem Server noch nicht verfügbar (Worker aktualisieren).</div>'; return; }
+      if (!x.r.ok) { if (el) el.innerHTML = ''; return adminMsg((x.d && x.d.error) || 'Codes laden fehlgeschlagen', 'er'); }
+      G_adminInvites = x.d.invites || [];
+      renderAdminInvites();
+    })
+    .catch(function(e) { if (el) el.innerHTML = ''; adminMsg('Netzwerkfehler: ' + e.message, 'er'); });
+}
+function inviteAnzeige(c) { return String(c).slice(0, 4) + '-' + String(c).slice(4); }
+function renderAdminInvites() {
+  var el = $('admin-invites'); if (!el) return;
+  if (!G_adminInvites.length) { el.innerHTML = '<div style="padding:12px 14px;color:var(--gr3);font-size:13px;border-top:.5px solid var(--bdr)">Noch keine Codes.</div>'; return; }
+  el.innerHTML = G_adminInvites.map(function(i) {
+    var farbe = i.status === 'aktiv' ? 'var(--grn)' : 'var(--gr3)';
+    var ablauf = i.expires ? ' · bis ' + esc(new Date(i.expires).toLocaleDateString('de-CH')) : ' · ohne Ablauf';
+    var benutzt = (i.usedBy && i.usedBy.length) ? '<div style="font-size:11px;color:var(--gr3);margin-top:2px">Benutzt von: ' + esc(i.usedBy.join(', ')) + '</div>' : '';
+    var aktionen = '';
+    if (i.status === 'aktiv') aktionen = '<button class="btn btn-out" style="padding:6px 10px;font-size:11px" onclick="adminCopyInvite(\'' + esc(i.code) + '\')">Kopieren</button>' +
+      '<button class="btn btn-out" style="padding:6px 10px;font-size:11px;color:var(--danger)" onclick="adminRevokeInvite(\'' + esc(i.code) + '\')">Sperren</button>';
+    return '<div class="inv-zeile" style="display:flex;align-items:center;gap:8px;padding:11px 14px;border-top:.5px solid var(--bdr)">' +
+      '<div style="flex:1;min-width:0"><div style="font-size:15px;font-weight:700;font-family:monospace;letter-spacing:1px;color:var(--txt)">' + esc(inviteAnzeige(i.code)) +
+      ' <span style="font-size:10px;font-weight:700;font-family:inherit;letter-spacing:0;color:' + farbe + ';border:.5px solid ' + farbe + ';padding:1px 6px;border-radius:4px;vertical-align:middle">' + esc(i.status.toUpperCase()) + '</span></div>' +
+      '<div style="font-size:11px;color:var(--gr3)">' + i.uses + ' von ' + i.maxUses + ' benutzt' + ablauf + (i.note ? ' · ' + esc(i.note) : '') + '</div>' + benutzt +
+      '</div><div style="display:flex;gap:6px">' + aktionen + '</div></div>';
+  }).join('');
+}
+function adminCreateInvite() {
+  var btn = $('inv-add-btn');
+  if (btn) { btn.disabled = true; btn.textContent = 'Wird erzeugt...'; }
+  fetch(PROXY + '/invites', { method: 'POST', headers: adminHeaders(), body: JSON.stringify({
+    maxUses: parseInt($('inv-max').value, 10), expiresDays: parseInt($('inv-tage').value, 10), note: ($('inv-note').value || '').trim() }) })
+    .then(function(r) { return r.json().catch(function() { return {}; }).then(function(d) { return { r: r, d: d }; }); })
+    .then(function(x) {
+      if (btn) { btn.disabled = false; btn.textContent = 'Code erzeugen'; }
+      if (!x.r.ok) return adminMsg((x.d && x.d.error) || 'Code erzeugen fehlgeschlagen', 'er');
+      $('inv-note').value = '';
+      adminMsg('Code ' + x.d.anzeige + ' erzeugt. Mit «Kopieren» bekommst du eine fertige Nachricht zum Weitergeben.', 'ok');
+      loadAdminInvites();
+    })
+    .catch(function(e) { if (btn) { btn.disabled = false; btn.textContent = 'Code erzeugen'; } adminMsg('Netzwerkfehler: ' + e.message, 'er'); });
+}
+function inviteText(code) {
+  var url = window.location.origin + window.location.pathname + '?code=' + inviteAnzeige(code);
+  return 'Menüplan – dein Einladungscode: ' + inviteAnzeige(code) + '\nÖffne ' + url + ' und lege dein Konto an (oder gib den Code in der App unter «Ich habe einen Einladungscode» ein).';
+}
+function adminCopyInvite(code) {
+  var t = inviteText(code);
+  function ok() { adminMsg('Nachricht mit Code ' + inviteAnzeige(code) + ' kopiert.', 'ok'); }
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(ok, function() { prompt('Zum Kopieren:', t); });
+  else prompt('Zum Kopieren:', t);
+}
+function adminRevokeInvite(code) {
+  if (!confirm('Code ' + inviteAnzeige(code) + ' sperren? Bereits angelegte Konten bleiben bestehen.')) return;
+  fetch(PROXY + '/invites/' + encodeURIComponent(code), { method: 'DELETE', headers: adminHeaders() })
+    .then(function(r) { return r.json().catch(function() { return {}; }).then(function(d) { return { r: r, d: d }; }); })
+    .then(function(x) { if (!x.r.ok) return adminMsg((x.d && x.d.error) || 'Sperren fehlgeschlagen', 'er'); adminMsg('Code gesperrt.', 'ok'); loadAdminInvites(); })
+    .catch(function(e) { adminMsg('Netzwerkfehler: ' + e.message, 'er'); });
 }
 
 function adminAddUser() {
@@ -11353,6 +11480,25 @@ function adminAddUser() {
       if (btn) { btn.disabled = false; btn.textContent = 'Benutzer anlegen'; }
       adminMsg('Netzwerkfehler: ' + e.message, 'er');
     });
+}
+
+function adminSetLimit(name) {
+  var eingabe = prompt('Monatslimit für KI-Anfragen von "' + name + '":\nZahl (z.B. 120), 0 = unbegrenzt, leer lassen = Standardwert des Servers.');
+  if (eingabe === null) return;
+  eingabe = eingabe.trim();
+  var wert = null;
+  if (eingabe !== '') {
+    if (!/^\d{1,4}$/.test(eingabe) || parseInt(eingabe, 10) > 1000) return adminMsg('Limit: Zahl von 0 bis 1000', 'er');
+    wert = parseInt(eingabe, 10);
+  }
+  fetch(PROXY + '/users/limit', { method: 'POST', headers: adminHeaders(), body: JSON.stringify({ username: name, limit: wert }) })
+    .then(function(r) { return r.json().catch(function() { return {}; }).then(function(d) { return { r: r, d: d }; }); })
+    .then(function(x) {
+      if (!x.r.ok) return adminMsg((x.d && x.d.error) || 'Limit setzen fehlgeschlagen', 'er');
+      adminMsg('Limit für "' + name + '": ' + (wert === null ? 'Standard' : (wert === 0 ? 'unbegrenzt' : wert + ' pro Monat')), 'ok');
+      loadAdminUsers();
+    })
+    .catch(function(e) { adminMsg('Netzwerkfehler: ' + e.message, 'er'); });
 }
 
 function adminResetPw(name) {
@@ -14138,10 +14284,61 @@ function resetLearningProfile(){
   if(!confirm('Lernprofil zurücksetzen?'))return;
   var prefs=JSON.parse(localStorage.getItem(getPrefKey())||'{}');prefs.profileReset=new Date().toISOString();localStorage.setItem(getPrefKey(),JSON.stringify(prefs));updateProfileDisplay();
 }
+// ─── KONTO UND DATEN LOESCHEN ──────────────────────────────
+function kontoLoeschenOeffnen() {
+  var s = getSession(); if (!s || s.admin) return;
+  if ($('kl-pw')) $('kl-pw').value = '';
+  if ($('kl-err')) $('kl-err').style.display = 'none';
+  $('konto-loeschen-modal').style.display = 'flex';
+  setTimeout(function() { try { $('kl-pw').focus(); } catch (e) {} }, 50);
+}
+function kontoLoeschenSchliessen() { $('konto-loeschen-modal').style.display = 'none'; if ($('kl-pw')) $('kl-pw').value = ''; }
+function kontoLoeschenAusfuehren() {
+  var s = getSession(); if (!s) return;
+  var pw = $('kl-pw').value, err = $('kl-err'), btn = $('kl-ok');
+  function fehler(t) { if (btn) { btn.disabled = false; btn.textContent = 'Endgültig löschen'; } err.textContent = t; err.style.display = 'block'; }
+  err.style.display = 'none';
+  if (!pw) return fehler('Bitte dein Passwort eingeben.');
+  btn.disabled = true; btn.textContent = 'Wird gelöscht...';
+  fetch(PROXY + '/account/delete', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-MP-User': s.username }, body: JSON.stringify({ password: pw }) })
+    .then(function(r) { return r.json().catch(function() { return {}; }).then(function(d) { return { r: r, d: d }; }); })
+    .then(function(x) {
+      if (x.r.status === 401) { $('kl-pw').value = ''; return fehler('Falsches Passwort.'); }
+      if (x.r.status === 429) return fehler((x.d && x.d.error) || 'Zu viele Versuche. Bitte spaeter nochmals.');
+      if (!x.r.ok) return fehler((x.d && x.d.error) || ('Löschen fehlgeschlagen (Status ' + x.r.status + ').'));
+      // Lokale Kopie dieses Kontos entfernen (nur seine Schluessel), dann abmelden
+      var name = s.username;
+      try {
+        var weg = [];
+        for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (k && k.slice(-(name.length + 1)) === '_' + name) weg.push(k); }
+        weg.forEach(function(k) { localStorage.removeItem(k); });
+      } catch (e) {}
+      try { if (window.indexedDB) indexedDB.deleteDatabase('menuplan-sync'); } catch (e) {}
+      kontoLoeschenSchliessen();
+      doLogout(true);
+      alert('Dein Konto und deine Daten wurden gelöscht.');
+      location.reload();
+    })
+    .catch(function() { fehler('Keine Verbindung. Bitte später nochmals versuchen.'); });
+}
+
+// Verbrauch der KI-Anfragen im Monat (nur sichtbar, wenn fuer das Konto ein Limit gilt)
+function ladeVerbrauch() {
+  var el = $('um-usage'); if (!el) return;
+  el.style.display = 'none';
+  var h = getAuthHeaders(); if (!h) return;
+  fetch(PROXY + '/usage', { headers: h }).then(function(r) { return r.ok ? r.json() : null; }).then(function(d) {
+    if (!d || d.limit === null || d.limit === undefined) return;
+    var rest = Math.max(0, d.limit - d.used);
+    el.textContent = 'KI-Anfragen diesen Monat: ' + d.used + ' von ' + d.limit + (rest === 0 ? ' – Limit erreicht' : '');
+    el.style.display = 'block';
+  }).catch(function() {});
+}
+
 function toggleUserMenu(){
   var menu=$('user-menu');if(!menu)return;
   var isVisible=menu.style.display!=='none';menu.style.display=isVisible?'none':'block';
-  if(!isVisible){var session=getSession();if($('um-username'))$('um-username').textContent=session?session.username:'';setTimeout(function(){document.addEventListener('click',function closeMenu(e){if(!menu.contains(e.target)&&e.target.id!=='user-menu-btn'){menu.style.display='none';document.removeEventListener('click',closeMenu);}});},100);}
+  if(!isVisible){var session=getSession();if($('um-username'))$('um-username').textContent=session?session.username:'';ladeVerbrauch();setTimeout(function(){document.addEventListener('click',function closeMenu(e){if(!menu.contains(e.target)&&e.target.id!=='user-menu-btn'){menu.style.display='none';document.removeEventListener('click',closeMenu);}});},100);}
 }
 
 // ─── TOKEN & PASSWORT ──────────────────────────────────────
@@ -14204,6 +14401,7 @@ var STAR_LABELS = ['', 'Nicht so gut', 'Geht so', 'Gut', 'Sehr gut', 'Ausgezeich
   <div style="padding:14px 16px;background:var(--red);color:#fff">
     <div style="font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;opacity:.75;margin-bottom:3px">Angemeldet als</div>
     <div id="um-username" style="font-size:15px;font-weight:700"></div>
+    <div id="um-usage" style="display:none;font-size:11px;opacity:.9;margin-top:4px"></div>
   </div>
   <div style="padding:6px 0">
     <button onclick="openRezeptdatenbank();toggleUserMenu()" style="width:100%;text-align:left;padding:11px 16px;background:none;border:none;font-size:14px;color:var(--txt);cursor:pointer;font-family:inherit;display:flex;align-items:center;gap:10px"><span style="font-size:17px">&#127859;</span> Rezepte</button>
@@ -14224,7 +14422,25 @@ var STAR_LABELS = ['', 'Nicht so gut', 'Geht so', 'Gut', 'Sehr gut', 'Ausgezeich
     <button onclick="showChangePassword();toggleUserMenu()" style="width:100%;text-align:left;padding:11px 16px;background:none;border:none;font-size:14px;color:var(--txt);cursor:pointer;font-family:inherit;display:flex;align-items:center;gap:10px"><span style="font-size:17px">&#128274;</span> Passwort ändern</button>
     <div style="height:.5px;background:var(--bdr);margin:0 16px"></div>
     <button id="menu-alle-abmelden" onclick="if(confirm('Auf allen Geräten abmelden? Überall muss danach das Passwort neu eingegeben werden.')){doLogout(false,true);toggleUserMenu()}" style="width:100%;text-align:left;padding:11px 16px;background:none;border:none;font-size:14px;color:var(--red);cursor:pointer;font-family:inherit;display:flex;align-items:center;gap:10px"><span style="font-size:17px">&#8855;</span> Auf allen Geräten abmelden</button>
+    <div style="height:.5px;background:var(--bdr);margin:0 16px"></div>
+    <button id="menu-datenschutz" onclick="toggleUserMenu();window.open('datenschutz.html','_blank','noopener')" style="width:100%;text-align:left;padding:11px 16px;background:none;border:none;font-size:14px;color:var(--txt);cursor:pointer;font-family:inherit;display:flex;align-items:center;gap:10px"><span style="font-size:17px">&#128196;</span> Datenschutz</button>
+    <button id="menu-konto-loeschen" onclick="toggleUserMenu();kontoLoeschenOeffnen()" style="display:none;width:100%;text-align:left;padding:11px 16px;background:none;border:none;font-size:14px;color:var(--txt);cursor:pointer;font-family:inherit;align-items:center;gap:10px"><span style="font-size:17px">&#128465;</span> Konto und Daten löschen</button>
+    <div style="height:.5px;background:var(--bdr);margin:0 16px"></div>
     <button onclick="doLogout();toggleUserMenu()" style="width:100%;text-align:left;padding:11px 16px;background:none;border:none;font-size:14px;color:var(--red);cursor:pointer;font-family:inherit;display:flex;align-items:center;gap:10px"><span style="font-size:17px">&#8594;</span> Abmelden</button>
+  </div>
+</div>
+
+<!-- KONTO LOESCHEN -->
+<div id="konto-loeschen-modal" role="dialog" aria-modal="true" aria-labelledby="kl-titel" style="display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.5);z-index:210;align-items:center;justify-content:center;padding:20px">
+  <div style="background:#fff;border-radius:14px;padding:20px;width:100%;max-width:400px">
+    <div id="kl-titel" style="font-size:16px;font-weight:700;margin-bottom:8px">Konto und Daten löschen</div>
+    <div style="font-size:13px;color:var(--txt2);line-height:1.5;margin-bottom:12px">Dein Zugang und <b>alle deine gespeicherten Pläne, Rezepte, Bewertungen und Fotos</b> werden auf dem Server gelöscht. Das lässt sich nicht rückgängig machen. Wenn du vorher eine Kopie willst, nimm im Menü «Daten sichern».</div>
+    <div class="fld"><label for="kl-pw">Zur Bestätigung dein Passwort</label><input type="password" id="kl-pw" autocomplete="current-password" onkeydown="if(event.key==='Enter')kontoLoeschenAusfuehren()" aria-label="Passwort"></div>
+    <div id="kl-err" style="font-size:12px;color:var(--danger);margin-bottom:8px;display:none"></div>
+    <div style="display:flex;gap:8px">
+      <button id="kl-ok" class="btn btn-red" onclick="kontoLoeschenAusfuehren()" style="flex:1;padding:10px;font-size:13px">Endgültig löschen</button>
+      <button class="btn btn-out" onclick="kontoLoeschenSchliessen()" style="flex:1;padding:10px;font-size:13px">Abbrechen</button>
+    </div>
   </div>
 </div>
 
@@ -14361,6 +14577,24 @@ var STAR_LABELS = ['', 'Nicht so gut', 'Geht so', 'Gut', 'Sehr gut', 'Ausgezeich
         Das Passwort wird nur als Hash gespeichert und ist danach nicht mehr einsehbar.
         Notiere es dir, bevor du es weitergibst. Jeder Benutzer sieht ausschliesslich seine eigenen Pläne.</div>
     </div>
+  </div>
+
+  <div class="card" style="margin:10px">
+    <div class="chead">Einladungscodes</div>
+    <div class="cbody">
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <div class="fld" style="flex:1;min-width:120px"><label for="inv-max">Verwendbar für</label>
+          <select id="inv-max"><option value="1">1 Person</option><option value="5">5 Personen</option><option value="20">20 Personen</option><option value="50">50 Personen</option></select></div>
+        <div class="fld" style="flex:1;min-width:120px"><label for="inv-tage">Gültig</label>
+          <select id="inv-tage"><option value="7">7 Tage</option><option value="30" selected>30 Tage</option><option value="90">90 Tage</option><option value="0">ohne Ablauf</option></select></div>
+      </div>
+      <div class="fld"><label for="inv-note">Notiz (nur für dich)</label>
+        <input type="text" id="inv-note" placeholder="z.B. Testgruppe Februar" maxlength="80" aria-label="Notiz"></div>
+      <button class="btn btn-red" id="inv-add-btn" onclick="adminCreateInvite()" style="width:100%;padding:12px">Code erzeugen</button>
+      <div style="font-size:11px;color:var(--gr3);margin-top:10px;line-height:1.5">
+        Wer den Code hat, legt sich auf der Anmeldeseite selbst ein Konto an («Ich habe einen Einladungscode»). Neue Konten sind keine Admins und sehen nur ihre eigenen Pläne.</div>
+    </div>
+    <div id="admin-invites"></div>
   </div>
 
   <div class="card" style="margin:10px">
