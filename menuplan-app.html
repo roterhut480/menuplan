@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=yes">
-<title>Menüplan v7.35</title>
+<title>Menüplan v7.36</title>
 <meta name="theme-color" content="#5B7C78">
 <!-- Die App hat nur ein helles Farbschema. Ohne diese Angabe dunkeln Android-Browser (Auto-Dark/Force-Dark) die Seite selbst ab
      und rechnen Farben um: gewaehlte und nicht gewaehlte Knoepfe sahen dann fast gleich aus (v7.23). -->
@@ -410,7 +410,7 @@ body:has(#sc.feed.on){overflow:hidden}
 
 <!-- HOME -->
 <div class="scr on" id="sh">
-  <div class="hero"><h1>Menüplan</h1><p id="hsub">v7.35 &nbsp;·&nbsp; Deine Wochenplanung</p></div>
+  <div class="hero"><h1>Menüplan</h1><p id="hsub">v7.36 &nbsp;·&nbsp; Deine Wochenplanung</p></div>
 
   <!-- Active plan card -->
 
@@ -4444,7 +4444,7 @@ function readAnthropicStream(response, onProgress) {
 // der volle Systemprompt (4-9 KB je Aufruf; ein Verlauf wuerde damit ueber die 1-MB-Grenze der GitHub-
 // Inhalts-API wachsen), sondern alles, woraus er sich exakt neu bilden laesst: Worker-Version, Aufrufart,
 // Optionen, Nachricht - dazu Hash und Laenge des tatsaechlich gesendeten Prompts als Gegenprobe.
-var APP_VERSION = 'v7.35';
+var APP_VERSION = 'v7.36';
 var GEN_MSG_MAX = 3000;
 function genOptsKompakt(o) {
   var k = {};
@@ -11338,6 +11338,7 @@ function openAdmin() {
   go('sadmin');
   loadAdminUsers();
   loadAdminInvites();
+  loadAdminBackup();
 }
 
 function adminMsg(text, kind) {
@@ -11389,6 +11390,57 @@ function renderAdminUsers(users) {
   if (el) el.innerHTML = html || '<div style="padding:14px;color:var(--gr3);font-size:13px">Keine Benutzer</div>';
   var cnt = $('admin-count');
   if (cnt) cnt.textContent = users.length + (users.length === 1 ? ' Konto' : ' Konten');
+}
+
+function loadAdminBackup() {
+  var el = $('admin-backup-status'); if (!el) return;
+  fetch(PROXY + '/backup/status', { headers: adminHeaders() })
+    .then(function(r) { return r.json().catch(function() { return {}; }).then(function(d) { return { r: r, d: d }; }); })
+    .then(function(x) {
+      var btns = ['bk-run-btn', 'bk-restore-btn'];
+      if (x.r.status === 404) { el.textContent = 'Backup ist auf diesem Server noch nicht verfügbar (Worker aktualisieren).'; btns.forEach(function(b) { $(b).disabled = true; }); return; }
+      if (!x.r.ok) { el.textContent = (x.d && x.d.error) || 'Status nicht lesbar'; return; }
+      if (!x.d.aktiv) { el.textContent = 'Backup ist nicht aktiv: ' + (x.d.grund || 'unbekannt'); btns.forEach(function(b) { $(b).disabled = true; }); return; }
+      btns.forEach(function(b) { $(b).disabled = false; });
+      var l = x.d.letzterLauf;
+      if (!l) { el.textContent = 'Noch kein Lauf. Der erste automatische Lauf folgt zur nächsten vollen Stunde, oder tippe «Jetzt sichern».'; return; }
+      var zeit = l.ende ? new Date(l.ende).toLocaleString('de-CH') : '?';
+      el.innerHTML = 'Letzter Lauf: <b>' + esc(zeit) + '</b><br>' + l.ok + ' gesichert' + (l.entfernt ? ', ' + l.entfernt + ' entfernt' : '') +
+        (l.ausstehend ? ', <b>' + l.ausstehend + ' noch offen</b> (folgen im nächsten Lauf)' : '') +
+        (l.fehler ? '<br><span style="color:var(--danger)">' + l.fehler + ' Fehler: ' + esc(l.letzterFehler || '') + '</span>' : '');
+    })
+    .catch(function(e) { el.textContent = 'Netzwerkfehler: ' + e.message; });
+}
+function adminBackupRun() {
+  var btn = $('bk-run-btn'); btn.disabled = true; btn.textContent = 'Sichere...';
+  fetch(PROXY + '/backup/run', { method: 'POST', headers: adminHeaders() })
+    .then(function(r) { return r.json().catch(function() { return {}; }).then(function(d) { return { r: r, d: d }; }); })
+    .then(function(x) {
+      btn.disabled = false; btn.textContent = 'Jetzt sichern';
+      if (!x.r.ok) return adminMsg((x.d && x.d.error) || 'Backup fehlgeschlagen', 'er');
+      if (x.d.laeuft) adminMsg('Es läuft gerade schon ein Backup. Bitte kurz warten.', 'er');
+      else if (x.d.aktiv === false) adminMsg('Backup nicht aktiv: ' + x.d.grund, 'er');
+      else adminMsg('Backup: ' + x.d.ok + ' gesichert' + (x.d.fehler ? ', ' + x.d.fehler + ' Fehler' : '') + (x.d.ausstehend ? ', ' + x.d.ausstehend + ' noch offen' : '') + '.', x.d.fehler ? 'er' : 'ok');
+      loadAdminBackup();
+    })
+    .catch(function(e) { btn.disabled = false; btn.textContent = 'Jetzt sichern'; adminMsg('Netzwerkfehler: ' + e.message, 'er'); });
+}
+function adminBackupRestore() {
+  var name = ($('bk-user').value || '').trim().toLowerCase();
+  var ow = $('bk-overwrite').checked;
+  if (!/^[a-z0-9_-]{2,32}$/.test(name)) return adminMsg('Bitte einen gültigen Benutzernamen eingeben.', 'er');
+  if (!confirm(ow ? 'Alle Dateien von "' + name + '" durch den gesicherten Stand ERSETZEN? Änderungen seit dem letzten Backup gehen verloren.' : 'Fehlende Dateien von "' + name + '" aus dem Backup ergänzen? Vorhandene bleiben unverändert.')) return;
+  var btn = $('bk-restore-btn'); btn.disabled = true; btn.textContent = 'Stelle wieder her...';
+  fetch(PROXY + '/backup/restore', { method: 'POST', headers: adminHeaders(), body: JSON.stringify({ username: name, overwrite: ow }) })
+    .then(function(r) { return r.json().catch(function() { return {}; }).then(function(d) { return { r: r, d: d }; }); })
+    .then(function(x) {
+      btn.disabled = false; btn.textContent = 'Wiederherstellen';
+      if (!x.r.ok) return adminMsg((x.d && x.d.error) || 'Wiederherstellen fehlgeschlagen', 'er');
+      if (x.d.aktiv === false) return adminMsg('Backup nicht aktiv: ' + x.d.grund, 'er');
+      if (!x.d.gefunden) return adminMsg('Für "' + name + '" gibt es kein Backup.', 'er');
+      adminMsg('"' + name + '": ' + x.d.wiederhergestellt + ' wiederhergestellt, ' + x.d.uebersprungen + ' unverändert gelassen' + (x.d.fehler ? ', ' + x.d.fehler + ' Fehler' : '') + '.', x.d.fehler ? 'er' : 'ok');
+    })
+    .catch(function(e) { btn.disabled = false; btn.textContent = 'Wiederherstellen'; adminMsg('Netzwerkfehler: ' + e.message, 'er'); });
 }
 
 var G_adminInvites = [];
@@ -14604,6 +14656,19 @@ var STAR_LABELS = ['', 'Nicht so gut', 'Geht so', 'Gut', 'Sehr gut', 'Ausgezeich
         Wer den Code hat, legt sich auf der Anmeldeseite selbst ein Konto an («Ich habe einen Einladungscode»). Neue Konten sind keine Admins und sehen nur ihre eigenen Pläne.</div>
     </div>
     <div id="admin-invites"></div>
+  </div>
+
+  <div class="card" style="margin:10px" id="admin-backup-karte">
+    <div class="chead">Backup</div>
+    <div class="cbody">
+      <div id="admin-backup-status" style="font-size:13px;color:var(--txt2);line-height:1.5">Lädt...</div>
+      <button class="btn btn-out" id="bk-run-btn" onclick="adminBackupRun()" style="width:100%;padding:11px;margin-top:10px">Jetzt sichern</button>
+      <div style="font-size:12px;font-weight:700;margin:16px 0 6px">Aus dem Backup wiederherstellen</div>
+      <div class="fld"><label for="bk-user">Benutzername</label><input type="text" id="bk-user" autocapitalize="none" autocorrect="off" spellcheck="false" aria-label="Benutzername"></div>
+      <label style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--txt);margin:4px 0 10px;cursor:pointer"><input type="checkbox" id="bk-overwrite" style="width:18px;height:18px"> Vorhandene Dateien überschreiben</label>
+      <button class="btn btn-out" id="bk-restore-btn" onclick="adminBackupRestore()" style="width:100%;padding:11px">Wiederherstellen</button>
+      <div style="font-size:11px;color:var(--gr3);margin-top:10px;line-height:1.5">Der Worker sichert stündlich alle geänderten Dateien ins private GitHub-Repo (Ordner <b>backup/</b>). Ohne Haken werden nur <b>fehlende</b> Dateien ergänzt; mit Haken wird der gesicherte Stand zurückgespielt und ersetzt den aktuellen.</div>
+    </div>
   </div>
 
   <div class="card" style="margin:10px">

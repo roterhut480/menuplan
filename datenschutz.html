@@ -35,7 +35,7 @@ E-Mail: roman@surfari.ch</p>
 <table>
 <tr><th>Daten</th><th>Wozu</th><th>Wo gespeichert</th></tr>
 <tr><td>Benutzername und Passwort (das Passwort nur als nicht umkehrbarer Hash)</td><td>Anmeldung</td><td>Cloudflare (Worker/KV)</td></tr>
-<tr><td>Deine Inhalte: Wochenpläne, Rezepte, Einkaufslisten, Bewertungen, Notizen, Einstellungen, hochgeladene Fotos von Gerichten oder Rezepten</td><td>Funktion der App, Abgleich zwischen deinen Geräten</td><td>Cloudflare (R2-Speicher), dazu eine Kopie auf deinem Gerät</td></tr>
+<tr><td>Deine Inhalte: Wochenpläne, Rezepte, Einkaufslisten, Bewertungen, Notizen, Einstellungen, hochgeladene Fotos von Gerichten oder Rezepten</td><td>Funktion der App, Abgleich zwischen deinen Geräten, Sicherung gegen Datenverlust</td><td>Cloudflare (R2-Speicher), dazu eine Kopie auf deinem Gerät und eine stündlich aktualisierte Sicherungskopie in einem privaten Repository bei GitHub</td></tr>
 <tr><td>Einladungscode, mit dem das Konto angelegt wurde</td><td>Zugang für eingeladene Personen</td><td>Cloudflare (KV)</td></tr>
 <tr><td>Anzahl deiner KI-Anfragen pro Monat (ohne Inhalt)</td><td>Monatslimit, Kostenkontrolle</td><td>Cloudflare (KV), wird nach rund 40 Tagen automatisch entfernt</td></tr>
 <tr><td>IP-Adresse und Zeitpunkt von Anmelde- und Registrierversuchen</td><td>Schutz vor Missbrauch (Sperre nach Fehlversuchen)</td><td>Cloudflare (KV), nur kurzzeitig (Stunden)</td></tr>
@@ -48,7 +48,7 @@ E-Mail: roman@surfari.ch</p>
 <li><b>Cloudflare, Inc. (USA)</b> betreibt den Server der App (Worker, KV- und R2-Speicher). Die Daten können in Rechenzentren ausserhalb der Schweiz und der EU liegen.</li>
 <li><b>Anthropic (USA)</b> erzeugt die Menüs und Rezepte. Dafür werden die Eingaben gesendet, die zur Erzeugung nötig sind: Einstellungen wie Personenzahl, Planungsart und Wünsche, bereits geplante Gerichte, Texte oder Fotos von Rezepten, die du zum Übernehmen hochlädst. Dein Benutzername wird nicht mitgesendet. Nach den Geschäftsbedingungen von Anthropic für die API werden solche Inhalte nicht zum Training der Modelle verwendet; Anthropic bewahrt sie gemäss den eigenen Regeln nur befristet auf (derzeit in der Regel bis zu 30 Tage). Massgebend sind deren aktuelle Bedingungen. <i>Gib deshalb keine heiklen Personendaten in freie Textfelder ein.</i></li>
 <li><b>Bring! (Bring! Labs AG, Schweiz)</b> – nur wenn du die Einkaufsliste mit Bring! verbindest: Zutaten und deine Bring!-Zugangsdaten gehen an Bring!. Das Passwort von Bring! speichern wir nicht.</li>
-<li><b>GitHub, Inc. (USA)</b> liefert die Webseite der App aus (GitHub Pages). Beim Aufruf sieht GitHub technisch bedingt deine IP-Adresse. Deine Inhalte liegen dort nicht.</li>
+<li><b>GitHub, Inc. (USA)</b> liefert die Webseite der App aus (GitHub Pages). Beim Aufruf sieht GitHub technisch bedingt deine IP-Adresse. Ausserdem liegt dort in einem <b>privaten</b> Repository eine Sicherungskopie deiner gespeicherten Inhalte (stündlich aktualisiert, mit Versionsverlauf); sie dient nur der Wiederherstellung bei einer Panne und ist nur für den Betreiber zugänglich.</li>
 <li>Bei Nutzung über den <b>Google Play Store</b> gelten zusätzlich die Bestimmungen von Google für das Herunterladen und Installieren der App.</li>
 </ul>
 <p>Wir verkaufen keine Daten und geben sie nicht zu Werbezwecken weiter.</p>
@@ -56,13 +56,13 @@ E-Mail: roman@surfari.ch</p>
 <h2>5. Deine Rechte</h2>
 <ul>
 <li><b>Auskunft und Export:</b> In der App im Benutzermenü unter «Daten sichern» erhältst du alle deine Inhalte als Datei.</li>
-<li><b>Löschung:</b> In der App im Benutzermenü unter «Konto und Daten löschen» werden dein Zugang und alle deine gespeicherten Inhalte auf dem Server gelöscht (Passwort nötig). Der Benutzername bleibt als gesperrt vermerkt, damit niemand dein früheres Konto übernehmen kann. Die lokale Kopie auf deinem Gerät wird beim Löschen ebenfalls entfernt.</li>
+<li><b>Löschung:</b> In der App im Benutzermenü unter «Konto und Daten löschen» werden dein Zugang und alle deine gespeicherten Inhalte auf dem Server gelöscht (Passwort nötig). Der Benutzername bleibt als gesperrt vermerkt, damit niemand dein früheres Konto übernehmen kann. Die lokale Kopie auf deinem Gerät wird beim Löschen ebenfalls entfernt. Deine Dateien in der Sicherungskopie bei GitHub werden beim nächsten Sicherungslauf (stündlich) entfernt; frühere Fassungen im Versionsverlauf der Sicherung bleiben, bis der Betreiber sie bereinigt – auf Anfrage an die oben genannte E-Mail-Adresse geschieht das umgehend.</li>
 <li><b>Berichtigung, Einschränkung, Widerspruch:</b> Schreib uns an die oben genannte E-Mail-Adresse. Wir antworten innert 30 Tagen.</li>
 <li>Du kannst dich beim Eidgenössischen Datenschutz- und Öffentlichkeitsbeauftragten (EDÖB) beschweren.</li>
 </ul>
 
 <h2>6. Aufbewahrung</h2>
-<p>Deine Inhalte bleiben gespeichert, bis du sie oder dein Konto löschst. Zähler und Sperrvermerke zu Missbrauchsschutz und Monatslimit verfallen automatisch nach Stunden bzw. rund 40 Tagen. Ein gesperrtes oder gelöschtes Konto bleibt nur als Namenseintrag ohne Inhalte bestehen.</p>
+<p>Deine Inhalte bleiben gespeichert, bis du sie oder dein Konto löschst. Die Sicherungskopie folgt dem Konto (siehe oben). Zähler und Sperrvermerke zu Missbrauchsschutz und Monatslimit verfallen automatisch nach Stunden bzw. rund 40 Tagen. Ein gesperrtes oder gelöschtes Konto bleibt nur als Namenseintrag ohne Inhalte bestehen.</p>
 
 <h2>7. Sicherheit</h2>
 <p>Die Verbindung ist verschlüsselt (HTTPS). Passwörter werden nur als Hash gespeichert. Jede Person sieht ausschliesslich ihre eigenen Daten. Eine vollständige Sicherheit lässt sich im Internet nicht garantieren.</p>
