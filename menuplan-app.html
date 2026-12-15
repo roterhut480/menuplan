@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=yes">
-<title>Menüplan v7.34</title>
+<title>Menüplan v7.35</title>
 <meta name="theme-color" content="#5B7C78">
 <!-- Die App hat nur ein helles Farbschema. Ohne diese Angabe dunkeln Android-Browser (Auto-Dark/Force-Dark) die Seite selbst ab
      und rechnen Farben um: gewaehlte und nicht gewaehlte Knoepfe sahen dann fast gleich aus (v7.23). -->
@@ -410,7 +410,7 @@ body:has(#sc.feed.on){overflow:hidden}
 
 <!-- HOME -->
 <div class="scr on" id="sh">
-  <div class="hero"><h1>Menüplan</h1><p id="hsub">v7.34 &nbsp;·&nbsp; Deine Wochenplanung</p></div>
+  <div class="hero"><h1>Menüplan</h1><p id="hsub">v7.35 &nbsp;·&nbsp; Deine Wochenplanung</p></div>
 
   <!-- Active plan card -->
 
@@ -502,7 +502,7 @@ body:has(#sc.feed.on){overflow:hidden}
       <div id="login-section">
         <div id="login-invite-banner" style="display:none;background:var(--grl);border:.5px solid #B8D5C4;border-radius:8px;padding:10px 12px;margin-bottom:12px">
           <div style="font-size:12px;font-weight:700;color:var(--grn);margin-bottom:2px">Einladung erhalten!</div>
-          <div style="font-size:12px;color:var(--grn)">Melde dich mit den Zugangsdaten an, die du erhalten hast. Ein Konto muss vorher vom Admin angelegt werden.</div>
+          <div style="font-size:12px;color:var(--grn)">Melde dich an, wenn du schon ein Konto hast. Hast du einen Einladungscode erhalten, tippe unten auf «Ich habe einen Einladungscode».</div>
         </div>
         <div class="clbl" id="login-title">Anmelden</div>
         <div class="fld" id="login-code-fld" style="display:none"><label for="login-code">Einladungscode</label><input id="login-code" placeholder="ABCD-EFGH" autocapitalize="characters" autocorrect="off" spellcheck="false" maxlength="12" autocomplete="off" onkeydown="if(event.key==='Enter')$('login-user').focus()" aria-label="Einladungscode"></div>
@@ -2561,6 +2561,13 @@ function doLogout(ohneServer, alle) {
 }
 
 
+// Menueeintrag fuer Admins: direkt zur Karte «Einladungscodes». (showInviteLink bleibt als alte Funktion bestehen, ist aber aus dem Menue nicht mehr erreichbar.)
+function einladungscodesOeffnen() {
+  if (!isAdmin()) return;
+  openAdmin();
+  setTimeout(function() { var b = $('inv-add-btn'); if (b && b.scrollIntoView) { try { b.scrollIntoView({ block: 'center' }); } catch (e) { b.scrollIntoView(); } } }, 400);
+}
+
 function showInviteLink() {
   var session = getSession();
   if (!session) { alert('Bitte zuerst anmelden'); return; }
@@ -4437,7 +4444,7 @@ function readAnthropicStream(response, onProgress) {
 // der volle Systemprompt (4-9 KB je Aufruf; ein Verlauf wuerde damit ueber die 1-MB-Grenze der GitHub-
 // Inhalts-API wachsen), sondern alles, woraus er sich exakt neu bilden laesst: Worker-Version, Aufrufart,
 // Optionen, Nachricht - dazu Hash und Laenge des tatsaechlich gesendeten Prompts als Gegenprobe.
-var APP_VERSION = 'v7.34';
+var APP_VERSION = 'v7.35';
 var GEN_MSG_MAX = 3000;
 function genOptsKompakt(o) {
   var k = {};
@@ -11225,6 +11232,8 @@ function showLoggedIn() {
   var showAdmin = !!(session && session.admin);
   if ($('menu-admin')) $('menu-admin').style.display = showAdmin ? 'flex' : 'none';
   if ($('menu-admin-sep')) $('menu-admin-sep').style.display = showAdmin ? 'block' : 'none';
+  // Einladen geht nur ueber Einladungscodes und nur fuer Admins (frueher: Einladungslink fuer alle, ohne Wirkung).
+  if ($('menu-einladung')) $('menu-einladung').style.display = showAdmin ? 'flex' : 'none';
   // Selbst loeschen darf jedes Konto ausser Admins (deren Konto loescht der Betreiber).
   if ($('menu-konto-loeschen')) $('menu-konto-loeschen').style.display = (session && !session.admin) ? 'flex' : 'none';
   migrateOldLocalStorageKeys();
@@ -14415,7 +14424,7 @@ var STAR_LABELS = ['', 'Nicht so gut', 'Geht so', 'Gut', 'Sehr gut', 'Ausgezeich
     <div style="height:.5px;background:var(--bdr);margin:0 16px"></div>
     <button onclick="toggleUserMenu();tourStarten()" style="width:100%;text-align:left;padding:11px 16px;background:none;border:none;font-size:14px;color:var(--txt);cursor:pointer;font-family:inherit;display:flex;align-items:center;gap:10px"><span style="font-size:17px">&#128075;</span> Einführung</button>
     <div style="height:.5px;background:var(--bdr);margin:0 16px"></div>
-    <button onclick="showInviteLink();toggleUserMenu()" style="width:100%;text-align:left;padding:11px 16px;background:none;border:none;font-size:14px;color:var(--txt);cursor:pointer;font-family:inherit;display:flex;align-items:center;gap:10px"><span style="font-size:17px">&#128279;</span> Einladungslink</button>
+    <button id="menu-einladung" onclick="toggleUserMenu();einladungscodesOeffnen()" style="display:none;width:100%;text-align:left;padding:11px 16px;background:none;border:none;font-size:14px;color:var(--txt);cursor:pointer;font-family:inherit;align-items:center;gap:10px"><span style="font-size:17px">&#128279;</span> Einladungscodes</button>
     <div style="height:.5px;background:var(--bdr);margin:0 16px"></div>
     <button id="menu-admin" onclick="openAdmin();toggleUserMenu()" style="display:none;width:100%;text-align:left;padding:11px 16px;background:none;border:none;font-size:14px;color:var(--txt);cursor:pointer;font-family:inherit;align-items:center;gap:10px"><span style="font-size:17px">&#128101;</span> Benutzer verwalten</button>
     <div id="menu-admin-sep" style="display:none;height:.5px;background:var(--bdr);margin:0 16px"></div>
