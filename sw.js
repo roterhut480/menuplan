@@ -11,7 +11,7 @@
 // API-Aufrufe werden NIE zwischengespeichert - eine gecachte Menügenerierung
 // oder ein gecachter Bring!-Import wären schlimmer als ein Fehler.
 
-const CACHE = 'menuplan-v7.32';
+const CACHE = 'menuplan-v7.33';
 const DOKUMENT = './menuplan-app.html';
 
 // Pfade, die immer ans Netz gehen müssen.

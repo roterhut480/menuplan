@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=yes">
-<title>Menüplan v7.32</title>
+<title>Menüplan v7.33</title>
 <meta name="theme-color" content="#5B7C78">
 <!-- Die App hat nur ein helles Farbschema. Ohne diese Angabe dunkeln Android-Browser (Auto-Dark/Force-Dark) die Seite selbst ab
      und rechnen Farben um: gewaehlte und nicht gewaehlte Knoepfe sahen dann fast gleich aus (v7.23). -->
@@ -410,7 +410,7 @@ body:has(#sc.feed.on){overflow:hidden}
 
 <!-- HOME -->
 <div class="scr on" id="sh">
-  <div class="hero"><h1>Menüplan</h1><p id="hsub">v7.32 &nbsp;·&nbsp; Deine Wochenplanung</p></div>
+  <div class="hero"><h1>Menüplan</h1><p id="hsub">v7.33 &nbsp;·&nbsp; Deine Wochenplanung</p></div>
 
   <!-- Active plan card -->
 
@@ -1993,7 +1993,7 @@ function initDayPicker() {
     html += '</div>';
   });
   if (versteckt) html = '<button type="button" id="kl-aeltere" class="btn btn-out" onclick="kalenderAeltereZeigen()" style="margin:8px 0 2px;font-size:13px">Ältere Wochen anzeigen (' + versteckt + ')</button>' + html;
-  if (nZiehbar) html = '<div class="kl-tipp" style="padding:8px 4px 0">Geplantes Gericht gedrückt halten: auf einen freien Tag ziehen verschiebt es, auf ein anderes Gericht tauscht beide. Unten: «Fällt aus» oder «Entfernen».</div>' + html;
+  if (nZiehbar) html = '<div class="kl-tipp" style="padding:8px 4px 0">Geplantes Gericht gedrückt halten (am PC: einfach mit der Maus ziehen): auf einen freien Tag ziehen verschiebt es, auf ein anderes Gericht tauscht beide. Unten: «Fällt aus» oder «Entfernen».</div>' + html;
   if (dp) dp.innerHTML = html || '<div style="padding:24px 8px;color:var(--gr3);font-size:13px;text-align:center">Noch nichts geplant.</div>';
   var lg = $('day-picker-legend');
   if (lg) {
@@ -4381,7 +4381,7 @@ function readAnthropicStream(response, onProgress) {
 // der volle Systemprompt (4-9 KB je Aufruf; ein Verlauf wuerde damit ueber die 1-MB-Grenze der GitHub-
 // Inhalts-API wachsen), sondern alles, woraus er sich exakt neu bilden laesst: Worker-Version, Aufrufart,
 // Optionen, Nachricht - dazu Hash und Laenge des tatsaechlich gesendeten Prompts als Gegenprobe.
-var APP_VERSION = 'v7.32';
+var APP_VERSION = 'v7.33';
 var GEN_MSG_MAX = 3000;
 function genOptsKompakt(o) {
   var k = {};
@@ -10238,6 +10238,7 @@ function kdStart(e) {
   document.addEventListener('pointerup', kdEnde);
   document.addEventListener('pointercancel', kdAbbruch);
   document.addEventListener('contextmenu', kdKontextSperre, true);
+  document.addEventListener('dragstart', kdKontextSperre, true);     // Desktop: kein natives Bild-/Text-Ziehen dazwischen
   if (e.pointerType === 'touch') document.addEventListener('touchmove', kdTouchSperre, { passive: false });
 }
 
@@ -10271,8 +10272,10 @@ function kdBewegt(e) {
   var k = G_kd; if (!k || e.pointerId !== k.id) return;
   k.x = e.clientX; k.y = e.clientY;
   if (!k.aktiv) {
-    // Wer vor Ablauf der Haltezeit wegzieht, will scrollen.
-    if (Math.abs(k.x - k.x0) > 10 || Math.abs(k.y - k.y0) > 10) kdAbbruch();
+    // Touch: wer vor Ablauf der Haltezeit wegzieht, will scrollen.
+    // Maus (Desktop): Scrollen passiert mit dem Rad, also beginnt das Ziehen sofort, sobald die Maus mit gedrueckter Taste bewegt wird.
+    var weit = Math.abs(k.x - k.x0) > (k.art === 'mouse' ? 5 : 10) || Math.abs(k.y - k.y0) > (k.art === 'mouse' ? 5 : 10);
+    if (weit) { if (k.art === 'mouse') { clearTimeout(k.timer); kdAktivieren(); } else kdAbbruch(); }
     return;
   }
   k.ghost.style.left = (k.x - k.dx) + 'px'; k.ghost.style.top = (k.y - k.dy) + 'px';
@@ -10322,6 +10325,7 @@ function kdAufraeumen() {
   document.removeEventListener('pointerup', kdEnde);
   document.removeEventListener('pointercancel', kdAbbruch);
   document.removeEventListener('contextmenu', kdKontextSperre, true);
+  document.removeEventListener('dragstart', kdKontextSperre, true);
   document.removeEventListener('touchmove', kdTouchSperre, { passive: false });
   G_kd = null;
 }
