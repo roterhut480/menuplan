@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=yes">
-<title>Menüfuchs v7.44</title>
+<title>Menüfuchs v7.45</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <meta name="theme-color" content="#5B7C78">
@@ -1096,7 +1096,7 @@ body:has(#sc.feed.on){overflow:hidden}
 
 <!-- HOME -->
 <div class="scr on" id="sh">
-  <div class="hero"><h1>Menüfuchs</h1><p id="hsub">v7.44 &nbsp;·&nbsp; Deine Wochenplanung</p></div>
+  <div class="hero"><h1>Menüfuchs</h1><p id="hsub">v7.45 &nbsp;·&nbsp; Deine Wochenplanung</p></div>
 
   <!-- Active plan card -->
 
@@ -5165,10 +5165,11 @@ function fehlendeSchritte(g, modus) {
   var hasF = Array.isArray(g.schritte_fleisch) && g.schritte_fleisch.length;
   if (m === 'vegi')    return hasV ? null : 'vegetarische Kochschritte fehlen';
   if (m === 'fleisch') return hasF ? null : 'Kochschritte mit Fleisch fehlen';
-  // optional: beide Varianten werden verlangt
+  // optional: die vegetarische Basis ist Pflicht. Die Fleisch-Zusatzschritte sind OPTIONAL: Passt Fleisch zu einem Gericht nicht
+  // (z.B. Sesam-Erdnuss-Tofu mit Pak Choi), liefert die KI keine und das Gericht ist trotzdem vollstaendig (bis v7.44 galt es als
+  // "Fleisch-Variante fehlt", das Nachholen scheiterte ohne Wiederholung). Kochansicht und Plan kommen ohne schritte_fleisch zurecht.
   if (!hasV && !hasF) return 'Kochschritte fehlen';
   if (!hasV) return 'vegetarische Kochschritte fehlen';
-  if (!hasF) return 'Fleisch-Variante fehlt';
   return null;
 }
 
@@ -5535,7 +5536,7 @@ function readAnthropicStream(response, onProgress) {
 // der volle Systemprompt (4-9 KB je Aufruf; ein Verlauf wuerde damit ueber die 1-MB-Grenze der GitHub-
 // Inhalts-API wachsen), sondern alles, woraus er sich exakt neu bilden laesst: Worker-Version, Aufrufart,
 // Optionen, Nachricht - dazu Hash und Laenge des tatsaechlich gesendeten Prompts als Gegenprobe.
-var APP_VERSION = 'v7.44';
+var APP_VERSION = 'v7.45';
 var GEN_MSG_MAX = 3000;
 function genOptsKompakt(o) {
   var k = {};
@@ -6895,8 +6896,7 @@ function goWeek() {
   // erste) - sonst wuerde z.B. ein spaeter ausgetauschtes Gericht mit noch
   // fehlenden Kochschritten uebersehen, waehrend Gericht 1 bereits vollstaendig ist.
   var alleSchritteVorhanden = sug.gerichte.every(function(g) {
-    // Modusabhaengig pruefen: im optionalen Modus reicht EINE Variante nicht,
-    // dort muessen schritte_vegi UND schritte_fleisch vorliegen.
+    // Modusabhaengig pruefen: im optionalen Modus ist die vegetarische Basis Pflicht, die Fleisch-Zusatzschritte nicht (seit v7.45).
     return !fehlendeSchritte(g, planModus);
   });
   if (alleSchritteVorhanden) {
