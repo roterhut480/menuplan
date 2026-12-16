@@ -1,0 +1,7 @@
+Menüfuchs
+© 2026 Menüfuchs. Alle Rechte vorbehalten.
+
+Der Quelltext (menuplan-app.html, sw.js, index.html), die Bilder und die übrigen Dateien in diesem Verzeichnis
+sind öffentlich abrufbar, damit die App im Browser läuft. Das ist keine Open-Source-Lizenz:
+Kopieren, Verändern, Weiterverbreiten und eine Veröffentlichung eigener Apps auf Basis dieser Dateien
+sind ohne schriftliche Erlaubnis nicht gestattet.

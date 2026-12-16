@@ -1,6 +1,6 @@
 {
-  "name": "Menüplan",
-  "short_name": "Menüplan",
+  "name": "Menüfuchs",
+  "short_name": "Menüfuchs",
   "description": "Wöchentliche Menüplanung mit KI-Rezepten, Einkaufsliste und Guided Cooking.",
   "start_url": "./menuplan-app.html",
   "scope": "./",

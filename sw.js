@@ -1,4 +1,4 @@
-// Menüplan Service Worker v1
+// Menüfuchs Service Worker v1
 //
 // Zweck: Die App soll sich ohne Internet öffnen lassen. Alle Daten liegen
 // ohnehin lokal; bisher fehlte nur das Dokument selbst.
@@ -11,7 +11,7 @@
 // API-Aufrufe werden NIE zwischengespeichert - eine gecachte Menügenerierung
 // oder ein gecachter Bring!-Import wären schlimmer als ein Fehler.
 
-const CACHE = 'menuplan-v7.41';
+const CACHE = 'menuplan-v7.42';
 const DOKUMENT = './menuplan-app.html';
 
 // Pfade, die immer ans Netz gehen müssen.
