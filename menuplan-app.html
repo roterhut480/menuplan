@@ -3,8 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=yes">
-<title>Menüfuchs v7.43</title>
+<title>Menüfuchs v7.44</title>
 <link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <meta name="theme-color" content="#5B7C78">
 <!-- Die App hat nur ein helles Farbschema. Ohne diese Angabe dunkeln Android-Browser (Auto-Dark/Force-Dark) die Seite selbst ab
      und rechnen Farben um: gewaehlte und nicht gewaehlte Knoepfe sahen dann fast gleich aus (v7.23). -->
@@ -1095,7 +1096,7 @@ body:has(#sc.feed.on){overflow:hidden}
 
 <!-- HOME -->
 <div class="scr on" id="sh">
-  <div class="hero"><h1>Menüfuchs</h1><p id="hsub">v7.43 &nbsp;·&nbsp; Deine Wochenplanung</p></div>
+  <div class="hero"><h1>Menüfuchs</h1><p id="hsub">v7.44 &nbsp;·&nbsp; Deine Wochenplanung</p></div>
 
   <!-- Active plan card -->
 
@@ -1278,6 +1279,21 @@ body:has(#sc.feed.on){overflow:hidden}
         </div>
       </div>
 
+      <!-- Ernaehrungsstil (v7.44): frei kombinierbar; Vegan nur mit Vegetarisch -->
+      <div class="fld" id="stil-fld" style="margin-top:4px">
+        <label>🥗 Ernährungsstil</label>
+        <div class="chips" id="schips" role="group" aria-label="Ernährungsstil">
+          <button class="chip" id="stil-vegan" aria-pressed="false" onclick="setStil('vegan')">🌱 Vegan</button>
+          <button class="chip" id="stil-lowcarb" aria-pressed="false" onclick="setStil('lowcarb')">🥑 Low-Carb</button>
+          <button class="chip" id="stil-protein" aria-pressed="false" onclick="setStil('protein')">💪 High Protein</button>
+        </div>
+        <div id="stil-hinweis" style="font-size:12px;color:var(--gr3);margin-top:6px;line-height:1.4"></div>
+      </div>
+      <div class="fld" id="fe-fld" style="margin-top:4px;display:none">
+        <label>🍖 Wie viele essen Fleisch?</label>
+        <div class="chips" id="fechips" role="group" aria-label="Anzahl Fleisch-Essende"></div>
+      </div>
+
       <!-- Planungsart -->
       <div class="fld" style="margin-top:10px" id="pa-fld">
         <label id="pa-lbl">🍽 Wie möchtest du diese Woche kochen?</label>
@@ -1292,7 +1308,7 @@ body:has(#sc.feed.on){overflow:hidden}
           </button>
           <button type="button" class="pa-karte" id="pa-aufbauend" role="radio" aria-checked="false" tabindex="-1" data-art="aufbauend" onclick="setPlanungsart('aufbauend')">
             <div class="pa-t">Aufbauend kochen</div>
-            <div class="pa-b">Einmal etwas vorbereiten und später in einem neuen Gericht verwenden.</div>
+            <div class="pa-b">Einmal etwas vorbereiten und später in einem neuen Gericht verwenden. Der erste Abend darf länger dauern.</div>
             <div class="pa-g" id="pa-grund-aufbauend">Braucht mindestens 2 Kochabende.</div>
           </button>
         </div>
@@ -1576,6 +1592,17 @@ body:has(#sc.feed.on){overflow:hidden}
         <button class="chip" onclick="setPref('modus','fleisch')">Alle mit Fleisch</button>
       </div>
     </div>
+    <div class="fld" style="margin-top:10px"><label>Standard Ernährungsstil</label>
+      <div class="chips" id="pref-schips" role="group" aria-label="Standard Ernährungsstil">
+        <button class="chip" id="pref-stil-vegan" aria-pressed="false" onclick="setPrefStil('vegan')">🌱 Vegan</button>
+        <button class="chip" id="pref-stil-lowcarb" aria-pressed="false" onclick="setPrefStil('lowcarb')">🥑 Low-Carb</button>
+        <button class="chip" id="pref-stil-protein" aria-pressed="false" onclick="setPrefStil('protein')">💪 High Protein</button>
+      </div>
+      <div id="pref-stil-hinweis" style="font-size:12px;color:var(--gr3);margin-top:6px;line-height:1.4"></div>
+    </div>
+    <div class="fld" id="pref-fe-fld" style="margin-top:10px;display:none"><label>Standard: Wie viele essen Fleisch?</label>
+      <div class="chips" id="pref-fechips" role="group" aria-label="Standard Anzahl Fleisch-Essende"></div>
+    </div>
     <div class="fld" style="margin-top:10px"><label>Standard Kochabende</label>
       <div class="chips" id="pref-nchips">
         <button class="chip" onclick="setPref('n',2)">2</button>
@@ -1841,7 +1868,7 @@ function sitzungAbgelaufen(text) {
 
 // ─── STATE ─────────────────────────────────────────────────
 var G = {
-  n: 3, personen: 2, modus: 'optional', reste: 1, freeze: 1, budget: 0, resteMode: 'mikro', planungsart: 'clever', sugsPartial: false, fixedDishes: {},
+  n: 3, personen: 2, modus: 'optional', vegan: 0, lowcarb: 0, protein: 0, fleischEss: 0, reste: 1, freeze: 1, budget: 0, resteMode: 'mikro', planungsart: 'clever', sugsPartial: false, fixedDishes: {},
   days: { Mo: 'normal', Di: null, Mi: 'normal', Do: null, Fr: 'normal', Sa: null, So: null },
   // null=kein Kochen, 'schnell'=<20min, 'normal'=normal, 'aufwendig'=darf länger dauern
 
@@ -2874,7 +2901,8 @@ function renderNCount() {
     var z = tageZusammenfassung();
     $('snew-tage').innerHTML = z.length ? z.map(function(t) {
       return '<div style="display:flex;align-items:center;gap:10px;padding:3px 0"><span style="font-size:14px;font-weight:700;min-width:80px">' +
-        esc(t.datum) + '</span><span style="font-size:13px;color:var(--gr3)">' + esc(t.modus) + '</span></div>';
+        esc(t.datum) + '</span><span style="font-size:13px;color:var(--gr3)">' + esc(t.modus) + '</span></div>' +
+        (t.hinweis ? '<div class="tag-hinweis" style="font-size:12px;color:var(--red);font-weight:600;padding:0 0 4px 90px;line-height:1.35">' + esc(t.hinweis) + '</div>' : '');
     }).join('') : '<div style="font-size:13px;color:var(--gr3)">Noch keine Tage gewählt – tippe auf «Ändern».</div>';
   }
 }
@@ -2905,6 +2933,10 @@ function tageZusammenfassung() {
     out.push({ tag: tag, datum: d ? kalenderTagKurz(d) : tag,
                modus: m ? m.label.replace(/^\S+\s/, '') + ' – ' + m.hint : '' });
   });
+  // Aufbauend kochen (v7.44): der erste Abend bereitet vor und darf laenger dauern als der gewaehlte Zeitrahmen (bis ca. 60 Min.).
+  if (out.length >= 2 && planungsartGueltig(G.planungsart) && G.planungsart === 'aufbauend') {
+    out[0].hinweis = 'Vorbereitungs-Abend: darf länger dauern (bis ca. ' + (typeof ZEIT_AUFBAU_MAX === 'number' ? ZEIT_AUFBAU_MAX : 60) + ' Min.)';
+  }
   return out;
 }
 
@@ -2959,6 +2991,7 @@ function setP(n) {
   G.personen = n;
   if ($('p-display')) $('p-display').textContent = n;
   aktualisierePortionsSumme();
+  renderStil();
 }
 // Wie viele Portionen pro Kochabend gekocht (und eingekauft) werden: Abendessen + Mittagsreste + Einfrierportionen.
 function portionsSummeText(personen, reste, freeze) {
@@ -2972,6 +3005,258 @@ function aktualisierePortionsSumme() {
   var el = $('port-summe');
   if (el) el.innerHTML = portionsSummeText(G.personen || 2, !!G.reste, !!G.freeze);
 }
+// ─── ERNAEHRUNGSSTIL (v7.44) ────────────────────────────────
+// Zusaetzlich zum Fleisch-Modus: Vegan (nur mit Vegetarisch), Low-Carb und High Protein - frei kombinierbar - und, im Modus
+// "Optional", die Zahl der Personen, die das Fleisch essen. 0 = nicht gesetzt (wie bisher). Der Worker haengt die Regeln an den Prompt;
+// die App prueft die Antworten selbst (Namen und Zutaten, Eiweiss aus der Naehrwertdatenbank) und fordert EINMAL neu an.
+var STIL_SCHLUESSEL = ['vegan', 'lowcarb', 'protein'];
+var STIL_EIWEISS_MIN = 20;       // darunter (g pro Portion, nur die vegetarische Basis) wird einmal neu angefordert; das Ziel im Prompt ist 25 bis 30 g
+// Wirksame Angaben aus einer Quelle (G, ein Plan, Praeferenzen): Vegan zaehlt nur mit Vegetarisch, Fleisch-Essende nur im Modus Optional.
+function stilAus(q) {
+  q = q || {};
+  var p = parseInt(q.personen, 10) || 0, fe = parseInt(q.fleischEss, 10) || 0;
+  return {
+    vegan: !!q.vegan && q.modus === 'vegi',
+    lowcarb: !!q.lowcarb,
+    protein: !!q.protein,
+    fleischEss: (q.modus === 'optional' && fe >= 1 && fe < p) ? fe : 0
+  };
+}
+// Fuer die Anfrage an den Worker: nur was gilt (ohne Angabe bleibt die Anfrage wie vor v7.44).
+function stilOpts(q) {
+  var s = stilAus(q), o = {};
+  if (s.vegan) o.vegan = true;
+  if (s.lowcarb) o.lowcarb = true;
+  if (s.protein) o.protein = true;
+  if (s.fleischEss) o.fleischEss = s.fleischEss;
+  return o;
+}
+// Fuer das Speichern im Plan: nur was gilt, als 1 bzw. Zahl.
+function stilFelder(q) {
+  var s = stilAus(q), o = {};
+  if (s.vegan) o.vegan = 1;
+  if (s.lowcarb) o.lowcarb = 1;
+  if (s.protein) o.protein = 1;
+  if (s.fleischEss) o.fleischEss = s.fleischEss;
+  return o;
+}
+function stilText(q) {
+  var s = stilAus(q), t = [];
+  if (s.vegan) t.push('vegan');
+  if (s.lowcarb) t.push('low-carb');
+  if (s.protein) t.push('high protein');
+  return t.length ? ', ' + t.join(', ') : '';
+}
+// Pruefung auf Ernaehrungsstil (vegan, low-carb). Reine Funktionen auf Namen von Gerichten und Zutaten.
+// Rueckgabe: das gefundene Wort (zum Anzeigen und fuer den Korrekturhinweis) oder '' ohne Treffer.
+function stilFalten(t) {
+  return String(t === undefined || t === null ? '' : t).toLowerCase()
+    .replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss')
+    .replace(/[éèêë]/g, 'e').replace(/[àâ]/g, 'a').replace(/[îï]/g, 'i').replace(/[ûù]/g, 'u').replace(/ç/g, 'c').replace(/[ôò]/g, 'o');
+}
+// Ein Wort, das schon sagt "pflanzlich" (vegane Butter, Veggie-Burger, pflanzliches Eiweiss): nie beanstanden.
+var STIL_PFLANZLICH_RX = /(^|[^a-z])(vegan\w*|veg\w*|pflanzlich\w*)/;
+// Pflanzliche Verwandte tierischer Produkte: vor der Pruefung entfernen (Hafermilch, Kokosjoghurt, Erdnussbutter, Butternut ...).
+var STIL_VEGAN_AUSNAHMEN = [
+  /(hafer|soja|mandel|reis|kokos|cashew|nuss|dinkel|lupinen|erbsen|haselnuss|sesam)[ -]?(milch|drink|getraenk|rahm|sahne|joghurt|jogurt|yoghurt|quark|kaese|butter|creme|cream|schlagrahm|schlagsahne|mus)/g,
+  /(erdnuss|mandel|cashew|nuss|sesam|sonnenblumen|kokos|kakao|shea|haselnuss)[ -]?butter/g,
+  /butternut\w*/g, /honigmelone\w*/g, /ei[ -]?ersatz|eiersatz|eigelb[ -]?ersatz/g, /(^|[^a-z])(eierschwaemm\w*|eierfrucht|eierpflanze\w*)/g,
+  /milchsaeure\w*/g, /kakao[ -]?butter/g, /muschelnudel\w*/g, /austern(pilz|seitling)\w*/g,
+  /(tofu|kichererbsen|kichererbsenmehl)[ -]?(ruehrei\w*|omelett\w*|frittata|eier\w*|quiche)/g
+];
+var STIL_VEGAN_TIER = [
+  // Fleisch und Fisch (Teilwoerter, die in keiner anderen Zutat vorkommen)
+  /(fleisch|poulet|huhn|huehner|haehnchen|schinken|salami|wurst|wuerst|speck|bacon|chorizo|guanciale|pancetta|prosciutto|entrecote|truthahn|lachs|thunfisch|tintenfisch|forelle|garnele|crevette|scampi|shrimp|kabeljau|dorsch|zander|pangasius|sardine|sardelle|anchovi|makrele|calamari|muschel|auster|krabbe|hummer|kaviar|surimi|fisch|dashi|bonito|katsuobushi|worcester|gelatine|schmalz)\w*/,
+  /(^|[^a-z])(rind|rinds|rinder|schwein|schweins|kalb|kalbs|lamm|lamms|pute|puten|gans|gaense|hirsch|kaninchen|thon|egli|hering|scholle|hack)(?![a-z])/,
+  /(^|[^a-z])(rind|schwein|kalb|lamm|pute)(s|e|er|es|en)?(filet|hack|steak|geschnetzelt\w*|voressen|ragout|bouillon|bruehe|brust|schenkel|keule|braten|zunge|leber|plaetzli|burger|fleisch|wurst|speck|schinken|gulasch|haxe|ossobuco|koteletts?|gehacktes)/,
+  /(^|[^a-z])ente(n|nbrust|nkeule)?([^a-z]|$)/,
+  // Eier
+  /(^|[^a-z])(ei|eier|eiern|eigelb|eiweiss|eidotter|eiklar|eischnee|eiernudeln|eierteigwaren|eiersalat|eierkuchen|eierspeise|ruehrei|ruehreier|spiegelei|spiegeleier|wachteleier|omelett|omelette|frittata|quiche)([^a-z]|$)/,
+  // Milchprodukte
+  /(milch|rahm|sahne|joghurt|jogurt|yoghurt|quark|kefir|molke|kaese|butter|ghee|honig|mayonnaise|mayo|aioli)\w*/,
+  /(^|[^a-z])skyr/,
+  /(parmesan|grana padano|pecorino|feta|mozzarella|halloumi|mascarpone|ricotta|gorgonzola|emmentaler|gruyere|greyerzer|sbrinz|appenzeller|raclette|camembert|cheddar|gouda|burrata|ziger|paneer|tilsiter|manchego|provolone|scamorza|taleggio|roquefort|vacherin|tete de moine|schmand|creme fraiche|creme double)\w*/,
+  /(^|[^a-z])brie([^a-z]|$)/
+];
+function veganVerstoss(text) {
+  var t = stilFalten(text);
+  if (!t || STIL_PFLANZLICH_RX.test(t)) return '';
+  STIL_VEGAN_AUSNAHMEN.forEach(function(rx) { t = t.replace(rx, ' '); });
+  for (var i = 0; i < STIL_VEGAN_TIER.length; i++) {
+    var m = STIL_VEGAN_TIER[i].exec(t);
+    if (m) {
+      // das ganze Wort (Teilwoerter ausgehend vom Treffer) fuer die Anzeige
+      var s = m.index, e = m.index + m[0].length;
+      while (s > 0 && /[a-z]/.test(t.charAt(s - 1))) s--;
+      while (e < t.length && /[a-z]/.test(t.charAt(e))) e++;
+      return t.slice(s, e).trim() || m[0].trim();
+    }
+  }
+  return '';
+}
+
+// Low-Carb: Beilagen und Teige mit viel Staerke. Gemuese-Ersatz (Blumenkohlreis, Zucchetti-Nudeln) ist ausdruecklich erlaubt;
+// Mehl, Staerke und Paniermehl zum Binden zaehlen nicht.
+var STIL_LC_AUSNAHMEN = [
+  /(zucchetti|zucchini|zoodles|gemuese|kuerbis|blumenkohl|karfiol|broccoli|brokkoli|kohlrabi|sellerie|rueebli|karotten?|konjak|shirataki|rettich|gurken)[ -]?(spaghetti|nudel|nudeln|pasta|reis|risotto|tagliatelle|puree|pueree|stampf|pizza|teig|boden|wrap|wraps|tortilla|brot|toast|burger|bun|fladen|taco|tacos)[a-z]*/g,
+  /(salat|lattich|kohl|mangold|eisberg|romana|chinakohl)[a-z]*[ -]?(wrap|wraps|taco|tacos|burger|roellchen)/g,
+  /(taco|burrito|fajita|enchilada)[ -]?(gewuerz\w*|sauce|seasoning|mix)/g,
+  /spaghettikuerbis\w*/g, /reisessig|reiswein|reisdrink|reismilch|reisoel|reissirup|reismehl|reisstaerke/g,
+  /kartoffelstaerke|maisstaerke|speisestaerke|staerke|paniermehl|semmelbroesel|semmelbroesli|brotgewuerz|brotaufstrich|brotsalat\b/g
+];
+var STIL_LC_STAERKE = [
+  /(^|[^a-z]|basmati|jasmin|natur|vollkorn|langkorn|risotto|sushi|wild|milch|parboiled|rund|duft|schwarz|rot|klebe|bio|braun|thai|camargue)reis($|[^a-z]|nudel|bowl|pfanne|salat|auflauf|gericht|topf|laibchen|bratling|papier|ring)/,
+  /risotto|gnocchi|knoepfli|spaetzle|ravioli|tortellini|maultaschen|lasagne|cannelloni/,
+  /(^|[^a-z])(pasta|teigwaren)|nudel|spaghetti|penne|fusilli|rigatoni|tagliatelle|farfalle|makkaroni|macaroni|hoernli|spirelli|linguine|orecchiette|bucatini|vermicelli|ramen|udon|soba/,
+  /kartoffel|haerdoepfel|haerdapfel|erdapfel|roesti|(^|[^a-z])pommes|kroketten|knoedel|gschwellti/,
+  /brot|toast|baguette|ciabatta|focaccia|fladen|(^|[^a-z])pita([^a-z]|$|brot|taschen)|naan|chapati|(^|[^a-z])roti([^a-z]|$)|semmel|buerli|weggli|(^|[^a-z])zopf|croutons|brioche|bagel|broetchen|injera/,
+  /couscous|bulgur|polenta|maisgriess|griess|quinoa|hirse|gerste|graupen|farro|freekeh|getreide|marroni|kastanien/,
+  /tortilla|(^|[^a-z])wrap|(^|[^a-z])taco|burrito|fajita|enchilada|quesadilla|pizza|calzone|flammkuchen|waehe|teig/
+];
+function lowcarbVerstoss(text) {
+  var t = stilFalten(text);
+  if (!t) return '';
+  STIL_LC_AUSNAHMEN.forEach(function(rx) { t = t.replace(rx, ' '); });
+  for (var i = 0; i < STIL_LC_STAERKE.length; i++) {
+    var m = STIL_LC_STAERKE[i].exec(t);
+    if (m) {
+      var s = m.index, e = m.index + m[0].length;
+      while (s > 0 && /[a-z]/.test(t.charAt(s - 1))) s--;
+      while (e < t.length && /[a-z]/.test(t.charAt(e))) e++;
+      return t.slice(s, e).trim() || m[0].trim();
+    }
+  }
+  return '';
+}
+
+// Gesamtzahl der Portionen eines Rezepts (Abend + Mittagsreste + Einfrieren) - darauf beziehen sich die Mengen der Zutaten.
+function stilPortionen(q) {
+  q = q || {};
+  var p = parseInt(q.personen, 10) || 2;
+  var reste = q.reste !== undefined ? !!q.reste : true, freeze = q.freeze !== undefined ? !!q.freeze : true;
+  return p + (reste ? p : 0) + (freeze ? 2 : 0);
+}
+// Eiweiss pro Portion aus den Zutaten der vegetarischen Basis (ohne «(optional)»-Fleisch), oder null, wenn zu wenig berechenbar ist.
+function stilEiweiss(g, portionen) {
+  var z = ((g && g.zutaten) || []).filter(function(x) { return x && x.name && !/optional/i.test(String(x.name)); });
+  var b = naehrBerechne(z, portionen);
+  if (!b.relevant || b.anteil < NAEHR_MIN_ANTEIL) return null;
+  return b.prot;
+}
+// Passt ein fertiges Rezept zum Stil? -> null oder { art, text (fuer die Anzeige), hinweis (fuer den Worker bei der Wiederholung) }
+function stilVerstossRezept(g, st, portionen) {
+  if (!g || !st) return null;
+  var namen = [g.abend];
+  (g.zutaten || []).forEach(function(z) { namen.push(z && z.name); });
+  ['schritte_vegi', 'schritte_fleisch', 'schritte'].forEach(function(k) {
+    (Array.isArray(g[k]) ? g[k] : []).forEach(function(stp) { ((stp && stp.zutaten_schritt) || []).forEach(function(z) { namen.push(z && z.name); }); });
+  });
+  var i, w;
+  if (st.vegan) for (i = 0; i < namen.length; i++) {
+    if (typeof namen[i] !== 'string') continue;
+    w = veganVerstoss(namen[i]);
+    if (w) return { art: 'vegan', text: 'enthält «' + w + '» – nicht vegan', hinweis: 'Zutat ' + w + ' ist nicht vegan' };
+  }
+  if (st.lowcarb) for (i = 0; i < namen.length; i++) {
+    if (typeof namen[i] !== 'string') continue;
+    w = lowcarbVerstoss(namen[i]);
+    if (w) return { art: 'lowcarb', text: 'enthält «' + w + '» – Beilage mit viel Stärke', hinweis: 'Zutat ' + w + ' hat viel Staerke (Low-Carb)' };
+  }
+  if (st.protein) {
+    var pr = stilEiweiss(g, portionen);
+    if (pr !== null && pr < STIL_EIWEISS_MIN) {
+      var n = Math.round(pr);
+      return { art: 'protein', text: 'nur ca. ' + n + ' g Eiweiss pro Portion (Ziel: mindestens 25 g)', hinweis: 'nur ca. ' + n + ' g Eiweiss pro Portion statt mindestens 25 g - mehr Eiweissquelle verwenden' };
+    }
+  }
+  return null;
+}
+// Sichtbarer Hinweis, wenn ein Rezept trotz zweitem Versuch nicht zum Stil passt (wie zeitHinweisHtml).
+function stilHinweisHtml(g) {
+  var t = g && g._stilHinweis;
+  if (!t) return '';
+  return '<div class="stil-hinweis" style="margin:6px 0;padding:8px 10px;border-radius:8px;background:#fff6e5;border:.5px solid #e6c27a;font-size:12px;color:#7a5200">' +
+    '&#9888;&#65039; Passt evtl. nicht zum gewählten Ernährungsstil: ' + esc(t) + '. Das Rezept wurde trotz Korrektur nicht angepasst; es kann ersetzt werden.</div>';
+}
+// Planungsbildschirm: Schalter und Hinweise nachfuehren. Wird bei jeder Aenderung von Modus, Personen und Stil aufgerufen.
+function renderStil() {
+  var vegi = G.modus === 'vegi', opt = G.modus === 'optional', p = G.personen || 2;
+  if (!vegi) G.vegan = 0;                                         // Vegan gibt es nur mit Vegetarisch
+  if (!opt || !(G.fleischEss >= 1 && G.fleischEss < p)) G.fleischEss = 0;
+  STIL_SCHLUESSEL.forEach(function(k) {
+    var b = $('stil-' + k); if (!b) return;
+    ariaAuswahl(b, !!G[k]);
+    if (k === 'vegan') { b.style.opacity = vegi ? '' : '.45'; b.setAttribute('aria-disabled', vegi ? 'false' : 'true'); }
+  });
+  var h = $('stil-hinweis');
+  if (h) {
+    var t = [];
+    if (!vegi) t.push('Vegan gibt es nur zusammen mit «Vegetarisch».');
+    if (G.lowcarb) t.push('Low-Carb: keine Beilagen mit viel Stärke.');
+    if (G.protein) t.push('High Protein: Ziel mindestens 25 g Eiweiss pro Portion.');
+    h.textContent = t.join(' ');
+  }
+  var fld = $('fe-fld');
+  if (fld) {
+    var zeigen = opt && p >= 2;
+    fld.style.display = zeigen ? '' : 'none';
+    var box = $('fechips');
+    if (box && zeigen) {
+      var html = '<button class="chip" onclick="setFleischEss(0)">Alle</button>';
+      for (var i = 1; i < p; i++) html += '<button class="chip" onclick="setFleischEss(' + i + ')">' + i + '</button>';
+      box.innerHTML = html;
+      Array.prototype.forEach.call(box.querySelectorAll('.chip'), function(c, ix) { ariaAuswahl(c, ix === (G.fleischEss || 0)); });
+    }
+  }
+}
+function setStil(k) {
+  if (STIL_SCHLUESSEL.indexOf(k) < 0) return;
+  if (k === 'vegan' && G.modus !== 'vegi') { renderStil(); return; }
+  G[k] = G[k] ? 0 : 1;
+  renderStil();
+}
+function setFleischEss(n) {
+  n = parseInt(n, 10) || 0;
+  G.fleischEss = (G.modus === 'optional' && n >= 1 && n < (G.personen || 2)) ? n : 0;
+  renderStil();
+}
+// Praeferenzen: wirksame Werte (ungespeicherte Auswahl vor den gespeicherten) und Anzeige.
+function prefsStilWerte() {
+  var pr = {}; try { pr = prefsLesen(); } catch (e) {}
+  var t = window._tempPrefs || {};
+  function w(k, d) { return t[k] !== undefined ? t[k] : (pr[k] !== undefined ? pr[k] : d); }
+  return { modus: w('modus', G.modus || 'optional'), personen: w('personen', G.personen || 2), vegan: w('vegan', 0), lowcarb: w('lowcarb', 0), protein: w('protein', 0), fleischEss: w('fleischEss', 0) };
+}
+function renderPrefStil() {
+  var v = prefsStilWerte(), s = stilAus(v), vegi = v.modus === 'vegi', opt = v.modus === 'optional';
+  STIL_SCHLUESSEL.forEach(function(k) {
+    var b = $('pref-stil-' + k); if (!b) return;
+    ariaAuswahl(b, !!s[k]);
+    if (k === 'vegan') { b.style.opacity = vegi ? '' : '.45'; b.setAttribute('aria-disabled', vegi ? 'false' : 'true'); }
+  });
+  var h = $('pref-stil-hinweis');
+  if (h) h.textContent = vegi ? '' : 'Vegan gibt es nur zusammen mit «Vegetarisch».';
+  var fld = $('pref-fe-fld');
+  if (fld) {
+    var p = parseInt(v.personen, 10) || 2, zeigen = opt && p >= 2;
+    fld.style.display = zeigen ? '' : 'none';
+    var box = $('pref-fechips');
+    if (box && zeigen) {
+      var html = '<button class="chip" onclick="setPrefFleischEss(0)">Alle</button>';
+      for (var i = 1; i < p; i++) html += '<button class="chip" onclick="setPrefFleischEss(' + i + ')">' + i + '</button>';
+      box.innerHTML = html;
+      Array.prototype.forEach.call(box.querySelectorAll('.chip'), function(c, ix) { ariaAuswahl(c, ix === s.fleischEss); });
+    }
+  }
+}
+function setPrefStil(k) {
+  if (STIL_SCHLUESSEL.indexOf(k) < 0) return;
+  var v = prefsStilWerte();
+  if (k === 'vegan' && v.modus !== 'vegi') { renderPrefStil(); return; }
+  setPref(k, stilAus(v)[k] ? 0 : 1);
+}
+function setPrefFleischEss(n) { setPref('fleischEss', parseInt(n, 10) || 0); }
+
 function setM(m) {
   G.modus = m;
   var chips = $('mchips') ? $('mchips').querySelectorAll('.chip') : [];
@@ -2979,6 +3264,7 @@ function setM(m) {
     chips[i].classList.toggle('on',
       (i===0 && m==='vegi') || (i===1 && m==='optional') || (i===2 && m==='fleisch'));
   }
+  renderStil();
 }
 function setR(v, mode) {
   G.reste = v;
@@ -3074,7 +3360,7 @@ function setPlanungsart(a) {
   if (!planungsartGueltig(a)) return;
   if (a === 'aufbauend' && !aufbauendMoeglich()) { renderPlanungsart(); return; }   // gesperrt, Grund steht an der Karte
   G.planungsart = a;
-  renderPlanungsart();
+  renderNCount();   // zeichnet auch die Karten der Planungsart und die Tageliste (Hinweis zum laengeren ersten Abend)
 }
 // Pfeiltasten wie bei einer Radiogruppe: bewegen UND waehlen; gesperrte Karte wird uebersprungen.
 function planungsartTaste(ev) {
@@ -4970,6 +5256,7 @@ function currentOpts(extra) {
   };
   // Abneigungen/Allergien aus den Praeferenzen gelten bei JEDER Generierung (der Worker setzt sie als Regel).
   try { var _av = String(prefsLesen().avoid || '').trim().slice(0, 300); if (_av) o.avoid = _av; } catch (e) {}
+  Object.assign(o, stilOpts(G));   // Ernaehrungsstil (v7.44): nur was gilt
   if (extra) for (var k in extra) o[k] = extra[k];
   return o;
 }
@@ -5108,6 +5395,7 @@ function planOpts(plan, g, extra) {
     var ans = g ? komponentenAnsicht(sug, g) : { herstellt: [], verwendet: [] };
     o.komponenten = ans;
   }
+  Object.assign(o, stilOpts(Object.assign({}, plan, { modus: o.modus, personen: o.personen })));   // Ernaehrungsstil des PLANS (v7.44)
   if (extra) for (var k in extra) o[k] = extra[k];
   return o;
 }
@@ -5247,7 +5535,7 @@ function readAnthropicStream(response, onProgress) {
 // der volle Systemprompt (4-9 KB je Aufruf; ein Verlauf wuerde damit ueber die 1-MB-Grenze der GitHub-
 // Inhalts-API wachsen), sondern alles, woraus er sich exakt neu bilden laesst: Worker-Version, Aufrufart,
 // Optionen, Nachricht - dazu Hash und Laenge des tatsaechlich gesendeten Prompts als Gegenprobe.
-var APP_VERSION = 'v7.43';
+var APP_VERSION = 'v7.44';
 var GEN_MSG_MAX = 3000;
 function genOptsKompakt(o) {
   var k = {};
@@ -5518,7 +5806,7 @@ function goSuggest() {
   var expectedCookingTags = cookingDays();
 
   var p = G.personen || 2;
-  var modusText = G.modus === 'vegi' ? 'vegetarisch' : G.modus === 'fleisch' ? 'mit Fleisch' : 'vegi+Fleisch optional';
+  var modusText = (G.modus === 'vegi' ? 'vegetarisch' : G.modus === 'fleisch' ? 'mit Fleisch' : 'vegi+Fleisch optional') + stilText(G);
 
   // Ultra-simple message
   var theme = ($('theme') ? $('theme').value.trim() : '');
@@ -5577,12 +5865,12 @@ function goSuggest() {
   // dazu im Widerspruch steht.
   // Ab hier laufen Netzaufrufe - jetzt sperren.
   G_generiertGerade = true;
-  var _ketten = waehleKetten(3, letzteKuechen(2), G.modus, undefined, _avoidTerme);
+  var _ketten = waehleKetten(3, letzteKuechen(2), G.modus, undefined, _avoidTerme, stilAus(G));
   // Die Einkaufskette gehoert NUR zur Planungsart "clever". Frei und aufbauend bekommen
   // stattdessen je Aufruf eine andere, unverbindliche Anregung, damit die drei parallelen
   // Vorschlaege nicht identisch werden - ohne gemeinsame Zutaten oder ein Thema vorzugeben.
   var planArt = planungsartGueltig(G.planungsart) ? G.planungsart : 'clever';
-  var _impulse = (planArt === 'clever') ? [] : waehleImpulse(3, planArt, G.modus);
+  var _impulse = (planArt === 'clever') ? [] : waehleImpulse(3, planArt, G.modus, stilAus(G));
 
   // ─── VIELFALTSPRUEFUNG ──────────────────────────────────
   // Ein Prompt allein reicht nicht zuverlaessig: mehrfach kamen drei Varianten
@@ -5678,12 +5966,16 @@ function goSuggest() {
 
   // Fleisch/Fisch in einer vegetarischen Planung (nur ungesperrte Gerichte; fixierte hat der Nutzer selbst gewaehlt).
   function pruefeErnaehrung(sug) {
-    if (G.modus === 'fleisch') return null;
+    var stN = stilAus(G);
+    if (G.modus === 'fleisch' && !stN.lowcarb) return null;
     var gesperrt = (G.fixedSnapshot || []).map(function(f) { return f.tag; });
     var l = (sug && sug.gerichte) || [];
     for (var i = 0; i < l.length; i++) {
       if (l[i] && gesperrt.indexOf(l[i].tag) >= 0) continue;
-      var w = fleischWortIn(l[i] && l[i].abend);
+      var name = l[i] && l[i].abend;
+      var w = G.modus === 'fleisch' ? '' : fleischWortIn(name);
+      if (!w && stN.vegan) w = veganVerstoss(name);            // Ernaehrungsstil (v7.44): Gerichtsname
+      if (!w && stN.lowcarb) w = lowcarbVerstoss(name);
       if (w) return l[i].tag + ' ' + l[i].abend + ' (' + w + ')';
     }
     return null;
@@ -6235,6 +6527,7 @@ function ladeKomponentenplan(plan, versuch, gen) {
       return o;
     })
   };
+  Object.assign(opts, stilOpts(Object.assign({}, plan, { modus: opts.modus, personen: opts.personen })));   // Ernaehrungsstil (v7.44)
   return callWorker('komponenten', 'Lege den Komponentenplan fest.', 1500, opts, undefined, undefined, undefined, undefined, gen)
     .then(function(raw) {
       var kp = null, fehler = null;
@@ -6430,7 +6723,7 @@ function rezeptInAktivenPlanUebernehmen(planId, g) {
   return true;
 }
 
-function ladeVollrezeptFuerGericht(g, modus, plan, versuch, zeitKorrektur, vorKorr, avoidTreffer) {
+function ladeVollrezeptFuerGericht(g, modus, plan, versuch, zeitKorrektur, vorKorr, avoidTreffer, stilTreffer) {
   var korr = vorKorr || [];
   var gen = {};
   var msg = 'Erzeuge die vollständigen Kochschritte.';
@@ -6440,6 +6733,7 @@ function ladeVollrezeptFuerGericht(g, modus, plan, versuch, zeitKorrektur, vorKo
   if (lim) extra.zeitLimit = lim;
   if (lim && zeitKorrektur) extra.zeitKorrektur = zeitKorrektur;
   if (avoidTreffer) extra.avoidTreffer = avoidTreffer;
+  if (stilTreffer) extra.stilTreffer = stilTreffer;
   var opts = plan ? planOpts(plan, g, extra) : extra;
   return callWorker('full', msg, rezeptTokenBudget(6000, opts.modus), opts, undefined, undefined, undefined, undefined, gen)
     .then(function(raw) {
@@ -6448,7 +6742,7 @@ function ladeVollrezeptFuerGericht(g, modus, plan, versuch, zeitKorrektur, vorKo
       if (validationError) {
         // Abneigung/Allergie getroffen: genau EINMAL mit Hinweis neu anfordern, danach ehrlich melden.
         var unvM = /Unverträglichkeit – enthält «([^»]+)»/.exec(validationError);
-        if (unvM && !avoidTreffer) return ladeVollrezeptFuerGericht(g, modus, plan, versuch, zeitKorrektur, korr.concat(['unvertraeglich: ' + unvM[1]]), unvM[1]);
+        if (unvM && !avoidTreffer) return ladeVollrezeptFuerGericht(g, modus, plan, versuch, zeitKorrektur, korr.concat(['unvertraeglich: ' + unvM[1]]), unvM[1], stilTreffer);
         throw new Error(validationError);
       }
       var match = (parsed.gerichte || []).filter(function(x) { return x.tag === g.tag; })[0];
@@ -6456,17 +6750,24 @@ function ladeVollrezeptFuerGericht(g, modus, plan, versuch, zeitKorrektur, vorKo
       // Rolle im Komponentenplan pruefen, BEVOR das Rezept uebernommen wird.
       var rollenFehler = pruefeKomponentenRezept(match, opts.komponenten);
       if (rollenFehler) {
-        if (!versuch) return ladeVollrezeptFuerGericht(g, modus, plan, 1, zeitKorrektur, korr.concat(['rolle: ' + rollenFehler]), avoidTreffer);
+        if (!versuch) return ladeVollrezeptFuerGericht(g, modus, plan, 1, zeitKorrektur, korr.concat(['rolle: ' + rollenFehler]), avoidTreffer, stilTreffer);
         throw new Error(rollenFehler);
       }
       // Zeitvorgabe pruefen, BEVOR das Rezept uebernommen wird: einmal mit Korrekturhinweis
       // neu anfordern, danach ehrlich markieren statt es still als passend zu speichern.
       var ueber = zeitUeberschreitung(match, lim);
       if (ueber && !zeitKorrektur) {
-        return ladeVollrezeptFuerGericht(g, modus, plan, versuch, { min: ueber.min, max: lim.max }, korr.concat(['zeit: ' + ueber.min + ' Min. > ' + lim.max]), avoidTreffer);
+        return ladeVollrezeptFuerGericht(g, modus, plan, versuch, { min: ueber.min, max: lim.max }, korr.concat(['zeit: ' + ueber.min + ' Min. > ' + lim.max]), avoidTreffer, stilTreffer);
+      }
+      // Ernaehrungsstil (v7.44): passt das Rezept nicht (tierische Zutat bei Vegan, Staerkebeilage bei Low-Carb, zu wenig Eiweiss bei
+      // High Protein), genau EINMAL mit Hinweis neu anfordern; danach mit sichtbarer Warnung uebernehmen statt es zu verwerfen.
+      var stilV = plan ? stilVerstossRezept(match, stilAus({ modus: opts.modus, personen: opts.personen, vegan: opts.vegan, lowcarb: opts.lowcarb, protein: opts.protein }), stilPortionen(plan)) : null;
+      if (stilV && !stilTreffer) {
+        return ladeVollrezeptFuerGericht(g, modus, plan, versuch, zeitKorrektur, korr.concat(['stil: ' + stilV.text]), avoidTreffer, stilV.hinweis);
       }
       uebernimmVollrezept(g, match);
       if (ueber) g._zeitAbweichung = ueber; else delete g._zeitAbweichung;
+      if (stilV) g._stilHinweis = stilV.text; else delete g._stilHinweis;
       gen.korrekturen = korr; g._gen = gen;
       validateIngredients([g]);
     });
@@ -7258,7 +7559,7 @@ function timelineCardDetail(entry, imKalender) {
     (g.zeit_aktiv ? '<span style="font-size:11px;color:var(--gr3)">&#9998; Aktiv: <b style="color:var(--txt2)">' + esc(g.zeit_aktiv) + '</b></span>' : '') +
     (g.zeit_total ? '<span style="font-size:11px;color:var(--gr3)">&#9200; Total: <b style="color:var(--txt2)">' + esc(g.zeit_total) + '</b></span>' : '') +
     '</div>' : '';
-  zeitHtml += zeitHinweisHtml(g);
+  zeitHtml += zeitHinweisHtml(g) + stilHinweisHtml(g);
   var zutatenHtml = timelineZutatenHtml(g);
   var kompHtml = komponentenBadgeHtml(entry.sugRef, g, !!entry.isActivePlan);
   if (!entry.isActivePlan) {
@@ -8492,7 +8793,7 @@ function frageSenden() {
 var NAEHR_DB = {"410":[349.0,16.4,31.3,0.3,0,"Hühnereigelb, roh (Eidotter)"],"411":[45.0,10.8,0.0,0.4,0,"Hühnereiweiss, roh (Eiklar)"],"290":[140.0,12.6,9.8,0.3,0,"Hühnerei, ganz, roh"],"13458":[214.0,2.4,21.3,3.1,1.02,"Kokosnussmilch"],"529":[34.0,3.4,0.5,4.0,1.02,"Buttermilch"],"72":[40.0,3.6,2.1,1.5,1.03,"Sojagetränk, nature"],"14114":[47.0,0.5,1.5,7.8,1.05,"Hafergetränk, nature"],"14113":[33.0,1.1,2.6,1.3,1.05,"Mandelgetränk, nature"],"585":[480.0,24.7,26.2,35.1,0,"Vollmilchpulver"],"1194":[59.0,3.2,2.9,4.8,1.03,"Milch (Durchschnitt)"],"14240":[65.0,2.9,3.8,4.0,0,"Rahmspinat, gekocht"],"574":[336.0,2.4,35.0,2.8,0.98,"Sauerrahm"],"67":[274.0,2.3,27.9,3.3,1.01,"Halbrahm, pasteurisiert"],"65":[334.0,2.0,34.8,3.1,1.0,"Vollrahm, pasteurisiert"],"71":[61.0,10.6,0.2,4.2,0,"Quark, nature, mager"],"571":[99.0,9.4,5.0,4.1,0,"Quark, nature, halbfett"],"505":[100.0,12.4,4.5,2.4,0,"Hüttenkäse, nature"],"52":[66.0,3.9,3.6,4.5,0,"Joghurt, nature"],"485":[435.0,4.5,44.5,4.1,0,"Mascarpone"],"14207":[226.0,7.5,21.2,1.4,0,"Frischkäsezubereitung zum Streichen (rund 20% Fett), nature"],"82":[256.0,19.5,19.5,0.7,0,"Mozzarella"],"482":[401.0,30.5,31.0,0.0,0,"Parmesan"],"552":[411.0,28.0,33.2,0.0,0,"Sbrinz"],"1196":[400.0,28.4,31.8,0.0,0,"Reibkäse"],"530":[394.0,26.4,32.0,0.0,0,"Greyerzer, vollfett"],"555":[407.0,28.4,32.6,0.0,0,"Emmentaler, vollfett"],"532":[355.0,25.9,27.9,0.0,0,"Raclettekäse"],"549":[281.0,14.8,24.3,0.7,0,"Käse in Salzlake (Schaf- und Ziegenmilch)"],"13926":[162.0,10.6,12.2,2.4,0,"Ziegenfrischkäse, zum Streichen"],"483":[357.0,19.0,31.2,0.1,0,"Gorgonzola"],"1193":[395.0,26.6,32.1,0.0,0,"Hart- und Halbhartkäse, vollfett (Durchschnitt)"],"751":[636.0,26.1,51.8,12.5,0,"Erdnussbutter"],"49":[746.0,0.7,82.3,0.7,0,"Vorzugsbutter"],"591":[900.0,0.0,100.0,0.0,0.92,"Olivenöl"],"600":[900.0,0.0,100.0,0.0,0.92,"Rapsöl"],"598":[900.0,0.0,100.0,0.0,0.92,"Sonnenblumenöl"],"14107":[900.0,0.0,100.0,0.0,0.92,"Sesamöl"],"601":[894.0,0.8,99.0,0.0,0,"Kokosfett"],"594":[900.0,0.0,100.0,0.0,0,"Schweineschmalz"],"14237":[208.0,19.2,14.6,0.0,0,"Rind, Gehacktes, roh"],"7":[159.0,20.5,8.5,0.0,0,"Schwein, Gehacktes, roh"],"11":[105.0,20.5,2.6,0.0,0,"Kalb, Gehacktes, roh"],"1105":[183.0,20.1,11.4,0.0,0,"Gehacktes (Durchschnitt aus Rind, Kalb, Schwein, Poulet), roh"],"22":[107.0,24.6,1.0,0.0,0,"Poulet, Brust, ohne Haut, roh"],"26":[135.0,19.7,6.2,0.0,0,"Poulet, Schenkel, ohne Haut, roh"],"1108":[114.0,22.9,2.5,0.1,0,"Geflügelfleisch ohne Haut (Durchschnitt exkl. Innereien), roh"],"37":[102.0,22.2,1.5,0.0,0,"Rind, Geschnetzeltes, roh"],"30":[133.0,23.2,4.5,0.0,0,"Rind, Entrecôte, roh"],"639":[123.0,21.9,4.0,0.0,0,"Rind, Filet, roh"],"1103":[137.0,21.4,5.7,0.0,0,"Rindfleisch (Durchschnitt exkl. Innereien, Rippensteak), roh"],"677":[121.0,22.2,3.6,0.0,0,"Schwein, Filet, roh"],"8":[179.0,21.4,10.4,0.0,0,"Schwein, Kotelett, roh"],"1102":[160.0,21.4,8.3,0.0,0,"Schweinefleisch (Durchschnitt exkl. Innereien, Kotelett, Haxe), roh"],"13":[98.0,22.0,1.1,0.0,0,"Kalb, Geschnetzeltes, roh"],"1106":[127.0,21.1,4.8,0.0,0,"Kalbfleisch (Durchschnitt exkl. Innereien, Kotelett), roh"],"1110":[137.0,20.5,6.1,0.0,0,"Lamm/Schaf (Durchschnitt exkl. Innereien, Kotelett), roh"],"693":[229.0,31.0,11.5,0.3,0,"Rohschinken"],"692":[106.0,18.6,3.3,0.4,0,"Vorderschinken"],"707":[400.0,22.1,34.3,0.6,0,"Rohessspeck"],"1091":[367.0,24.1,30.1,0.0,0,"Salami"],"1081":[249.0,13.4,21.5,0.5,0,"Cervelat"],"1082":[242.0,13.9,20.4,0.6,0,"Wienerli"],"1085":[236.0,16.2,18.8,0.5,0,"Schweinsbratwurst"],"1116":[236.0,15.0,18.8,1.4,0,"Kochwürste (Durchschnitt)"],"193":[173.0,23.2,8.9,0.0,0,"Lachs, geräuchert"],"194":[223.0,19.9,15.9,0.0,0,"Lachs, Zucht, roh"],"418":[199.0,27.3,9.6,0.9,0,"Thon im Öl, abgetropft"],"417":[109.0,24.9,1.0,0.0,0,"Thon im Wasser, abgetropft"],"289":[127.0,17.7,6.2,0.0,0,"Forelle, roh"],"285":[78.0,18.1,0.6,0.0,0,"Dorsch, roh"],"754":[84.0,19.3,0.8,0.0,0,"Seelachs, roh"],"765":[79.0,18.0,0.7,0.0,0,"Egli, roh"],"766":[74.0,16.6,0.8,0.0,0,"Garnele, geschält, roh (frisch oder tiefgekuhlt)"],"767":[93.0,19.6,1.3,0.8,0,"Scampi (Kaisergranat), roh"],"413":[204.0,24.4,11.6,0.5,0,"Sardine im Öl, abgetropft"],"1098":[124.0,19.1,5.3,0.0,0,"Fisch (Durchschnitt), roh "],"353":[32.0,1.9,0.2,4.1,0,"Bohne, grün, roh"],"426":[354.0,0.3,0.0,88.0,0,"Maisstärke"],"425":[350.0,8.8,1.1,73.8,0,"Maisgriess, trocken"],"1059":[131.0,7.3,2.0,16.8,0,"Kichererbse, gekocht (ohne Zugabe von Fett und Salz)"],"439":[338.0,18.6,4.9,44.3,0,"Kichererbse, getrocknet"],"1060":[111.0,8.8,0.5,13.5,0,"Linse, ganz, gekocht (ohne Zugabe von Fett und Salz)"],"370":[313.0,24.4,1.5,38.8,0,"Linse, ganz, getrocknet"],"13388":[111.0,7.7,0.6,14.5,0,"Bohne (alle Arten), gekocht (ohne Zugabe von Fett und Salz)"],"13387":[305.0,20.9,1.5,40.7,0,"Bohne (alle Arten), getrocknet"],"13437":[148.0,14.7,8.5,2.9,0,"Tofu, fest, nature (Durchschnitt)"],"14251":[157.0,17.6,4.7,7.9,0,"Tempeh, nature"],"14118":[193.0,28.0,7.2,3.0,0,"Seitan"],"14055":[204.0,7.3,14.0,9.1,0,"Hummus"],"14281":[66.0,1.8,0.0,12.2,0,"Schalotte, roh"],"368":[39.0,1.1,0.6,6.3,0,"Zwiebel, roh"],"356":[107.0,6.4,0.5,16.3,0,"Knoblauch, roh"],"358":[32.0,2.0,0.2,4.0,0,"Lauch, roh"],"355":[42.0,0.6,0.4,7.6,0,"Karotte, roh"],"13406":[81.0,1.6,0.1,17.1,0,"Süsskartoffel, roh"],"813":[76.0,2.0,0.1,15.6,0,"Kartoffel, geschält, roh"],"357":[32.0,1.4,0.3,4.0,0,"Knollensellerie, roh"],"366":[18.0,0.6,0.2,2.4,0,"Stangensellerie, roh"],"636":[77.0,4.5,0.2,12.9,0,"Tomatenpüree"],"13463":[282.0,14.1,3.0,43.5,0,"Tomate, getrocknet"],"637":[22.0,1.1,0.1,3.8,0,"Tomate, geschält (Konserve)"],"348":[21.0,0.9,0.3,3.3,0,"Tomate, roh"],"663":[358.0,14.8,13.0,34.9,0,"Paprika (Gewürz)"],"359":[22.0,0.9,0.3,3.0,0,"Peperoni, grün, roh"],"360":[32.0,0.9,0.1,5.9,0,"Peperoni, rot, roh"],"367":[17.0,1.2,0.3,1.8,0,"Zucchetti, roh"],"349":[21.0,1.1,0.1,2.4,0,"Aubergine, roh"],"354":[12.0,0.7,0.0,1.8,0,"Gurke, roh"],"351":[39.0,3.6,0.6,3.2,0,"Broccoli, roh"],"350":[26.0,1.8,0.7,2.1,0,"Blumenkohl, roh"],"352":[23.0,1.0,0.4,2.6,0,"Fenchel, roh"],"365":[25.0,2.6,0.6,1.3,0,"Spinat, roh"],"450":[16.0,1.0,0.2,1.6,0,"Mangold, roh"],"480":[28.0,1.1,0.1,4.6,0,"Kürbis, roh"],"364":[29.0,1.1,0.2,4.3,0,"Rotkohl, roh"],"453":[36.0,1.4,0.6,4.6,0,"Weisskohl, roh"],"454":[27.0,2.0,0.1,3.0,0,"Wirz, roh"],"437":[14.0,1.4,0.2,1.2,0,"Chinakohl, roh"],"363":[41.0,4.0,0.4,3.3,0,"Rosenkohl, roh"],"449":[27.0,1.9,0.2,3.7,0,"Kohlrabi, roh"],"455":[39.0,5.4,0.4,0.5,0,"Steinpilz, roh"],"376":[24.0,2.3,0.5,0.2,0,"Eierschwamm, roh"],"375":[25.0,3.7,0.3,1.1,0,"Champignon, roh"],"443":[26.0,2.2,0.3,2.8,0,"Spargel (weiss und grün), roh "],"438":[48.0,3.8,0.3,6.4,0,"Kefe, roh"],"14219":[81.0,5.3,0.7,10.8,0,"Erbse, grün, tiefgekühlt"],"632":[105.0,3.0,1.7,18.2,0,"Zuckermais (Konserve)"],"432":[85.0,3.2,1.8,12.6,0,"Mais, roh"],"451":[48.0,1.7,0.3,8.4,0,"Rande, roh"],"456":[14.0,0.9,0.1,1.5,0,"Radieschen, roh"],"468":[22.0,3.6,0.4,0.1,0,"Rucola, roh"],"372":[18.0,2.0,0.2,0.8,0,"Nüsslisalat, roh"],"1127":[17.0,1.3,0.3,1.6,0,"Blattsalat (Durchschnitt), roh "],"380":[158.0,1.6,15.1,1.2,0,"Avocado, roh"],"14239":[33.0,1.1,1.1,3.4,0,"Ingwer, roh"],"492":[154.0,1.3,15.7,0.0,0,"Olive, grün, in Salzlake, abgetropft"],"14282":[38.0,2.2,0.9,3.5,0,"Kapern, in Essig eingelegt"],"428":[350.0,7.4,2.8,71.4,0,"Reis unpoliert, trocken"],"419":[356.0,7.5,1.0,78.6,0,"Reis parboiled, trocken"],"427":[352.0,7.4,0.9,78.0,0,"Reis poliert, trocken"],"801":[338.0,12.6,2.5,60.6,0,"Teigwaren ohne Ei, Vollkorn, trocken"],"799":[365.0,13.3,2.8,69.9,0,"Teigwaren mit Ei, trocken"],"800":[353.0,12.6,1.2,70.5,0,"Teigwaren ohne Ei, trocken"],"206":[338.0,13.5,2.0,61.0,0,"Weizenmehl, Vollkorn, Typ 1700"],"1043":[348.0,13.3,1.6,68.2,0,"Dinkelmehl, weiss, Typ 550"],"205":[346.0,11.5,1.1,71.0,0,"Weizenmehl, weiss, Typ 400"],"198":[381.0,13.5,7.5,59.5,0,"Haferflocken"],"13394":[362.0,13.3,6.6,58.2,0,"Quinoa, roh"],"422":[360.0,10.6,3.9,68.8,0,"Hirse, Korn geschält"],"750":[373.0,12.7,2.1,73.5,0,"Paniermehl"],"13445":[385.0,5.7,24.3,35.1,0,"Blätterteig (mit pflanzichem Fett), ungebacken"],"907":[229.0,7.0,3.6,41.2,0,"Pizzateig (mit Olivenöl), ungebacken"],"906":[394.0,6.6,23.5,38.1,0,"Kuchenteig (mit pflanzlichem Fett), ungebacken"],"10446":[264.0,9.2,4.6,44.6,0,"Brot (Durchschnitt)"],"273":[624.0,25.6,52.1,7.8,0,"Mandel"],"271":[709.0,15.7,67.3,6.9,0,"Baumnuss"],"270":[661.0,16.4,59.5,10.1,0,"Haselnuss"],"275":[619.0,21.5,48.1,23.2,0,"Cashewnuss"],"282":[623.0,26.1,49.1,14.8,0,"Erdnuss"],"283":[688.0,16.5,61.9,13.0,0,"Pinienkerne"],"281":[621.0,25.1,54.5,3.6,0,"Sonnenblumenkerne"],"276":[615.0,35.6,49.1,4.7,0,"Kürbiskerne"],"408":[660.0,26.8,57.4,4.6,0,"Sesamsamen, geschält"],"277":[533.0,21.3,42.2,3.6,0,"Leinsamen"],"13457":[482.0,21.4,34.1,1.8,0,"Chia-Samen"],"742":[653.0,7.6,61.3,5.3,0,"Kokosnuss, getrocknet (Kokosrapseln, Kokosflocken)"],"274":[621.0,25.5,50.3,12.3,0,"Pistazie"],"471":[390.0,0.0,0.0,97.6,0,"Zucker, braun"],"470":[400.0,0.0,0.0,100.0,0,"Zucker, weiss"],"472":[306.0,0.4,0.0,76.0,1.43,"Honig (Blütenhonig)"],"14093":[271.0,0.0,0.2,67.2,1.32,"Ahornsirup"],"196":[537.0,5.7,31.8,53.4,0,"Schokolade, dunkel (bitter)"],"195":[537.0,6.5,31.1,56.9,0,"Milchschokolade"],"581":[380.0,22.4,20.6,11.6,0,"Kakaopulver, ohne Zucker"],"696":[246.0,0.5,0.5,58.7,0,"Konfitüre"],"13456":[56.0,8.1,0.6,4.1,1.12,"Sojasauce"],"13464":[124.0,7.1,7.7,3.8,0,"Senf"],"635":[117.0,2.0,0.4,26.0,1.14,"Ketchup"],"13447":[410.0,6.1,36.2,13.1,0,"Pestosauce, rot"],"13459":[436.0,5.6,42.5,6.6,0,"Pestosauce, grün"],"13455":[128.0,0.7,0.0,25.8,1.08,"Balsamicoessig"],"1693":[21.0,0.1,0.0,0.7,1.01,"Essig"],"605":[28.0,0.4,0.2,2.5,1.05,"Zitronensaft"],"576":[42.0,0.6,0.1,9.6,1.04,"Orangensaft"],"568":[48.0,0.2,0.1,11.4,1.04,"Apfelsaft"],"509":[70.0,0.2,0.0,0.3,0.99,"Wein rot, 12 vol%"],"510":[71.0,0.1,0.0,2.0,0.99,"Wein weiss, 11 vol%"],"398":[24.0,0.8,0.6,2.9,0,"Zitrone, roh"],"405":[45.0,0.8,0.2,8.0,0,"Orange, roh"],"378":[52.0,0.3,0.3,11.6,0,"Apfel, roh"],"382":[54.0,0.5,0.3,10.9,0,"Birne, roh"],"381":[90.0,1.1,0.2,19.7,0,"Banane, roh"],"385":[38.0,0.6,0.4,6.0,0,"Erdbeere, roh"],"390":[44.0,1.2,0.8,5.8,0,"Himbeere, roh"],"389":[51.0,0.9,0.2,10.6,0,"Heidelbeere, roh"],"1119":[43.0,0.9,0.5,7.0,0,"Beeren (Durchschnitt), roh"],"478":[69.0,0.7,0.3,15.2,0,"Traube, weiss, roh"],"377":[52.0,0.5,0.1,11.7,0,"Ananas, roh"],"396":[68.0,0.6,0.6,14.3,0,"Mango, roh"],"477":[321.0,3.0,0.9,73.2,0,"Rosine, getrocknet"],"384":[287.0,2.4,0.4,64.7,0,"Dattel, getrocknet"],"401":[43.0,0.8,0.1,8.9,0,"Pfirsich, gelb, roh"],"379":[44.0,0.8,0.1,9.0,0,"Aprikose, roh"]};
 var NAEHR_IGNORIERT = "^(?:(?:schwarzer|weisser|frisch gemahlener|frisch gemahlenes|gemahlener|gemahlenes|gemahlene|grober|grobes|grobe|feiner|feines|feine|frischer|frisches|frische|getrockneter|getrocknetes|getrocknete|gehackter|gehacktes|gehackte|edelsüsser|edelsüsses|geräuchertes|geräucherter|scharfes|scharfer|rosenscharfes|bunter|roter|grüner)\\s+)*(salz|meersalz|fleur de sel|pfeffer|wasser|leitungswasser|mineralwasser|eiswürfel|gewürz|curry|kreuzkümmel|kümmel|kurkuma|muskat|oregano|thymian|rosmarin|basilikum|petersilie|schnittlauch|koriander|dill|minze|salbei|lorbeer|majoran|cayenne|chili|paprikapulver|paprika edelsüss|zimt|nelken|safran|vanille|backpulver|hefe|natron|kräuter|kraeuter|knoblauchpulver|zwiebelpulver|ingwerpulver|lauchzwiebel-grün|zitronenschale|orangenschale|sternanis|kardamom|piment|wacholder|senfkörner|currypulver|gewürzmischung)|bouillon|brühe|bruehe|fond\\b";
 var NAEHR_REGELN = [["eigelb|eidotter",410,{"s":20}],["eiweiss|eiklar",411,{"s":33}],["(^|[^a-zäöüéè])eier?($|[^a-zäöüéè])",290,{"s":50}],["kokosmilch|kokosnussmilch|kokosdrink|coconut milk",13458,{}],["buttermilch",529,{"d":1.03}],["soja(drink|milch|getränk)",72,{"d":1.03}],["hafer(drink|milch|getränk)|oatly",14114,{"d":1.03}],["mandel(drink|milch|getränk)",14113,{"d":1.03}],["milchpulver",585,{}],["milch",1194,{"d":1.03}],["rahmspinat",14240,{}],["sauerrahm|saurer rahm|crème fraîche|creme fraiche|crème fraiche",574,{}],["halbrahm",67,{}],["rahm|sahne|vollrahm|schlagrahm|schlagsahne",65,{}],["magerquark",71,{"d":1.05}],["quark",571,{"d":1.05}],["hüttenkäse|huettenkaese|hüttenkaese",505,{}],["joghurt|yoghurt|jogurt",52,{"d":1.03}],["mascarpone",485,{}],["frischkäse|frischkaese|philadelphia|doppelrahm-frischkäse",14207,{}],["mozzarella",82,{}],["pecorino",1193,{}],["parmesan|grana padano",482,{}],["sbrinz",552,{}],["reibkäse|reibkaese",1196,{}],["greyerzer|gruyère|gruyere",530,{}],["emmentaler",555,{}],["raclette",532,{}],["feta|schafskäse|schafskaese|hirtenkäse|hirtenkaese",549,{}],["ziegenkäse|ziegenkaese|ziegenfrischkäse|ziegenfrischkaese",13926,{}],["gorgonzola",483,{}],["käse|kaese",1193,{}],["erdnussbutter|erdnussmus",751,{}],["butter|bratbutter",49,{"e":15,"t":5}],["olivenöl|olivenoel",591,{}],["rapsöl|rapsoel",600,{}],["sonnenblumenöl|sonnenblumenoel",598,{}],["sesamöl|sesamoel",14107,{}],["kokosöl|kokosoel|kokosfett",601,{"e":14,"t":5}],["schweineschmalz|schmalz",594,{"e":14,"t":5}],["öl$|öl |oel$|oel |bratöl|bratoel",600,{}],["rind.*(hack|gehackt)|(hack|gehackt).*rind",14237,{}],["schwein.*(hack|gehackt)|(hack|gehackt).*schwein",7,{}],["kalb.*(hack|gehackt)|(hack|gehackt).*kalb",11,{}],["(lamm|poulet|huhn).*(hack|gehackt)|(hack|gehackt).*(lamm|poulet|huhn)",1105,{}],["hackfleisch|gehacktes|hack$|hack ",1105,{}],["poulet.*(brust|geschnetzelt|schnitzel)|(brust|geschnetzelt).*poulet|hähnchenbrust|haehnchenbrust|hühnerbrust|huehnerbrust|pouletbrust|trutenbrust|putenbrust",22,{}],["poulet.*(schenkel|keule)|pouletschenkel|hähnchenschenkel|haehnchenschenkel",26,{}],["poulet|huhn|hühner|huehner|hähnchen|haehnchen|geflügel|gefluegel",1108,{}],["rind.*(geschnetzelt)|geschnetzeltes.*rind",37,{}],["entrecôte|entrecote",30,{}],["rindsfilet|rind.*filet",639,{}],["rind|siedfleisch|ragout|voressen|rindsvoressen|geschnetzeltes",1103,{}],["schwein.*filet|schweinsfilet",677,{}],["schwein.*(kotelett|koteletten)|schweinskotelett",8,{}],["schwein|schweins",1102,{}],["kalbsgeschnetzelt|kalb.*geschnetzelt",13,{}],["kalb",1106,{}],["lamm",1110,{}],["rohschinken|prosciutto|serrano|parma",693,{}],["schinken",692,{}],["guanciale|pancetta",707,{}],["speck|bacon",707,{}],["salami",1091,{}],["cervelat",1081,{}],["wienerli",1082,{}],["bratwurst",1085,{}],["wurst",1116,{}],["räucherlachs|raeucherlachs|lachs.*geräuchert|geräucherter lachs",193,{}],["lachs",194,{}],["thon.*öl|thunfisch.*öl|thon.*oel|thunfisch.*oel",418,{}],["thon|thunfisch",417,{}],["forelle",289,{}],["dorsch|kabeljau",285,{}],["seelachs",754,{}],["egli",765,{}],["garnele|crevette|shrimp",766,{}],["scampi",767,{}],["sardine",413,{}],["fisch",1098,{}],["grüne bohne|gruene bohne|bohnen.*grün|prinzessbohne|fadenbohne",353,{}],["maisstärke|maisstaerke|speisestärke|speisestaerke|stärke|staerke",426,{"e":10,"t":3}],["maisgriess|polenta",425,{}],["kichererbse.*(dose|konserve|gekocht|abgetropft)|(dose|konserve|gekocht|abgetropft).*kichererbse",1059,{}],["kichererbse",439,{}],["linse.*(dose|konserve|gekocht|abgetropft)|(dose|konserve|gekocht|abgetropft).*linse",1060,{}],["linse",370,{}],["bohne.*(dose|konserve|gekocht|abgetropft)|(dose|konserve|gekocht|abgetropft).*bohne|kidneybohne|weisse bohne|weiße bohne|schwarze bohne",13388,{}],["bohne",13387,{}],["tofu",13437,{}],["tempeh",14251,{}],["seitan",14118,{}],["hummus",14055,{}],["schalotte",14281,{"s":25}],["zwiebel",368,{"s":80}],["knoblauch",356,{"z":4,"s":40}],["lauch|porree",358,{"s":150}],["rüebli|rueebli|ruebli|karotte|möhre|moehre|gelbe rübe",355,{"s":70}],["süsskartoffel|suesskartoffel|süßkartoffel",13406,{"s":200}],["kartoffel|härdöpfel|haerdoepfel|erdapfel",813,{"s":100}],["knollensellerie|sellerieknolle|sellerie knolle",357,{}],["stangensellerie|staudensellerie|bleichsellerie|sellerie",366,{}],["tomatenpüree|tomatenpueree|tomatenmark|tomatenpaste",636,{"e":15,"t":5}],["getrocknete tomaten|tomaten.*getrocknet|trockentomaten",13463,{}],["passata|tomatensauce|tomatensugo|geschälte tomaten|gehackte tomaten|pelati|dosentomaten|tomaten.*(dose|konserve|stückig|gehackt|geschält)",637,{"d":1.03}],["tomate",348,{"s":90}],["paprikapulver",663,{}],["peperoni.*grün|paprika.*grün|peperoni.*gruen|paprika.*gruen",359,{"s":150}],["peperoni|paprika",360,{"s":150}],["zucchetti|zucchini|courgette",367,{"s":200}],["aubergine",349,{"s":250}],["gurke",354,{"s":300}],["brokkoli|broccoli",351,{}],["blumenkohl|karfiol",350,{}],["fenchel",352,{"s":250}],["spinat",365,{}],["mangold",450,{}],["kürbis|kuerbis",480,{}],["rotkohl|rotkabis",364,{}],["weisskohl|weißkohl|weisskabis|kabis",453,{}],["wirz",454,{}],["chinakohl|pak choi|pak-choi|pakchoi|bok choy",437,{}],["rosenkohl",363,{}],["kohlrabi",449,{}],["steinpilz",455,{}],["eierschwämm|eierschwaemm|pfifferling",376,{}],["champignon|pilz",375,{}],["spargel",443,{}],["kefe|zuckerschote",438,{}],["erbse",14219,{}],["zuckermais|mais.*dose|maiskörner",632,{}],["mais",432,{}],["randen|rande|rote bete|rote beete",451,{}],["radieschen",456,{}],["rucola|rauke",468,{}],["nüsslisalat|nuesslisalat|feldsalat",372,{}],["salat",1127,{}],["avocado",380,{"s":150}],["ingwer",14239,{}],["olive",492,{}],["kapern",14282,{}],["vollkornreis|naturreis|braunreis|reis.*unpoliert",428,{}],["parboiled",419,{}],["reisessig",1693,{}],["reis",427,{}],["vollkorn.*(spaghetti|penne|pasta|nudeln|teigwaren)|(spaghetti|penne|pasta|nudeln|teigwaren).*vollkorn",801,{}],["eiernudeln|eierteigwaren|teigwaren.*mit ei",799,{}],["spaghetti|spaghettini|penne|fusilli|rigatoni|tagliatelle|farfalle|makkaroni|macaroni|nudeln|pasta|teigwaren|hörnli|hoernli|spirelli|lasagneblätter|lasagneblaetter|linguine|cannelloni|orecchiette|bucatini|ravioli.*trocken|vermicelli|fideli|suppennudeln",800,{}],["vollkornmehl|weizenvollkornmehl",206,{}],["dinkelmehl",1043,{"e":10,"t":3}],["(^| )mehl|weizenmehl|weissmehl|ruchmehl|halbweissmehl|backmehl|zopfmehl",205,{"e":10,"t":3}],["haferflocken",198,{}],["quinoa",13394,{}],["hirse",422,{}],["paniermehl|semmelbrösel|semmelbroesel|panko",750,{}],["blätterteig|blaetterteig",13445,{}],["pizzateig",907,{}],["kuchenteig|mürbeteig|muerbeteig",906,{}],["toast|brot|semmel|bürli|buerli|baguette|weggli|zopf",10446,{}],["mandel",273,{}],["baumnuss|walnuss",271,{}],["haselnuss",270,{}],["cashew",275,{}],["erdnuss",282,{}],["pinienkerne|pinienkern",283,{}],["sonnenblumenkern",281,{}],["kürbiskern|kuerbiskern",276,{}],["sesam",408,{"e":10,"t":3}],["leinsamen",277,{}],["chia",13457,{}],["kokosraspel|kokosflocken|kokos.*getrocknet",742,{}],["pistazie",274,{}],["brauner zucker|rohzucker|rohrzucker",471,{"e":15,"t":5}],["zucker",470,{"e":15,"t":5}],["honig",472,{}],["ahornsirup",14093,{}],["dunkle schokolade|zartbitter|bitterschokolade|schokolade.*dunkel",196,{}],["schokolade",195,{}],["kakao",581,{"e":8,"t":3}],["konfitüre|konfituere|marmelade",696,{"e":20,"t":7}],["sojasauce|sojasosse|soja-sauce|shoyu",13456,{}],["senf",13464,{"e":15,"t":5}],["ketchup",635,{}],["pesto.*rot|rotes pesto",13447,{}],["pesto",13459,{}],["balsamico",13455,{}],["essig",1693,{}],["zitronensaft",605,{}],["orangensaft",576,{}],["apfelsaft",568,{}],["rotwein|wein.*rot",509,{}],["weisswein|weißwein|wein.*weiss|wein.*weiß|wein",510,{}],["zitrone|limette",398,{}],["orange|mandarine|clementine",405,{"s":150}],["apfel",378,{"s":150}],["birne",382,{"s":160}],["banane",381,{"s":120}],["erdbeere",385,{}],["himbeere",390,{}],["heidelbeere|blaubeere",389,{}],["beeren",1119,{}],["traube",478,{}],["ananas",377,{}],["mango",396,{}],["rosine",477,{}],["dattel",384,{}],["pfirsich",401,{}],["aprikose",379,{}]];
-var NAEHR_QUELLE = 'Schweizer Nährwertdatenbank, BLV, Version 7.1 (naehrwertdaten.ch)';
+var NAEHR_QUELLE = 'Schweizer Nährwertdatenbank (BLV)';   // Quellenangabe (die Lizenz verlangt sie); Version und Adresse stehen in tools/build_naehr.py und im LIES-MICH
 var G_naehrRx = null;
 function naehrNorm(name) {
   return String(name || '').toLowerCase().replace(/ß/g, 'ss').replace(/[()\[\]\/,;:]/g, ' ').replace(/\s+/g, ' ').trim();
@@ -8586,7 +8887,7 @@ function naehrKarteHtml(zutaten, portionen, hinweis, karteId) {   // karteId: ei
       '<div style="font-size:10px;color:var(--gr3);margin-top:2px">' + name + '</div></div>';
   };
   var kopf = '<div style="font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--gr3);margin-bottom:8px">Nährwerte pro Portion</div>';
-  var fuss = '<div style="font-size:10px;color:var(--gr3);margin-top:8px;line-height:1.4">' + esc(NAEHR_QUELLE) + '. Richtwerte aus den Zutaten, kein Nährwertgutachten.</div>';
+  var fuss = '<div style="font-size:10px;color:var(--gr3);margin-top:8px;line-height:1.4">' + 'Quelle: ' + esc(NAEHR_QUELLE) + '. Richtwerte.</div>';
   if (b.anteil < NAEHR_MIN_ANTEIL) {
     return '<div id="' + (karteId || 'cook-naehr') + '" data-naehr="zuwenig" style="background:#f9f9f9;border-radius:var(--r);padding:12px;margin-bottom:16px;border:.5px solid var(--bdr)">' + kopf +
       '<div style="font-size:12px;color:var(--gr3);line-height:1.4">Für dieses Rezept lässt sich keine verlässliche Nährwertangabe berechnen: ' + b.gezaehlt + ' von ' + b.relevant + ' Zutaten konnten umgerechnet werden.</div></div>';
@@ -8809,7 +9110,7 @@ function showIngOverview(g) {
       (g.zeit_aktiv ? '<span style="font-size:12px;color:var(--gr3)">&#9998; Aktiv: <b style="color:var(--txt2)">' + esc(g.zeit_aktiv) + '</b></span>' : '') +
       (g.zeit_total ? '<span style="font-size:12px;color:var(--gr3)">&#9200; Total: <b style="color:var(--txt2)">' + esc(g.zeit_total) + '</b></span>' : '') +
       '</div>' : '<div style="margin-bottom:16px"></div>') +
-    zeitHinweisHtml(g) +
+    zeitHinweisHtml(g) + stilHinweisHtml(g) +
     kompBox +
     '<div style="background:#f9f9f9;border-radius:var(--r);padding:0 12px;margin-bottom:16px;border:.5px solid var(--bdr)">' +
     '<div style="font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--gr3);padding:10px 0 6px">' + (kompBox ? 'Zusätzlich einzukaufende Zutaten' : 'Zutaten') + '</div>' +
@@ -10969,6 +11270,9 @@ function setActivePlanAndGo(weekStartIso) {
     sug: sug, sel: G.sel, n: G.n, personen: G.personen,
     reste: G.reste, freeze: G.freeze, budget: G.budget, modus: G.modus,
     resteMode: G.resteMode, days: G.days,
+    // Ernaehrungsstil (v7.44): nur was gilt; undefined wird beim Speichern weggelassen (aeltere Plaene und Plaene ohne Stil bleiben unveraendert)
+    vegan: stilAus(G).vegan ? 1 : undefined, lowcarb: stilAus(G).lowcarb ? 1 : undefined,
+    protein: stilAus(G).protein ? 1 : undefined, fleischEss: stilAus(G).fleischEss || undefined,
     planungsart: planungsartGueltig(G.planungsart) ? G.planungsart : 'clever',
     weekStart: weekStartIso,             // erster Tag des 7-Tage-Fensters (meist ein Montag)
     einkaufstag: G.einkaufstag || 'Mo',   // separat: nur Frische-/Promptlogik
@@ -11002,7 +11306,7 @@ function setActivePlanAndGo(weekStartIso) {
 var G_ctx = 'entwurf';          // 'entwurf' | 'plan'
 var G_ctxPlanId = null;
 var G_entwurfStash = null;
-var KONTEXT_FELDER = ['sugs', 'sel', 'personen', 'reste', 'freeze', 'modus', 'budget', 'einkaufstag', 'resteMode', 'planungsart', 'sugWoche', 'sugsPartial'];
+var KONTEXT_FELDER = ['sugs', 'sel', 'personen', 'reste', 'freeze', 'modus', 'vegan', 'lowcarb', 'protein', 'fleischEss', 'budget', 'einkaufstag', 'resteMode', 'planungsart', 'sugWoche', 'sugsPartial'];
 
 function kontextLesen() {
   var o = {};
@@ -11033,6 +11337,8 @@ function prepareActivePlanContext() {
   // mit anderen Einstellungen erzeugt als der urspruengliche Plan - etwa
   // vegetarisch statt mit Fleisch oder ohne den gewaehlten Budget-Modus.
   if (ap.modus) G.modus = ap.modus;
+  // Ernaehrungsstil des Plans (v7.44); aeltere Plaene haben keinen
+  G.vegan = ap.vegan ? 1 : 0; G.lowcarb = ap.lowcarb ? 1 : 0; G.protein = ap.protein ? 1 : 0; G.fleischEss = ap.fleischEss || 0;
   if (ap.budget !== undefined) G.budget = ap.budget;
   if (ap.einkaufstag) G.einkaufstag = ap.einkaufstag;
   // Alte Plaene fuehren "kette" als Reste-Modus; heute ist das die Planungsart aufbauend.
@@ -11419,6 +11725,7 @@ function verschiebeGerichtAufDatum(ri, iso) {
       bringImportedAt: uebertragen ? alt.bringImportedAt : null, bringItemCount: 0,
       einkaufDone: uebertragen
     };
+    Object.assign(zielPlan, stilFelder({ modus: zielPlan.modus, personen: zielPlan.personen, vegan: alt.vegan, lowcarb: alt.lowcarb, protein: alt.protein, fleischEss: alt.fleischEss }));
     if (startD.getDay() !== 1) zielPlan.sug.startTag = DAYS_ORDER[startD.getDay() === 0 ? 6 : startD.getDay() - 1];
     zielPlan.sugsAll = [zielPlan.sug]; zielPlan.sugsPartial = false;
     aktualisierePlanKennzahlen(zielPlan);
@@ -12173,8 +12480,8 @@ var G_rep = { gerichtIdx: null, newGericht: null, tags: [] };
 function planFuerSug(sug) {
   var ap = G.activePlan;
   if (ap && ap.sug === sug) return ap;
-  return { sug: sug, personen: G.personen, modus: G.modus, reste: G.reste, resteMode: G.resteMode, freeze: G.freeze,
-    budget: G.budget, einkaufstag: G.einkaufstag, planungsart: G.planungsart, n: G.n, days: G.days };
+  return Object.assign({ sug: sug, personen: G.personen, modus: G.modus, reste: G.reste, resteMode: G.resteMode, freeze: G.freeze,
+    budget: G.budget, einkaufstag: G.einkaufstag, planungsart: G.planungsart, n: G.n, days: G.days }, stilFelder(G));
 }
 
 function showReplaceGericht(ri) {
@@ -12280,6 +12587,8 @@ function generateReplace() {
 
   // Zeitvorgabe des Tages (aus dem Plan des Gerichts) gilt auch fuer das Ersatzgericht.
   var repLim = zeitLimitFuer(planR, g);
+  var repStil = stilAus({ modus: planR.modus || 'optional', personen: planR.personen || 2, vegan: planR.vegan, lowcarb: planR.lowcarb, protein: planR.protein });
+  var repPort = stilPortionen(planR);
   var repOpts = planOpts(planR, g, repLim ? { dishes: existing, tag: g.tag, zeitLimit: repLim } : { dishes: existing, tag: g.tag });
   // Veraltet: Dialog wurde geschlossen, ein anderes Gericht gewaehlt oder neu angefragt.
   function veraltet() {
@@ -12287,9 +12596,10 @@ function generateReplace() {
            G.sugs[G.sel] !== ankerSug || (ankerGid && (ankerSug.gerichte[ri] || {}).gid !== ankerGid);
   }
   var repKorrigiert = false;
-  function repAnfrage(korrektur, avoidT) {
+  function repAnfrage(korrektur, avoidT, stilT) {
   var o = korrektur ? Object.assign({}, repOpts, { zeitKorrektur: korrektur }) : repOpts;
   if (avoidT) o = Object.assign({}, o, { avoidTreffer: avoidT });
+  if (stilT) o = Object.assign({}, o, { stilTreffer: stilT });
   var repGen = {};
   callWorker('replace', msg, rezeptTokenBudget(5000, o.modus), o, undefined, undefined, undefined, undefined, repGen)
     .then(function(raw) {
@@ -12299,15 +12609,23 @@ function generateReplace() {
         try {
           var pa = parseJSON(raw), ga = ((pa && pa.gerichte) || [])[0];
           var ha = ga && avoidInGericht(ga, avoidAktuell());
-          if (ha) return repAnfrage(korrektur, ha.term);
+          if (ha) return repAnfrage(korrektur, ha.term, stilT);
         } catch (ea) { /* ungueltige Antwort: der normale Pfad meldet den Fehler */ }
+      }
+      // Ernaehrungsstil (v7.44): passt das Ersatzgericht nicht, einmal mit Hinweis neu anfordern (danach mit Warnung zeigen).
+      if (!stilT && repStil) {
+        try {
+          var ps = parseJSON(raw), gs = ((ps && ps.gerichte) || [])[0];
+          var vs = gs && stilVerstossRezept(gs, repStil, repPort);
+          if (vs) return repAnfrage(korrektur, avoidT, vs.hinweis);
+        } catch (es) { /* ungueltige Antwort: der normale Pfad meldet den Fehler */ }
       }
       // Zu lang fuer den Zeitrahmen des Tages: einmal mit Korrekturhinweis neu anfordern.
       if (repLim && !korrektur) {
         try {
           var p0 = parseJSON(raw), g0 = ((p0 && p0.gerichte) || [])[0];
           var u0 = g0 && zeitUeberschreitung(g0, repLim);
-          if (u0) { repKorrigiert = true; return repAnfrage({ min: u0.min, max: repLim.max }, avoidT); }
+          if (u0) { repKorrigiert = true; return repAnfrage({ min: u0.min, max: repLim.max }, avoidT, stilT); }
         } catch (e0) { /* ungueltige Antwort: der normale Pfad meldet den Fehler */ }
       }
       $('rep-load').style.display = 'none';
@@ -12328,6 +12646,8 @@ function generateReplace() {
         if (rollenFehler) throw new Error(rollenFehler + ' Bitte nochmals generieren.');
         var repUeber = zeitUeberschreitung(ng, repLim);
         if (repUeber) ng._zeitAbweichung = repUeber; else delete ng._zeitAbweichung;
+        var repStilV = repStil ? stilVerstossRezept(ng, repStil, repPort) : null;
+        if (repStilV) ng._stilHinweis = repStilV.text; else delete ng._stilHinweis;
         repGen.wunsch = hint || null; repGen.grund = (G_rep.tags || []).slice(); repGen.korrigiert = repKorrigiert;
         ng._gen = repGen;
         G_rep.newGericht = ng;
@@ -12335,7 +12655,8 @@ function generateReplace() {
         $('rep-meta').textContent =
           (ng.zeit_aktiv||'') + (ng.zeit_total ? ' · Total ' + ng.zeit_total : '') +
           ((ng.zutaten||[]).length ? ' · ' + ng.zutaten.length + (ng.zutaten.length === 1 ? ' Zutat' : ' Zutaten') : '') +
-          (repUeber ? ' · ⚠ länger als «' + (ZEIT_MODUS_NAME[repUeber.modus] || repUeber.modus) + '» (max. ' + repUeber.max + ' Min.)' : '');
+          (repUeber ? ' · ⚠ länger als «' + (ZEIT_MODUS_NAME[repUeber.modus] || repUeber.modus) + '» (max. ' + repUeber.max + ' Min.)' : '') +
+          (repStilV ? ' · ⚠ passt evtl. nicht zum Ernährungsstil' : '');
         $('rep-fehler').style.display = 'none';
         $('rep-vorschlag').style.display = '';
         $('rep-result').style.display = 'block';
@@ -13573,6 +13894,11 @@ function planParameterListe(plan, entry) {
   if (m === 'vegi') out.push({ txt: '🥦 Vegetarisch', art: 'modus' });
   else if (m === 'fleisch') out.push({ txt: '🍗 Mit Fleisch', art: 'modus' });
   else if (m === 'optional') out.push({ txt: '🥩 Vegi + Fleisch optional', art: 'modus' });
+  var stP = stilAus({ modus: m, personen: p, vegan: wert('vegan'), lowcarb: wert('lowcarb'), protein: wert('protein'), fleischEss: wert('fleischEss') });
+  if (stP.vegan) out.push({ txt: '🌱 Vegan', art: 'stil' });
+  if (stP.lowcarb) out.push({ txt: '🥑 Low-Carb', art: 'stil' });
+  if (stP.protein) out.push({ txt: '💪 High Protein', art: 'stil' });
+  if (stP.fleischEss) out.push({ txt: stP.fleischEss + ' von ' + p + ' essen Fleisch', art: 'fleischEss' });
   var pa = wert('planungsart');
   if (pa === undefined && wert('resteMode') === 'kette') pa = 'aufbauend';
   if (planungsartGueltig(pa)) out.push({ txt: PLANUNGSART_NAMEN[pa], art: 'planungsart' });
@@ -15526,6 +15852,12 @@ function loadPrefs(){
   try{var prefs=prefsLesen();
   if(prefs.personen!==undefined){G.personen=prefs.personen;setP(prefs.personen);}
   if(prefs.modus!==undefined){G.modus=prefs.modus;setM(prefs.modus);}
+  // Ernaehrungsstil (v7.44): nach Modus und Personen, weil beide ihn einschraenken
+  if(prefs.vegan!==undefined)G.vegan=prefs.vegan?1:0;
+  if(prefs.lowcarb!==undefined)G.lowcarb=prefs.lowcarb?1:0;
+  if(prefs.protein!==undefined)G.protein=prefs.protein?1:0;
+  if(prefs.fleischEss!==undefined)G.fleischEss=parseInt(prefs.fleischEss,10)||0;
+  renderStil();
   // Einkaufstag ZUERST: setN() verteilt die Kochtage relativ dazu. Frueher lief
   // setN() davor und rechnete noch mit dem vorherigen Einkaufstag.
   G.einkaufstag = prefs.einkaufstag || 'Mo';
@@ -15556,6 +15888,7 @@ function openPrefs(){
   var chips;
   chips=document.querySelectorAll('#pref-pchips .chip'); chips.forEach(function(c,i){c.classList.toggle('on',i+1===p);});
   chips=document.querySelectorAll('#pref-mchips .chip'); if(chips.length>=3){chips[0].classList.toggle('on',m==='vegi');chips[1].classList.toggle('on',m==='optional');chips[2].classList.toggle('on',m==='fleisch');}
+  renderPrefStil();
   chips=document.querySelectorAll('#pref-nchips .chip'); chips.forEach(function(c,i){c.classList.toggle('on',i+2===n);});
   chips=document.querySelectorAll('#pref-rchips .chip'); if(chips.length>=2){chips[0].classList.toggle('on',r===1);chips[1].classList.toggle('on',r===0);}
   chips=document.querySelectorAll('#pref-fchips .chip'); if(chips.length>=2){chips[0].classList.toggle('on',f===1);chips[1].classList.toggle('on',f===0);}
@@ -15569,11 +15902,15 @@ function setPref(key,val){
   var chipMap={personen:'pref-pchips',modus:'pref-mchips',n:'pref-nchips',reste:'pref-rchips',freeze:'pref-fchips'};
   var chipId=chipMap[key]; if(chipId){var chips=document.querySelectorAll('#'+chipId+' .chip');if(key==='personen')chips.forEach(function(c,i){c.classList.toggle('on',i+1===val);});else if(key==='n')chips.forEach(function(c,i){c.classList.toggle('on',i+2===val);});else if(key==='modus'){chips[0].classList.toggle('on',val==='vegi');chips[1].classList.toggle('on',val==='optional');chips[2].classList.toggle('on',val==='fleisch');}else if(key==='reste'||key==='freeze'){chips[0].classList.toggle('on',val===1);chips[1].classList.toggle('on',val===0);}}
   if(!window._tempPrefs)window._tempPrefs={};window._tempPrefs[key]=val;
+  renderPrefStil();
 }
 function savePrefs(){
   wechselZuEntwurf();
   var prefs=prefsLesen();
   if(window._tempPrefs){Object.keys(window._tempPrefs).forEach(function(k){prefs[k]=window._tempPrefs[k];});window._tempPrefs={};}
+  // Ernaehrungsstil (v7.44): nur gueltige Kombinationen speichern (Vegan nur mit Vegetarisch, Fleisch-Essende nur bei Optional und unter der Personenzahl)
+  var stPr=stilAus({modus:prefs.modus||G.modus||'optional',personen:prefs.personen||G.personen||2,vegan:prefs.vegan,lowcarb:prefs.lowcarb,protein:prefs.protein,fleischEss:prefs.fleischEss});
+  prefs.vegan=stPr.vegan?1:0;prefs.lowcarb=stPr.lowcarb?1:0;prefs.protein=stPr.protein?1:0;prefs.fleischEss=stPr.fleischEss;
   prefs.kuechen=$('pref-kuechen')?$('pref-kuechen').value.trim():'';
   prefs.avoid=$('pref-avoid')?$('pref-avoid').value.trim():'';
   prefs.einkaufstag=$('pref-einkaufstag')?$('pref-einkaufstag').value:'Mo';
@@ -15589,7 +15926,7 @@ function savePrefs(){
   if(gespeichert)delete G_prefsNotfall[getPrefKey()];
   G.einkaufstag = prefs.einkaufstag;   // vor setN(), siehe loadPrefs()
   try{
-  if(prefs.personen){G.personen=prefs.personen;setP(prefs.personen);}if(prefs.modus){G.modus=prefs.modus;setM(prefs.modus);}if(prefs.n){G.n=prefs.n;setN(prefs.n);}if(prefs.reste!==undefined){G.reste=prefs.reste;setR(prefs.reste);}if(prefs.freeze!==undefined){G.freeze=prefs.freeze;setF(prefs.freeze);}
+  if(prefs.personen){G.personen=prefs.personen;setP(prefs.personen);}if(prefs.modus){G.modus=prefs.modus;setM(prefs.modus);}G.vegan=prefs.vegan?1:0;G.lowcarb=prefs.lowcarb?1:0;G.protein=prefs.protein?1:0;G.fleischEss=prefs.fleischEss||0;renderStil();if(prefs.n){G.n=prefs.n;setN(prefs.n);}if(prefs.reste!==undefined){G.reste=prefs.reste;setR(prefs.reste);}if(prefs.freeze!==undefined){G.freeze=prefs.freeze;setF(prefs.freeze);}
   }catch(e){logFehler('praefs','Präferenzen übernehmen fehlgeschlagen: '+(e&&e.message),'');}
   G.einkaufstag = prefs.einkaufstag;
   var fe=$('prefs-fehler');
@@ -15652,12 +15989,18 @@ var KETTEN = [
 
 // Zieht n verschiedene Ketten, gewichtet nach Verbreitung. Beruecksichtigt
 // Ernaehrungsmodus und Jahreszeit und meidet die Ketten der letzten Wochen.
-function waehleKetten(n, ausschluss, modus, monat, avoid) {
+function waehleKetten(n, ausschluss, modus, monat, avoid, stil) {
   var m = (monat === undefined) ? (new Date()).getMonth() + 1 : monat;
   var istWinter = (m <= 3 || m >= 10);
   var istSommer = (m >= 5 && m <= 9);
   // Abneigungen/Allergien: eine Kette mit so einer Kernzutat wird NIE gewaehlt (auch nicht im Notfall unten).
-  var ok = function(k) { return !(avoid && avoid.length && avoidTreffer(k.n + ', ' + k.z, avoid)); };
+  var ok = function(k) {
+    if (avoid && avoid.length && avoidTreffer(k.n + ', ' + k.z, avoid)) return false;
+    // Ernaehrungsstil (v7.44): eine Kette mit Kernzutaten, die nicht zum Stil passen, wird NIE gewaehlt.
+    if (stil && stil.vegan && veganVerstoss(k.n + ', ' + k.z)) return false;
+    if (stil && stil.lowcarb && lowcarbVerstoss(k.n + ', ' + k.z)) return false;
+    return true;
+  };
   var rest = KETTEN.filter(function(k) {
     if (!ok(k)) return false;
     if ((ausschluss || []).indexOf(k.n) >= 0) return false;
@@ -15701,7 +16044,7 @@ function waehleKetten(n, ausschluss, modus, monat, avoid) {
 var KOMPONENTEN_IDEEN = [
   { n: 'Tomatensauce', vegi: 1 }, { n: 'gekochter Reis', vegi: 1 }, { n: 'Ofengemüse', vegi: 1 },
   { n: 'gekochte Linsen oder Kichererbsen', vegi: 1 }, { n: 'vorgekochte Kartoffeln', vegi: 1 },
-  { n: 'Béchamelsauce', vegi: 1 }, { n: 'Grundteig für Fladenbrot oder Pizza', vegi: 1 },
+  { n: 'Béchamelsauce', vegi: 1, vg: 0 }, { n: 'Grundteig für Fladenbrot oder Pizza', vegi: 1 },
   { n: 'Gemüse-Hackfleisch-Basis', vegi: 0 }, { n: 'gegartes Poulet', vegi: 0 }
 ];
 function mischen(arr) {
@@ -15709,10 +16052,15 @@ function mischen(arr) {
   for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; }
   return a;
 }
-function waehleImpulse(n, art, modus) {
+function waehleImpulse(n, art, modus, stil) {
   var out = [], i;
   if (art === 'aufbauend') {
-    var pool = mischen(KOMPONENTEN_IDEEN.filter(function(k) { return !(modus === 'vegi' && !k.vegi); }));
+    var pool = mischen(KOMPONENTEN_IDEEN.filter(function(k) {
+      if (modus === 'vegi' && !k.vegi) return false;
+      if (stil && stil.vegan && (k.vg === 0 || veganVerstoss(k.n))) return false;      // Ernaehrungsstil (v7.44)
+      if (stil && stil.lowcarb && lowcarbVerstoss(k.n)) return false;
+      return true;
+    }));
     for (i = 0; i < n; i++) out.push({ a: pool.length ? pool[i % pool.length].n : '' });
     return out;
   }
