@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=yes">
-<title>Menüfuchs v7.42</title>
+<title>Menüfuchs v7.43</title>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#5B7C78">
 <!-- Die App hat nur ein helles Farbschema. Ohne diese Angabe dunkeln Android-Browser (Auto-Dark/Force-Dark) die Seite selbst ab
@@ -285,23 +285,655 @@ body.netz-aus .netz-hint{display:block}
 .zname[data-pic="zucker"]::before,.iname[data-pic="zucker"]::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cg stroke-linejoin='round' stroke-width='1.800'%3E%3Cg%3E%3Cpolygon points='8,34 14,28 34,28 28,34' fill='%23FFFFFF' stroke='%23AEBBCB'/%3E%3Cpolygon points='28,34 34,28 34,48 28,54' fill='%23D5DEEA' stroke='%23AEBBCB'/%3E%3Crect x='8' y='34' width='20' height='20' rx='1.500' fill='%23F1F5FA' stroke='%23AEBBCB'/%3E%3C/g%3E%3Cg%3E%3Cpolygon points='32,34 38,28 58,28 52,34' fill='%23FFFFFF' stroke='%23AEBBCB'/%3E%3Cpolygon points='52,34 58,28 58,48 52,54' fill='%23D5DEEA' stroke='%23AEBBCB'/%3E%3Crect x='32' y='34' width='20' height='20' rx='1.500' fill='%23F1F5FA' stroke='%23AEBBCB'/%3E%3C/g%3E%3Cg%3E%3Cpolygon points='20,16 26,10 46,10 40,16' fill='%23FFFFFF' stroke='%23AEBBCB'/%3E%3Cpolygon points='40,16 46,10 46,30 40,36' fill='%23D5DEEA' stroke='%23AEBBCB'/%3E%3Crect x='20' y='16' width='20' height='20' rx='1.500' fill='%23F1F5FA' stroke='%23AEBBCB'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")}
 /* PICTOS:END */
 /* BILDER:START (erzeugt von tools/build_bilder.py, Quellen in tools/bilder/, Sprite zutaten.webp) */
-.zname[data-bild]::before,.iname[data-bild]::before{content:"";display:inline-block;width:1.7em;height:1.7em;margin-right:calc(.1em + 2px);vertical-align:-.5em;background-image:url(zutaten.webp);background-repeat:no-repeat;background-size:13.6em 3.4em}
-.zname[data-bild="aubergine"]::before,.iname[data-bild="aubergine"]::before{background-position:0em 0em}
-.zname[data-bild="blumenkohl"]::before,.iname[data-bild="blumenkohl"]::before{background-position:-1.7em 0em}
-.zname[data-bild="broccoli"]::before,.iname[data-bild="broccoli"]::before{background-position:-3.4em 0em}
-.zname[data-bild="gurke"]::before,.iname[data-bild="gurke"]::before{background-position:-5.1em 0em}
-.zname[data-bild="kartoffel"]::before,.iname[data-bild="kartoffel"]::before{background-position:-6.8em 0em}
-.zname[data-bild="knoblauch"]::before,.iname[data-bild="knoblauch"]::before{background-position:-8.5em 0em}
-.zname[data-bild="lauch"]::before,.iname[data-bild="lauch"]::before{background-position:-10.2em 0em}
-.zname[data-bild="pakchoi"]::before,.iname[data-bild="pakchoi"]::before{background-position:-11.9em 0em}
-.zname[data-bild="peperoni"]::before,.iname[data-bild="peperoni"]::before{background-position:0em -1.7em}
-.zname[data-bild="randen"]::before,.iname[data-bild="randen"]::before{background-position:-1.7em -1.7em}
-.zname[data-bild="ruebli"]::before,.iname[data-bild="ruebli"]::before{background-position:-3.4em -1.7em}
-.zname[data-bild="spinat"]::before,.iname[data-bild="spinat"]::before{background-position:-5.1em -1.7em}
-.zname[data-bild="suesskartoffel"]::before,.iname[data-bild="suesskartoffel"]::before{background-position:-6.8em -1.7em}
-.zname[data-bild="tomate"]::before,.iname[data-bild="tomate"]::before{background-position:-8.5em -1.7em}
-.zname[data-bild="zucchetti"]::before,.iname[data-bild="zucchetti"]::before{background-position:-10.2em -1.7em}
-.zname[data-bild="zwiebel"]::before,.iname[data-bild="zwiebel"]::before{background-position:-11.9em -1.7em}
+.zname[data-bild]::before,.iname[data-bild]::before{content:"";display:inline-block;width:1.7em;height:1.7em;margin-right:calc(.1em + 2px);vertical-align:-.5em;background-image:url(zutaten.webp);background-repeat:no-repeat;background-size:40.8em 45.9em}
+[data-bild="aepfel"]::before{background-position:0em 0em}
+[data-bild="bananen"]::before{background-position:-1.7em 0em}
+[data-bild="birnen"]::before{background-position:-3.4em 0em}
+[data-bild="orangen"]::before{background-position:-5.1em 0em}
+[data-bild="mandarinen_clementinen"]::before{background-position:-6.8em 0em}
+[data-bild="zitronen"]::before{background-position:-8.5em 0em}
+[data-bild="limetten"]::before{background-position:-10.2em 0em}
+[data-bild="trauben"]::before{background-position:-11.9em 0em}
+[data-bild="erdbeeren"]::before{background-position:-13.6em 0em}
+[data-bild="himbeeren"]::before{background-position:-15.3em 0em}
+[data-bild="heidelbeeren"]::before{background-position:-17em 0em}
+[data-bild="brombeeren"]::before{background-position:-18.7em 0em}
+[data-bild="kiwis"]::before{background-position:-20.4em 0em}
+[data-bild="mango"]::before{background-position:-22.1em 0em}
+[data-bild="ananas"]::before{background-position:-23.8em 0em}
+[data-bild="avocados"]::before{background-position:-25.5em 0em}
+[data-bild="wassermelone"]::before{background-position:-27.2em 0em}
+[data-bild="honigmelone_galia"]::before{background-position:-28.9em 0em}
+[data-bild="pfirsiche"]::before{background-position:-30.6em 0em}
+[data-bild="nektarinen"]::before{background-position:-32.3em 0em}
+[data-bild="aprikosen"]::before{background-position:-34em 0em}
+[data-bild="zwetschgen_pflaumen"]::before{background-position:-35.7em 0em}
+[data-bild="kirschen"]::before{background-position:-37.4em 0em}
+[data-bild="grapefruit"]::before{background-position:-39.1em 0em}
+[data-bild="granatapfel"]::before{background-position:0em -1.7em}
+[data-bild="papaya"]::before{background-position:-1.7em -1.7em}
+[data-bild="passionsfrucht_maracuja"]::before{background-position:-3.4em -1.7em}
+[data-bild="litschis"]::before{background-position:-5.1em -1.7em}
+[data-bild="kaki_persimon"]::before{background-position:-6.8em -1.7em}
+[data-bild="feigen"]::before{background-position:-8.5em -1.7em}
+[data-bild="quitten"]::before{background-position:-10.2em -1.7em}
+[data-bild="rhabarber"]::before{background-position:-11.9em -1.7em}
+[data-bild="johannisbeeren"]::before{background-position:-13.6em -1.7em}
+[data-bild="stachelbeeren"]::before{background-position:-15.3em -1.7em}
+[data-bild="mirabellen"]::before{background-position:-17em -1.7em}
+[data-bild="blutorangen"]::before{background-position:-18.7em -1.7em}
+[data-bild="pomelo"]::before{background-position:-20.4em -1.7em}
+[data-bild="kumquats"]::before{background-position:-22.1em -1.7em}
+[data-bild="kokosnuss"]::before{background-position:-23.8em -1.7em}
+[data-bild="datteln"]::before{background-position:-25.5em -1.7em}
+[data-bild="datteln_getrocknet_z_b_medjool"]::before{background-position:-27.2em -1.7em}
+[data-bild="cranberries"]::before{background-position:-28.9em -1.7em}
+[data-bild="feigen_getrocknet"]::before{background-position:-30.6em -1.7em}
+[data-bild="apfelringe"]::before{background-position:-32.3em -1.7em}
+[data-bild="sauerkirschen_weichseln"]::before{background-position:-34em -1.7em}
+[data-bild="mandarinen_schnitze"]::before{background-position:-35.7em -1.7em}
+[data-bild="birnenhaelften"]::before{background-position:-37.4em -1.7em}
+[data-bild="lychees"]::before{background-position:-39.1em -1.7em}
+[data-bild="kartoffel"]::before{background-position:0em -3.4em}
+[data-bild="ruebli"]::before{background-position:-1.7em -3.4em}
+[data-bild="zwiebel"]::before{background-position:-3.4em -3.4em}
+[data-bild="knoblauch"]::before{background-position:-5.1em -3.4em}
+[data-bild="tomate"]::before{background-position:-6.8em -3.4em}
+[data-bild="cherrytomaten"]::before{background-position:-8.5em -3.4em}
+[data-bild="gurke"]::before{background-position:-10.2em -3.4em}
+[data-bild="peperoni"]::before{background-position:-11.9em -3.4em}
+[data-bild="zucchetti"]::before{background-position:-13.6em -3.4em}
+[data-bild="aubergine"]::before{background-position:-15.3em -3.4em}
+[data-bild="broccoli"]::before{background-position:-17em -3.4em}
+[data-bild="blumenkohl"]::before{background-position:-18.7em -3.4em}
+[data-bild="eisbergsalat"]::before{background-position:-20.4em -3.4em}
+[data-bild="kopfsalat"]::before{background-position:-22.1em -3.4em}
+[data-bild="nuesslisalat"]::before{background-position:-23.8em -3.4em}
+[data-bild="rucola"]::before{background-position:-25.5em -3.4em}
+[data-bild="mischsalat"]::before{background-position:-27.2em -3.4em}
+[data-bild="spinat"]::before{background-position:-28.9em -3.4em}
+[data-bild="lauch"]::before{background-position:-30.6em -3.4em}
+[data-bild="sellerie"]::before{background-position:-32.3em -3.4em}
+[data-bild="fenchel"]::before{background-position:-34em -3.4em}
+[data-bild="kohlrabi"]::before{background-position:-35.7em -3.4em}
+[data-bild="radieschen"]::before{background-position:-37.4em -3.4em}
+[data-bild="randen_gekocht_im_vakuumbeutel"]::before{background-position:-39.1em -3.4em}
+[data-bild="kuerbis"]::before{background-position:0em -5.1em}
+[data-bild="spargeln"]::before{background-position:-1.7em -5.1em}
+[data-bild="champignon"]::before{background-position:-3.4em -5.1em}
+[data-bild="eierschwaemmli_mischpilze"]::before{background-position:-5.1em -5.1em}
+[data-bild="maiskolben"]::before{background-position:-6.8em -5.1em}
+[data-bild="bohnen"]::before{background-position:-8.5em -5.1em}
+[data-bild="rosenkohl"]::before{background-position:-10.2em -5.1em}
+[data-bild="weisskabis_rotkabis"]::before{background-position:-11.9em -5.1em}
+[data-bild="wirz"]::before{background-position:-13.6em -5.1em}
+[data-bild="krautstiel"]::before{background-position:-15.3em -5.1em}
+[data-bild="fruehlingszwiebeln"]::before{background-position:-17em -5.1em}
+[data-bild="schalotten"]::before{background-position:-18.7em -5.1em}
+[data-bild="ingwer"]::before{background-position:-20.4em -5.1em}
+[data-bild="peperoncini_chili"]::before{background-position:-22.1em -5.1em}
+[data-bild="kresse"]::before{background-position:-23.8em -5.1em}
+[data-bild="petersilie_schnittlauch"]::before{background-position:-25.5em -5.1em}
+[data-bild="suesskartoffel"]::before{background-position:-27.2em -5.1em}
+[data-bild="pastinaken"]::before{background-position:-28.9em -5.1em}
+[data-bild="peterliwurzeln"]::before{background-position:-30.6em -5.1em}
+[data-bild="topinambur"]::before{background-position:-32.3em -5.1em}
+[data-bild="schwarzwurzeln"]::before{background-position:-34em -5.1em}
+[data-bild="artischocken"]::before{background-position:-35.7em -5.1em}
+[data-bild="chicoree"]::before{background-position:-37.4em -5.1em}
+[data-bild="lattich"]::before{background-position:-39.1em -5.1em}
+[data-bild="endiviensalat"]::before{background-position:0em -6.8em}
+[data-bild="zuckerhut"]::before{background-position:-1.7em -6.8em}
+[data-bild="cicorino_rosso"]::before{background-position:-3.4em -6.8em}
+[data-bild="kefen"]::before{background-position:-5.1em -6.8em}
+[data-bild="edamame"]::before{background-position:-6.8em -6.8em}
+[data-bild="sprossen_keimlinge"]::before{background-position:-8.5em -6.8em}
+[data-bild="pakchoi"]::before{background-position:-10.2em -6.8em}
+[data-bild="chinakohl"]::before{background-position:-11.9em -6.8em}
+[data-bild="weissrueben"]::before{background-position:-13.6em -6.8em}
+[data-bild="steckrueben"]::before{background-position:-15.3em -6.8em}
+[data-bild="rettich"]::before{background-position:-17em -6.8em}
+[data-bild="okraschoten"]::before{background-position:-18.7em -6.8em}
+[data-bild="austernpilze_kraeuterseitlinge"]::before{background-position:-20.4em -6.8em}
+[data-bild="shiitake_pilze"]::before{background-position:-22.1em -6.8em}
+[data-bild="morcheln"]::before{background-position:-23.8em -6.8em}
+[data-bild="koriander"]::before{background-position:-25.5em -6.8em}
+[data-bild="minze_rosmarin_thymian"]::before{background-position:-27.2em -6.8em}
+[data-bild="baerlauch"]::before{background-position:-28.9em -6.8em}
+[data-bild="kerbel_liebstoeckel_estragon"]::before{background-position:-30.6em -6.8em}
+[data-bild="salbei_majoran_dill"]::before{background-position:-32.3em -6.8em}
+[data-bild="zitronenmelisse"]::before{background-position:-34em -6.8em}
+[data-bild="zitronengras"]::before{background-position:-35.7em -6.8em}
+[data-bild="galgant_kurkumawurzel"]::before{background-position:-37.4em -6.8em}
+[data-bild="steinpilze"]::before{background-position:-39.1em -6.8em}
+[data-bild="doerrbohnen"]::before{background-position:0em -8.5em}
+[data-bild="stangenbohnen_feuerbohnen"]::before{background-position:-1.7em -8.5em}
+[data-bild="randen"]::before{background-position:-3.4em -8.5em}
+[data-bild="romanesco"]::before{background-position:-5.1em -8.5em}
+[data-bild="katalogna_loewenzahn_portulak"]::before{background-position:-6.8em -8.5em}
+[data-bild="brunnenkresse"]::before{background-position:-8.5em -8.5em}
+[data-bild="fleischtomaten"]::before{background-position:-10.2em -8.5em}
+[data-bild="habanero_jalapeno_chilis"]::before{background-position:-11.9em -8.5em}
+[data-bild="vollmilch"]::before{background-position:-13.6em -8.5em}
+[data-bild="milchdrink"]::before{background-position:-15.3em -8.5em}
+[data-bild="haferdrink_sojadrink"]::before{background-position:-17em -8.5em}
+[data-bild="vollrahm"]::before{background-position:-18.7em -8.5em}
+[data-bild="halbrahm"]::before{background-position:-20.4em -8.5em}
+[data-bild="kaffeerahm"]::before{background-position:-22.1em -8.5em}
+[data-bild="sauerrahm"]::before{background-position:-23.8em -8.5em}
+[data-bild="creme_fraiche"]::before{background-position:-25.5em -8.5em}
+[data-bild="mascarpone"]::before{background-position:-27.2em -8.5em}
+[data-bild="butter"]::before{background-position:-28.9em -8.5em}
+[data-bild="kraeuterbutter"]::before{background-position:-30.6em -8.5em}
+[data-bild="margarine"]::before{background-position:-32.3em -8.5em}
+[data-bild="naturejoghurt"]::before{background-position:-34em -8.5em}
+[data-bild="fruchtjoghurt"]::before{background-position:-35.7em -8.5em}
+[data-bild="griechisches_joghurt"]::before{background-position:-37.4em -8.5em}
+[data-bild="magerquark"]::before{background-position:-39.1em -8.5em}
+[data-bild="rahmquark"]::before{background-position:0em -10.2em}
+[data-bild="huettenkaese"]::before{background-position:-1.7em -10.2em}
+[data-bild="frischkaese"]::before{background-position:-3.4em -10.2em}
+[data-bild="eier"]::before{background-position:-5.1em -10.2em}
+[data-bild="gruyere_aop"]::before{background-position:-6.8em -10.2em}
+[data-bild="emmentaler_aop"]::before{background-position:-8.5em -10.2em}
+[data-bild="appenzeller"]::before{background-position:-10.2em -10.2em}
+[data-bild="tilsiter"]::before{background-position:-11.9em -10.2em}
+[data-bild="sbrinz_aop"]::before{background-position:-13.6em -10.2em}
+[data-bild="raclettekaese"]::before{background-position:-15.3em -10.2em}
+[data-bild="fondue_mischung"]::before{background-position:-17em -10.2em}
+[data-bild="mozzarella"]::before{background-position:-18.7em -10.2em}
+[data-bild="parmesan_grana_padano"]::before{background-position:-20.4em -10.2em}
+[data-bild="feta"]::before{background-position:-22.1em -10.2em}
+[data-bild="camembert_brie"]::before{background-position:-23.8em -10.2em}
+[data-bild="tete_de_moine"]::before{background-position:-25.5em -10.2em}
+[data-bild="buendner_bergkaese"]::before{background-position:-27.2em -10.2em}
+[data-bild="reibkaese_mischung"]::before{background-position:-28.9em -10.2em}
+[data-bild="schmelzkaese_scheiben"]::before{background-position:-30.6em -10.2em}
+[data-bild="ziger"]::before{background-position:-32.3em -10.2em}
+[data-bild="ricotta"]::before{background-position:-34em -10.2em}
+[data-bild="halloumi"]::before{background-position:-35.7em -10.2em}
+[data-bild="babysbel_kiri"]::before{background-position:-37.4em -10.2em}
+[data-bild="milchmischgetraenke"]::before{background-position:-39.1em -10.2em}
+[data-bild="buttermilch"]::before{background-position:0em -11.9em}
+[data-bild="molke"]::before{background-position:-1.7em -11.9em}
+[data-bild="kefir"]::before{background-position:-3.4em -11.9em}
+[data-bild="skyr"]::before{background-position:-5.1em -11.9em}
+[data-bild="kondensmilch"]::before{background-position:-6.8em -11.9em}
+[data-bild="kokosjoghurt_sojajoghurt"]::before{background-position:-8.5em -11.9em}
+[data-bild="mandeljoghurt"]::before{background-position:-10.2em -11.9em}
+[data-bild="reismilch_mandelmilch"]::before{background-position:-11.9em -11.9em}
+[data-bild="schlagrahm"]::before{background-position:-13.6em -11.9em}
+[data-bild="vacherin_fribourgeois_aop"]::before{background-position:-15.3em -11.9em}
+[data-bild="vacherin_mont_d_or_aop"]::before{background-position:-17em -11.9em}
+[data-bild="gorgonzola_roquefort"]::before{background-position:-18.7em -11.9em}
+[data-bild="ziegenkaese_rolle"]::before{background-position:-20.4em -11.9em}
+[data-bild="burrata"]::before{background-position:-22.1em -11.9em}
+[data-bild="pecorino_romano"]::before{background-position:-23.8em -11.9em}
+[data-bild="cheddar"]::before{background-position:-25.5em -11.9em}
+[data-bild="gouda_edamer"]::before{background-position:-27.2em -11.9em}
+[data-bild="tomme_vaudoise"]::before{background-position:-28.9em -11.9em}
+[data-bild="schabziger"]::before{background-position:-30.6em -11.9em}
+[data-bild="wachteleier"]::before{background-position:-32.3em -11.9em}
+[data-bild="creme_double"]::before{background-position:-34em -11.9em}
+[data-bild="schmand"]::before{background-position:-35.7em -11.9em}
+[data-bild="halbfettquark"]::before{background-position:-37.4em -11.9em}
+[data-bild="ziegenfrischkaese"]::before{background-position:-39.1em -11.9em}
+[data-bild="schafskaese_manouri"]::before{background-position:0em -13.6em}
+[data-bild="paneer"]::before{background-position:-1.7em -13.6em}
+[data-bild="formaggini"]::before{background-position:-3.4em -13.6em}
+[data-bild="provolone_scamorza"]::before{background-position:-5.1em -13.6em}
+[data-bild="taleggio"]::before{background-position:-6.8em -13.6em}
+[data-bild="manchego"]::before{background-position:-8.5em -13.6em}
+[data-bild="bratbutter_butterschmalz"]::before{background-position:-10.2em -13.6em}
+[data-bild="vegane_butter_kochcreme"]::before{background-position:-11.9em -13.6em}
+[data-bild="pouletbrust"]::before{background-position:-13.6em -13.6em}
+[data-bild="pouletgeschnetzeltes"]::before{background-position:-15.3em -13.6em}
+[data-bild="pouletfluegeli_pouletschenkel"]::before{background-position:-17em -13.6em}
+[data-bild="hackfleisch"]::before{background-position:-18.7em -13.6em}
+[data-bild="hackfleisch_gemischt_rind"]::before{background-position:-20.4em -13.6em}
+[data-bild="rindsplaetzli_rindsentrecote"]::before{background-position:-22.1em -13.6em}
+[data-bild="rindsragout_voressen"]::before{background-position:-23.8em -13.6em}
+[data-bild="kalbsgeschnetzeltes"]::before{background-position:-25.5em -13.6em}
+[data-bild="kalbsbratwurst"]::before{background-position:-27.2em -13.6em}
+[data-bild="schweinsplaetzli"]::before{background-position:-28.9em -13.6em}
+[data-bild="schweinsfilet"]::before{background-position:-30.6em -13.6em}
+[data-bild="speckwuerfeli"]::before{background-position:-32.3em -13.6em}
+[data-bild="bratspeck"]::before{background-position:-34em -13.6em}
+[data-bild="cervelat"]::before{background-position:-35.7em -13.6em}
+[data-bild="wienerli_frankfurterli"]::before{background-position:-37.4em -13.6em}
+[data-bild="landjaeger"]::before{background-position:-39.1em -13.6em}
+[data-bild="salami"]::before{background-position:0em -15.3em}
+[data-bild="schinken"]::before{background-position:-1.7em -15.3em}
+[data-bild="rohschinken_buendnerfleisch"]::before{background-position:-3.4em -15.3em}
+[data-bild="mostbroeckli"]::before{background-position:-5.1em -15.3em}
+[data-bild="lyoner_fleischkaese"]::before{background-position:-6.8em -15.3em}
+[data-bild="cipollata"]::before{background-position:-8.5em -15.3em}
+[data-bild="lachsfilet"]::before{background-position:-10.2em -15.3em}
+[data-bild="rauchlachs"]::before{background-position:-11.9em -15.3em}
+[data-bild="forellenfilet"]::before{background-position:-13.6em -15.3em}
+[data-bild="eglifilets"]::before{background-position:-15.3em -15.3em}
+[data-bild="crevetten"]::before{background-position:-17em -15.3em}
+[data-bild="fischstaebli"]::before{background-position:-18.7em -15.3em}
+[data-bild="tofu"]::before{background-position:-20.4em -15.3em}
+[data-bild="veganes_geschnetzeltes_burger"]::before{background-position:-22.1em -15.3em}
+[data-bild="falafel"]::before{background-position:-23.8em -15.3em}
+[data-bild="hummus"]::before{background-position:-25.5em -15.3em}
+[data-bild="leberwurst_streichwurst"]::before{background-position:-27.2em -15.3em}
+[data-bild="tartar"]::before{background-position:-28.9em -15.3em}
+[data-bild="schweinsbratwurst"]::before{background-position:-30.6em -15.3em}
+[data-bild="rindsfilet"]::before{background-position:-32.3em -15.3em}
+[data-bild="rindshuft_rindsstotzen"]::before{background-position:-34em -15.3em}
+[data-bild="kalbsplaetzli_kalbssteak"]::before{background-position:-35.7em -15.3em}
+[data-bild="kalbsleber"]::before{background-position:-37.4em -15.3em}
+[data-bild="schweinshals"]::before{background-position:-39.1em -15.3em}
+[data-bild="schweinsgeschnetzeltes"]::before{background-position:0em -17em}
+[data-bild="lammkoteletts_lammnierstueck"]::before{background-position:-1.7em -17em}
+[data-bild="lammgigot_lammragout"]::before{background-position:-3.4em -17em}
+[data-bild="kaninchen"]::before{background-position:-5.1em -17em}
+[data-bild="pouletschenkel_ohne_knochen"]::before{background-position:-6.8em -17em}
+[data-bild="trutenbrust"]::before{background-position:-8.5em -17em}
+[data-bild="entenbrust"]::before{background-position:-10.2em -17em}
+[data-bild="siedfleisch"]::before{background-position:-11.9em -17em}
+[data-bild="rippli"]::before{background-position:-13.6em -17em}
+[data-bild="schueblig"]::before{background-position:-15.3em -17em}
+[data-bild="salsiz"]::before{background-position:-17em -17em}
+[data-bild="pantli_appenzeller_siedwurst"]::before{background-position:-18.7em -17em}
+[data-bild="mortadella"]::before{background-position:-20.4em -17em}
+[data-bild="aufschnitt"]::before{background-position:-22.1em -17em}
+[data-bild="thonsteak"]::before{background-position:-23.8em -17em}
+[data-bild="dorade_wolfsbarsch"]::before{background-position:-25.5em -17em}
+[data-bild="kabeljaufilet_seelachsfilet"]::before{background-position:-27.2em -17em}
+[data-bild="zanderfilet"]::before{background-position:-28.9em -17em}
+[data-bild="muscheln"]::before{background-position:-30.6em -17em}
+[data-bild="seitan_tempeh_quorn"]::before{background-position:-32.3em -17em}
+[data-bild="pancetta_guanciale"]::before{background-position:-34em -17em}
+[data-bild="chorizo"]::before{background-position:-35.7em -17em}
+[data-bild="merguez"]::before{background-position:-37.4em -17em}
+[data-bild="salsiccia"]::before{background-position:-39.1em -17em}
+[data-bild="kalbs_oder_rindshaxen"]::before{background-position:0em -18.7em}
+[data-bild="schweinsschulter_pulled_pork"]::before{background-position:-1.7em -18.7em}
+[data-bild="hackfleisch_lamm_oder_poulet"]::before{background-position:-3.4em -18.7em}
+[data-bild="ganzes_poulet"]::before{background-position:-5.1em -18.7em}
+[data-bild="markbeine"]::before{background-position:-6.8em -18.7em}
+[data-bild="pangasiusfilet_rotbarschfilet"]::before{background-position:-8.5em -18.7em}
+[data-bild="tintenfischringe"]::before{background-position:-10.2em -18.7em}
+[data-bild="jakobsmuscheln"]::before{background-position:-11.9em -18.7em}
+[data-bild="riesenkrevetten"]::before{background-position:-13.6em -18.7em}
+[data-bild="seidentofu"]::before{background-position:-15.3em -18.7em}
+[data-bild="sojagranulat_sojaschnetzel"]::before{background-position:-17em -18.7em}
+[data-bild="ruchbrot"]::before{background-position:-18.7em -18.7em}
+[data-bild="halbweissbrot"]::before{background-position:-20.4em -18.7em}
+[data-bild="vollkornbrot_mehrkornbrot"]::before{background-position:-22.1em -18.7em}
+[data-bild="butterzopf"]::before{background-position:-23.8em -18.7em}
+[data-bild="gipfeli"]::before{background-position:-25.5em -18.7em}
+[data-bild="weggli"]::before{background-position:-27.2em -18.7em}
+[data-bild="mutschli"]::before{background-position:-28.9em -18.7em}
+[data-bild="buerli"]::before{background-position:-30.6em -18.7em}
+[data-bild="toastbrot"]::before{background-position:-32.3em -18.7em}
+[data-bild="baguette_pariserbrot"]::before{background-position:-34em -18.7em}
+[data-bild="ciabatta"]::before{background-position:-35.7em -18.7em}
+[data-bild="tortilla_wraps"]::before{background-position:-37.4em -18.7em}
+[data-bild="pita_brot"]::before{background-position:-39.1em -18.7em}
+[data-bild="knaeckebrot"]::before{background-position:0em -20.4em}
+[data-bild="zwieback"]::before{background-position:-1.7em -20.4em}
+[data-bild="reiswaffeln_maiswaffeln"]::before{background-position:-3.4em -20.4em}
+[data-bild="blaetterteig"]::before{background-position:-5.1em -20.4em}
+[data-bild="kuchenteig"]::before{background-position:-6.8em -20.4em}
+[data-bild="pizzateig"]::before{background-position:-8.5em -20.4em}
+[data-bild="flammkuchenteig"]::before{background-position:-10.2em -20.4em}
+[data-bild="spaetzli_knoepfli"]::before{background-position:-11.9em -20.4em}
+[data-bild="schupfnudeln_gnocchi"]::before{background-position:-13.6em -20.4em}
+[data-bild="ravioli_tortelloni"]::before{background-position:-15.3em -20.4em}
+[data-bild="paniermehl"]::before{background-position:-17em -20.4em}
+[data-bild="hefe"]::before{background-position:-18.7em -20.4em}
+[data-bild="urdinkel_brot"]::before{background-position:-20.4em -20.4em}
+[data-bild="tessinerbrot"]::before{background-position:-22.1em -20.4em}
+[data-bild="walliser_roggenbrot_aop"]::before{background-position:-23.8em -20.4em}
+[data-bild="st_galler_brot"]::before{background-position:-25.5em -20.4em}
+[data-bild="basler_brot"]::before{background-position:-27.2em -20.4em}
+[data-bild="laugenbrezel_laugenstange"]::before{background-position:-28.9em -20.4em}
+[data-bild="schoggigipfeli_mandelgipfeli"]::before{background-position:-30.6em -20.4em}
+[data-bild="nussgipfel"]::before{background-position:-32.3em -20.4em}
+[data-bild="berliner_schenkeli"]::before{background-position:-34em -20.4em}
+[data-bild="waehenboden"]::before{background-position:-35.7em -20.4em}
+[data-bild="strudelteig"]::before{background-position:-37.4em -20.4em}
+[data-bild="filoteig_yufkateig"]::before{background-position:-39.1em -20.4em}
+[data-bild="burger_buns"]::before{background-position:0em -22.1em}
+[data-bild="hot_dog_broetchen"]::before{background-position:-1.7em -22.1em}
+[data-bild="grissini"]::before{background-position:-3.4em -22.1em}
+[data-bild="biskuitboden"]::before{background-position:-5.1em -22.1em}
+[data-bild="loeffelbiskuits"]::before{background-position:-6.8em -22.1em}
+[data-bild="taco_shells"]::before{background-position:-8.5em -22.1em}
+[data-bild="naan_brot_fladenbrot"]::before{background-position:-10.2em -22.1em}
+[data-bild="focaccia"]::before{background-position:-11.9em -22.1em}
+[data-bild="pumpernickel_schwarzbrot"]::before{background-position:-13.6em -22.1em}
+[data-bild="bagels"]::before{background-position:-15.3em -22.1em}
+[data-bild="english_muffins"]::before{background-position:-17em -22.1em}
+[data-bild="pastetli"]::before{background-position:-18.7em -22.1em}
+[data-bild="wan_tan_blaetter_gyoza_teig"]::before{background-position:-20.4em -22.1em}
+[data-bild="reisblaetter"]::before{background-position:-22.1em -22.1em}
+[data-bild="panko"]::before{background-position:-23.8em -22.1em}
+[data-bild="spaghetti"]::before{background-position:-25.5em -22.1em}
+[data-bild="penne"]::before{background-position:-27.2em -22.1em}
+[data-bild="hoernli"]::before{background-position:-28.9em -22.1em}
+[data-bild="fusilli_spiralen"]::before{background-position:-30.6em -22.1em}
+[data-bild="tagliatelle"]::before{background-position:-32.3em -22.1em}
+[data-bild="lasagneblaetter"]::before{background-position:-34em -22.1em}
+[data-bild="vollkorn_pasta"]::before{background-position:-35.7em -22.1em}
+[data-bild="langkornreis_parboiled_reis"]::before{background-position:-37.4em -22.1em}
+[data-bild="basmatireis"]::before{background-position:-39.1em -22.1em}
+[data-bild="jasminreis"]::before{background-position:0em -23.8em}
+[data-bild="risottoreis"]::before{background-position:-1.7em -23.8em}
+[data-bild="couscous"]::before{background-position:-3.4em -23.8em}
+[data-bild="bulgur"]::before{background-position:-5.1em -23.8em}
+[data-bild="quinoa"]::before{background-position:-6.8em -23.8em}
+[data-bild="polenta"]::before{background-position:-8.5em -23.8em}
+[data-bild="haferflocken"]::before{background-position:-10.2em -23.8em}
+[data-bild="birchermueesli_mischung"]::before{background-position:-11.9em -23.8em}
+[data-bild="cornflakes_knuspermueesli"]::before{background-position:-13.6em -23.8em}
+[data-bild="weissmehl"]::before{background-position:-15.3em -23.8em}
+[data-bild="ruchmehl_halbweissmehl"]::before{background-position:-17em -23.8em}
+[data-bild="zopfmehl"]::before{background-position:-18.7em -23.8em}
+[data-bild="maizena"]::before{background-position:-20.4em -23.8em}
+[data-bild="linsen"]::before{background-position:-22.1em -23.8em}
+[data-bild="kichererbsen"]::before{background-position:-23.8em -23.8em}
+[data-bild="kidneybohnen_weisse_bohnen"]::before{background-position:-25.5em -23.8em}
+[data-bild="farfalle"]::before{background-position:-27.2em -23.8em}
+[data-bild="rigatoni_maccheroni"]::before{background-position:-28.9em -23.8em}
+[data-bild="orzo_risoni"]::before{background-position:-30.6em -23.8em}
+[data-bild="glasnudeln_reisnudeln"]::before{background-position:-32.3em -23.8em}
+[data-bild="udon_nudeln_mie_nudeln"]::before{background-position:-34em -23.8em}
+[data-bild="wildreis"]::before{background-position:-35.7em -23.8em}
+[data-bild="sushireis"]::before{background-position:-37.4em -23.8em}
+[data-bild="milchreis"]::before{background-position:-39.1em -23.8em}
+[data-bild="hirse"]::before{background-position:0em -25.5em}
+[data-bild="buchweizen"]::before{background-position:-1.7em -25.5em}
+[data-bild="amaranth"]::before{background-position:-3.4em -25.5em}
+[data-bild="chiasamen"]::before{background-position:-5.1em -25.5em}
+[data-bild="leinsamen"]::before{background-position:-6.8em -25.5em}
+[data-bild="sonnenblumenkerne_kuerbiskerne"]::before{background-position:-8.5em -25.5em}
+[data-bild="pinienkerne"]::before{background-position:-10.2em -25.5em}
+[data-bild="cannelloni_roehren"]::before{background-position:-11.9em -25.5em}
+[data-bild="gnocchi"]::before{background-position:-13.6em -25.5em}
+[data-bild="hartweizengriess"]::before{background-position:-15.3em -25.5em}
+[data-bild="dinkelmehl"]::before{background-position:-17em -25.5em}
+[data-bild="buchweizenmehl_kastanienmehl"]::before{background-position:-18.7em -25.5em}
+[data-bild="kichererbsenmehl"]::before{background-position:-20.4em -25.5em}
+[data-bild="maismehl"]::before{background-position:-22.1em -25.5em}
+[data-bild="kartoffelstaerke"]::before{background-position:-23.8em -25.5em}
+[data-bild="rollgerste"]::before{background-position:-25.5em -25.5em}
+[data-bild="belugalinsen_puy_linsen"]::before{background-position:-27.2em -25.5em}
+[data-bild="schaelerbsen"]::before{background-position:-28.9em -25.5em}
+[data-bild="schwarze_bohnen_pintobohnen"]::before{background-position:-30.6em -25.5em}
+[data-bild="borlotti_bohnen_weisse"]::before{background-position:-32.3em -25.5em}
+[data-bild="kichererbsen_getrocknet"]::before{background-position:-34em -25.5em}
+[data-bild="sesam"]::before{background-position:-35.7em -25.5em}
+[data-bild="mohn"]::before{background-position:-37.4em -25.5em}
+[data-bild="hanfsamen"]::before{background-position:-39.1em -25.5em}
+[data-bild="flohsamenschalen"]::before{background-position:0em -27.2em}
+[data-bild="pelati"]::before{background-position:-1.7em -27.2em}
+[data-bild="gehackte_tomaten"]::before{background-position:-3.4em -27.2em}
+[data-bild="tomatenpueree"]::before{background-position:-5.1em -27.2em}
+[data-bild="passata_di_pomodoro"]::before{background-position:-6.8em -27.2em}
+[data-bild="pesto"]::before{background-position:-8.5em -27.2em}
+[data-bild="fertige_pastasauce"]::before{background-position:-10.2em -27.2em}
+[data-bild="kokosmilch"]::before{background-position:-11.9em -27.2em}
+[data-bild="maiskoerner"]::before{background-position:-13.6em -27.2em}
+[data-bild="erbsen_und_karotten"]::before{background-position:-15.3em -27.2em}
+[data-bild="gewuerzgurken_cornichons"]::before{background-position:-17em -27.2em}
+[data-bild="silberzwiebeln"]::before{background-position:-18.7em -27.2em}
+[data-bild="oliven"]::before{background-position:-20.4em -27.2em}
+[data-bild="kapern"]::before{background-position:-22.1em -27.2em}
+[data-bild="thon"]::before{background-position:-23.8em -27.2em}
+[data-bild="sardinen_makrelen"]::before{background-position:-25.5em -27.2em}
+[data-bild="apfelmus"]::before{background-position:-27.2em -27.2em}
+[data-bild="ravioli"]::before{background-position:-28.9em -27.2em}
+[data-bild="roesti"]::before{background-position:-30.6em -27.2em}
+[data-bild="suppen"]::before{background-position:-32.3em -27.2em}
+[data-bild="bouillon"]::before{background-position:-34em -27.2em}
+[data-bild="bratensauce"]::before{background-position:-35.7em -27.2em}
+[data-bild="ketchup"]::before{background-position:-37.4em -27.2em}
+[data-bild="mayonnaise"]::before{background-position:-39.1em -27.2em}
+[data-bild="senf"]::before{background-position:0em -28.9em}
+[data-bild="salatdressing"]::before{background-position:-1.7em -28.9em}
+[data-bild="sojasauce"]::before{background-position:-3.4em -28.9em}
+[data-bild="sweet_chili_sauce"]::before{background-position:-5.1em -28.9em}
+[data-bild="maggi_wuerze"]::before{background-position:-6.8em -28.9em}
+[data-bild="aromat"]::before{background-position:-8.5em -28.9em}
+[data-bild="tiefkuehlpizza"]::before{background-position:-10.2em -28.9em}
+[data-bild="getrocknete_tomaten"]::before{background-position:-11.9em -28.9em}
+[data-bild="artischockenherzen"]::before{background-position:-13.6em -28.9em}
+[data-bild="peperoni_eingelegt_antipasti"]::before{background-position:-15.3em -28.9em}
+[data-bild="essiggurken_scheiben"]::before{background-position:-17em -28.9em}
+[data-bild="sauerkraut"]::before{background-position:-18.7em -28.9em}
+[data-bild="rotkraut"]::before{background-position:-20.4em -28.9em}
+[data-bild="spargeln_im_glas"]::before{background-position:-22.1em -28.9em}
+[data-bild="champignons"]::before{background-position:-23.8em -28.9em}
+[data-bild="bambussprossen"]::before{background-position:-25.5em -28.9em}
+[data-bild="ananas_scheiben"]::before{background-position:-27.2em -28.9em}
+[data-bild="sardellenfilets"]::before{background-position:-28.9em -28.9em}
+[data-bild="fisch_terrine_thon_mousse"]::before{background-position:-30.6em -28.9em}
+[data-bild="hummus_variationen"]::before{background-position:-32.3em -28.9em}
+[data-bild="guacamole"]::before{background-position:-34em -28.9em}
+[data-bild="tzatziki"]::before{background-position:-35.7em -28.9em}
+[data-bild="salsa_sauce"]::before{background-position:-37.4em -28.9em}
+[data-bild="currypaste"]::before{background-position:-39.1em -28.9em}
+[data-bild="teriyaki_sauce"]::before{background-position:0em -30.6em}
+[data-bild="austern_sauce_fischsauce"]::before{background-position:-1.7em -30.6em}
+[data-bild="wasabi_paste"]::before{background-position:-3.4em -30.6em}
+[data-bild="tahini"]::before{background-position:-5.1em -30.6em}
+[data-bild="harissa"]::before{background-position:-6.8em -30.6em}
+[data-bild="bbq_sauce"]::before{background-position:-8.5em -30.6em}
+[data-bild="cocktailsauce_tartarsauce"]::before{background-position:-10.2em -30.6em}
+[data-bild="meerrettich"]::before{background-position:-11.9em -30.6em}
+[data-bild="preiselbeeren"]::before{background-position:-13.6em -30.6em}
+[data-bild="tiefkuehl_beerenmischung"]::before{background-position:-15.3em -30.6em}
+[data-bild="tiefkuehl_erbsen_tiefkuehl"]::before{background-position:-17em -30.6em}
+[data-bild="tiefkuehl_pommes_frites"]::before{background-position:-18.7em -30.6em}
+[data-bild="fertig_lasagne_fertig"]::before{background-position:-20.4em -30.6em}
+[data-bild="polpa_datterini_tomaten"]::before{background-position:-22.1em -30.6em}
+[data-bild="sardellenpaste"]::before{background-position:-23.8em -30.6em}
+[data-bild="misopaste"]::before{background-position:-25.5em -30.6em}
+[data-bild="sriracha_sauce"]::before{background-position:-27.2em -30.6em}
+[data-bild="hoisin_sauce"]::before{background-position:-28.9em -30.6em}
+[data-bild="sweet_sour_sauce"]::before{background-position:-30.6em -30.6em}
+[data-bild="worcestersauce"]::before{background-position:-32.3em -30.6em}
+[data-bild="tabasco_chilisauce"]::before{background-position:-34em -30.6em}
+[data-bild="aceto_balsamico_crema"]::before{background-position:-35.7em -30.6em}
+[data-bild="trueffelpaste_trueffeloel"]::before{background-position:-37.4em -30.6em}
+[data-bild="nori_algenblaetter"]::before{background-position:-39.1em -30.6em}
+[data-bild="wasserkastanien"]::before{background-position:0em -32.3em}
+[data-bild="palmherzen"]::before{background-position:-1.7em -32.3em}
+[data-bild="jalapenos"]::before{background-position:-3.4em -32.3em}
+[data-bild="chipotle_chilis"]::before{background-position:-5.1em -32.3em}
+[data-bild="kapernaepfel"]::before{background-position:-6.8em -32.3em}
+[data-bild="schwarze_nuesse"]::before{background-position:-8.5em -32.3em}
+[data-bild="fond"]::before{background-position:-10.2em -32.3em}
+[data-bild="koerniger_senf"]::before{background-position:-11.9em -32.3em}
+[data-bild="ajvar"]::before{background-position:-13.6em -32.3em}
+[data-bild="tapenade"]::before{background-position:-15.3em -32.3em}
+[data-bild="kimchi"]::before{background-position:-17em -32.3em}
+[data-bild="tiefkuehl_lauch_tiefkuehl"]::before{background-position:-18.7em -32.3em}
+[data-bild="tiefkuehl_himbeeren_tiefkuehl"]::before{background-position:-20.4em -32.3em}
+[data-bild="tiefkuehl_kraeuter"]::before{background-position:-22.1em -32.3em}
+[data-bild="olivenoel"]::before{background-position:-23.8em -32.3em}
+[data-bild="rapsoel"]::before{background-position:-25.5em -32.3em}
+[data-bild="sonnenblumenoel_bratoel"]::before{background-position:-27.2em -32.3em}
+[data-bild="balsamico_essig"]::before{background-position:-28.9em -32.3em}
+[data-bild="apfelessig_kraeuteressig"]::before{background-position:-30.6em -32.3em}
+[data-bild="kochsalz"]::before{background-position:-32.3em -32.3em}
+[data-bild="meersalz"]::before{background-position:-34em -32.3em}
+[data-bild="schwarzer_pfeffer"]::before{background-position:-35.7em -32.3em}
+[data-bild="paprikapulver"]::before{background-position:-37.4em -32.3em}
+[data-bild="currypulver"]::before{background-position:-39.1em -32.3em}
+[data-bild="muskatnuss"]::before{background-position:0em -34em}
+[data-bild="zimt"]::before{background-position:-1.7em -34em}
+[data-bild="oregano_thymian_rosmarin"]::before{background-position:-3.4em -34em}
+[data-bild="kreuzkuemmel"]::before{background-position:-5.1em -34em}
+[data-bild="kurkuma"]::before{background-position:-6.8em -34em}
+[data-bild="kristallzucker"]::before{background-position:-8.5em -34em}
+[data-bild="puderzucker"]::before{background-position:-10.2em -34em}
+[data-bild="rohrzucker"]::before{background-position:-11.9em -34em}
+[data-bild="vanillezucker"]::before{background-position:-13.6em -34em}
+[data-bild="backpulver"]::before{background-position:-15.3em -34em}
+[data-bild="natron"]::before{background-position:-17em -34em}
+[data-bild="schokoladenwuerfeli_kuvertuere"]::before{background-position:-18.7em -34em}
+[data-bild="kakaopulver"]::before{background-position:-20.4em -34em}
+[data-bild="mandeln"]::before{background-position:-22.1em -34em}
+[data-bild="haselnuesse"]::before{background-position:-23.8em -34em}
+[data-bild="kokosoel"]::before{background-position:-25.5em -34em}
+[data-bild="sesamoel"]::before{background-position:-27.2em -34em}
+[data-bild="baumnussoel_haselnussoel"]::before{background-position:-28.9em -34em}
+[data-bild="kuerbiskernoel"]::before{background-position:-30.6em -34em}
+[data-bild="weissweinessig_rotweinessig"]::before{background-position:-32.3em -34em}
+[data-bild="reisessig"]::before{background-position:-34em -34em}
+[data-bild="fleur_de_sel"]::before{background-position:-35.7em -34em}
+[data-bild="kraeutersalz"]::before{background-position:-37.4em -34em}
+[data-bild="knoblauchpulver_zwiebelpulver"]::before{background-position:-39.1em -34em}
+[data-bild="cayennepfeffer_chiliflocken"]::before{background-position:0em -35.7em}
+[data-bild="safran"]::before{background-position:-1.7em -35.7em}
+[data-bild="kardamom_nelken_sternanis"]::before{background-position:-3.4em -35.7em}
+[data-bild="lorbeerblaetter"]::before{background-position:-5.1em -35.7em}
+[data-bild="majoran_salbei_dill"]::before{background-position:-6.8em -35.7em}
+[data-bild="gelatine_agar_agar"]::before{background-position:-8.5em -35.7em}
+[data-bild="vanilleschote_vanillepaste"]::before{background-position:-10.2em -35.7em}
+[data-bild="zitronensaft_orangensaft"]::before{background-position:-11.9em -35.7em}
+[data-bild="lebensmittelfarbe"]::before{background-position:-13.6em -35.7em}
+[data-bild="kokosraspel"]::before{background-position:-15.3em -35.7em}
+[data-bild="pistazien"]::before{background-position:-17em -35.7em}
+[data-bild="erdnussoel"]::before{background-position:-18.7em -35.7em}
+[data-bild="leinoel"]::before{background-position:-20.4em -35.7em}
+[data-bild="sherryessig_himbeeressig"]::before{background-position:-22.1em -35.7em}
+[data-bild="kuemmel"]::before{background-position:-23.8em -35.7em}
+[data-bild="koriandersamen"]::before{background-position:-25.5em -35.7em}
+[data-bild="fenchelsamen_anissamen"]::before{background-position:-27.2em -35.7em}
+[data-bild="wacholderbeeren"]::before{background-position:-28.9em -35.7em}
+[data-bild="piment"]::before{background-position:-30.6em -35.7em}
+[data-bild="kraeuter_der_provence"]::before{background-position:-32.3em -35.7em}
+[data-bild="ras_el_hanout_garam_masala"]::before{background-position:-34em -35.7em}
+[data-bild="fuenf_gewuerze_pulver"]::before{background-position:-35.7em -35.7em}
+[data-bild="sumach_schwarzkuemmel"]::before{background-position:-37.4em -35.7em}
+[data-bild="lebkuchengewuerz"]::before{background-position:-39.1em -35.7em}
+[data-bild="fajita_taco_gewuerzmischung"]::before{background-position:0em -37.4em}
+[data-bild="kaffir_limettenblaetter"]::before{background-position:-1.7em -37.4em}
+[data-bild="hirschhornsalz_pottasche"]::before{background-position:-3.4em -37.4em}
+[data-bild="zitronat_orangeat"]::before{background-position:-5.1em -37.4em}
+[data-bild="marzipan_rohmasse"]::before{background-position:-6.8em -37.4em}
+[data-bild="tortenguss"]::before{background-position:-8.5em -37.4em}
+[data-bild="schokoladenglasur_kuchenglasur"]::before{background-position:-10.2em -37.4em}
+[data-bild="rahmhalter_sahnesteif"]::before{background-position:-11.9em -37.4em}
+[data-bild="geliermittel_konfituerenzucker"]::before{background-position:-13.6em -37.4em}
+[data-bild="hagelzucker_traubenzucker"]::before{background-position:-15.3em -37.4em}
+[data-bild="kokosbluetenzucker"]::before{background-position:-17em -37.4em}
+[data-bild="ahornsirup_agavendicksaft"]::before{background-position:-18.7em -37.4em}
+[data-bild="birnel"]::before{background-position:-20.4em -37.4em}
+[data-bild="granatapfelsirup_dattelsirup"]::before{background-position:-22.1em -37.4em}
+[data-bild="rosenwasser"]::before{background-position:-23.8em -37.4em}
+[data-bild="esspapier_oblaten"]::before{background-position:-25.5em -37.4em}
+[data-bild="puddingpulver"]::before{background-position:-27.2em -37.4em}
+[data-bild="weinsteinbackpulver"]::before{background-position:-28.9em -37.4em}
+[data-bild="hefeflocken"]::before{background-position:-30.6em -37.4em}
+[data-bild="konfituere"]::before{background-position:-32.3em -37.4em}
+[data-bild="honig"]::before{background-position:-34em -37.4em}
+[data-bild="nutella_haselnusscreme"]::before{background-position:-35.7em -37.4em}
+[data-bild="erdnussbutter"]::before{background-position:-37.4em -37.4em}
+[data-bild="ovomaltine_crunchy_cream"]::before{background-position:-39.1em -37.4em}
+[data-bild="milchschokolade"]::before{background-position:0em -39.1em}
+[data-bild="dunkle_schokolade"]::before{background-position:-1.7em -39.1em}
+[data-bild="schokoladenstaengeli"]::before{background-position:-3.4em -39.1em}
+[data-bild="guetzli"]::before{background-position:-5.1em -39.1em}
+[data-bild="kaegi_fret"]::before{background-position:-6.8em -39.1em}
+[data-bild="biberli"]::before{background-position:-8.5em -39.1em}
+[data-bild="gummibaerchen_fruchtgummi"]::before{background-position:-10.2em -39.1em}
+[data-bild="bonbons"]::before{background-position:-11.9em -39.1em}
+[data-bild="glace"]::before{background-position:-13.6em -39.1em}
+[data-bild="kartoffelchips"]::before{background-position:-15.3em -39.1em}
+[data-bild="salzstaengeli_bretzeli"]::before{background-position:-17em -39.1em}
+[data-bild="tortilla_chips"]::before{background-position:-18.7em -39.1em}
+[data-bild="popcorn"]::before{background-position:-20.4em -39.1em}
+[data-bild="erdnuesse"]::before{background-position:-22.1em -39.1em}
+[data-bild="cashewnuesse"]::before{background-position:-23.8em -39.1em}
+[data-bild="baumnuesse"]::before{background-position:-25.5em -39.1em}
+[data-bild="studentenfutter"]::before{background-position:-27.2em -39.1em}
+[data-bild="rosinen_sultaninen"]::before{background-position:-28.9em -39.1em}
+[data-bild="getrocknete_aprikosen_pflaumen"]::before{background-position:-30.6em -39.1em}
+[data-bild="getreideriegel_farmer_staengel"]::before{background-position:-32.3em -39.1em}
+[data-bild="kaugummi"]::before{background-position:-34em -39.1em}
+[data-bild="kuchen_cakes"]::before{background-position:-35.7em -39.1em}
+[data-bild="cracker"]::before{background-position:-37.4em -39.1em}
+[data-bild="reis_cracker_aperogebaeck"]::before{background-position:-39.1em -39.1em}
+[data-bild="marroni"]::before{background-position:0em -40.8em}
+[data-bild="cenovis"]::before{background-position:-1.7em -40.8em}
+[data-bild="parfait"]::before{background-position:-3.4em -40.8em}
+[data-bild="le_parfait_vegetal"]::before{background-position:-5.1em -40.8em}
+[data-bild="kastanienpueree_vermicelles"]::before{background-position:-6.8em -40.8em}
+[data-bild="toblerone"]::before{background-position:-8.5em -40.8em}
+[data-bild="ragusa_torino"]::before{background-position:-10.2em -40.8em}
+[data-bild="basler_laeckerli"]::before{background-position:-11.9em -40.8em}
+[data-bild="tirggel"]::before{background-position:-13.6em -40.8em}
+[data-bild="nusstorte"]::before{background-position:-15.3em -40.8em}
+[data-bild="carac"]::before{background-position:-17em -40.8em}
+[data-bild="spitzbuben_mailaenderli"]::before{background-position:-18.7em -40.8em}
+[data-bild="luxemburgerli_macarons"]::before{background-position:-20.4em -40.8em}
+[data-bild="meringues"]::before{background-position:-22.1em -40.8em}
+[data-bild="marshmallows"]::before{background-position:-23.8em -40.8em}
+[data-bild="lakritze"]::before{background-position:-25.5em -40.8em}
+[data-bild="zweifel_snacketti"]::before{background-position:-27.2em -40.8em}
+[data-bild="dar_vida"]::before{background-position:-28.9em -40.8em}
+[data-bild="erdnussflips"]::before{background-position:-30.6em -40.8em}
+[data-bild="macadamianuesse_pekannuesse"]::before{background-position:-32.3em -40.8em}
+[data-bild="trockenfleisch_snacks"]::before{background-position:-34em -40.8em}
+[data-bild="weisse_schokolade"]::before{background-position:-35.7em -40.8em}
+[data-bild="mandelmus_cashewmus"]::before{background-position:-37.4em -40.8em}
+[data-bild="quittenpaste_quittenkaese"]::before{background-position:-39.1em -40.8em}
+[data-bild="speculoos_amaretti"]::before{background-position:0em -42.5em}
+[data-bild="nachos"]::before{background-position:-1.7em -42.5em}
+[data-bild="mineralwasser_mit_kohlensaeure"]::before{background-position:-3.4em -42.5em}
+[data-bild="mineralwasser_ohne"]::before{background-position:-5.1em -42.5em}
+[data-bild="suessgetraenke"]::before{background-position:-6.8em -42.5em}
+[data-bild="rivella"]::before{background-position:-8.5em -42.5em}
+[data-bild="eistee"]::before{background-position:-10.2em -42.5em}
+[data-bild="apfelschorle_suessmost"]::before{background-position:-11.9em -42.5em}
+[data-bild="orangensaft"]::before{background-position:-13.6em -42.5em}
+[data-bild="apfelsaft"]::before{background-position:-15.3em -42.5em}
+[data-bild="multivitaminsaft"]::before{background-position:-17em -42.5em}
+[data-bild="sirup"]::before{background-position:-18.7em -42.5em}
+[data-bild="kaffeebohnen"]::before{background-position:-20.4em -42.5em}
+[data-bild="kaffeekapseln"]::before{background-position:-22.1em -42.5em}
+[data-bild="loeslicher_kaffee"]::before{background-position:-23.8em -42.5em}
+[data-bild="schwarztee"]::before{background-position:-25.5em -42.5em}
+[data-bild="kraeutertee"]::before{background-position:-27.2em -42.5em}
+[data-bild="fruechtetee"]::before{background-position:-28.9em -42.5em}
+[data-bild="ovomaltine"]::before{background-position:-30.6em -42.5em}
+[data-bild="caotina"]::before{background-position:-32.3em -42.5em}
+[data-bild="bier"]::before{background-position:-34em -42.5em}
+[data-bild="alkoholfreies_bier"]::before{background-position:-35.7em -42.5em}
+[data-bild="weisswein"]::before{background-position:-37.4em -42.5em}
+[data-bild="rotwein"]::before{background-position:-39.1em -42.5em}
+[data-bild="prosecco_schaumwein"]::before{background-position:0em -44.2em}
+[data-bild="energy_drink"]::before{background-position:-1.7em -44.2em}
+[data-bild="tonics_bitter_lemon"]::before{background-position:-3.4em -44.2em}
+[data-bild="kombucha"]::before{background-position:-5.1em -44.2em}
+[data-bild="mate_eistee"]::before{background-position:-6.8em -44.2em}
+[data-bild="ingwer_shot"]::before{background-position:-8.5em -44.2em}
+[data-bild="tomatensaft"]::before{background-position:-10.2em -44.2em}
+[data-bild="grapefruitsaft_cranberrysaft"]::before{background-position:-11.9em -44.2em}
+[data-bild="kokoswasser"]::before{background-position:-13.6em -44.2em}
+[data-bild="gruentee_weisser_tee"]::before{background-position:-15.3em -44.2em}
+[data-bild="matcha_pulver"]::before{background-position:-17em -44.2em}
+[data-bild="chai_tee_chai_latte_pulver"]::before{background-position:-18.7em -44.2em}
+[data-bild="zichorienkaffee"]::before{background-position:-20.4em -44.2em}
+[data-bild="rosewein"]::before{background-position:-22.1em -44.2em}
+[data-bild="cidre_apfelwein"]::before{background-position:-23.8em -44.2em}
+[data-bild="panache"]::before{background-position:-25.5em -44.2em}
+[data-bild="gin_vodka_rum_whisky"]::before{background-position:-27.2em -44.2em}
+[data-bild="aperol_campari_hugo"]::before{background-position:-28.9em -44.2em}
+[data-bild="kirsch"]::before{background-position:-30.6em -44.2em}
+[data-bild="williams_zwetschgenwasser"]::before{background-position:-32.3em -44.2em}
+[data-bild="cognac_weinbrand"]::before{background-position:-34em -44.2em}
+[data-bild="marsala_portwein_sherry"]::before{background-position:-35.7em -44.2em}
+[data-bild="amaretto_grand_marnier"]::before{background-position:-37.4em -44.2em}
+[data-bild="mirin_sake"]::before{background-position:-39.1em -44.2em}
 /* BILDER:END */
 /* Frage zum Rezept: Fragefeld direkt auf der Kochseite */
 #cook-frage{background:#fff;border-top:.5px solid var(--bdr);padding:6px 10px 6px;box-sizing:border-box}
@@ -463,7 +1095,7 @@ body:has(#sc.feed.on){overflow:hidden}
 
 <!-- HOME -->
 <div class="scr on" id="sh">
-  <div class="hero"><h1>Menüfuchs</h1><p id="hsub">v7.42 &nbsp;·&nbsp; Deine Wochenplanung</p></div>
+  <div class="hero"><h1>Menüfuchs</h1><p id="hsub">v7.43 &nbsp;·&nbsp; Deine Wochenplanung</p></div>
 
   <!-- Active plan card -->
 
@@ -4615,7 +5247,7 @@ function readAnthropicStream(response, onProgress) {
 // der volle Systemprompt (4-9 KB je Aufruf; ein Verlauf wuerde damit ueber die 1-MB-Grenze der GitHub-
 // Inhalts-API wachsen), sondern alles, woraus er sich exakt neu bilden laesst: Worker-Version, Aufrufart,
 // Optionen, Nachricht - dazu Hash und Laenge des tatsaechlich gesendeten Prompts als Gegenprobe.
-var APP_VERSION = 'v7.42';
+var APP_VERSION = 'v7.43';
 var GEN_MSG_MAX = 3000;
 function genOptsKompakt(o) {
   var k = {};
@@ -7973,8 +8605,63 @@ function naehrKarteHtml(zutaten, portionen, hinweis, karteId) {   // karteId: ei
 // Drei Arten: ein realistisches Bild 'bild:<name>' (data-bild, Sprite zutaten.webp), ein normales Unicode-Emoji (data-icon) oder ein eigenes Piktogramm 'pic:<name>' (data-pic; die Zeichnungen stehen
 // als CSS im Block PICTOS, Quellen in tools/pictos/). Die erste passende Zeile gilt, darum stehen die genauen Regeln oben.
 // BILDER-LISTE:START (erzeugt von tools/build_bilder.py)
-var ZUTAT_BILD_VORHANDEN = {'aubergine': 1, 'blumenkohl': 1, 'broccoli': 1, 'gurke': 1, 'kartoffel': 1, 'knoblauch': 1, 'lauch': 1, 'pakchoi': 1, 'peperoni': 1, 'randen': 1, 'ruebli': 1, 'spinat': 1, 'suesskartoffel': 1, 'tomate': 1, 'zucchetti': 1, 'zwiebel': 1};
+var ZUTAT_BILD_VORHANDEN = {'aepfel': 1, 'bananen': 1, 'birnen': 1, 'orangen': 1, 'mandarinen_clementinen': 1, 'zitronen': 1, 'limetten': 1, 'trauben': 1, 'erdbeeren': 1, 'himbeeren': 1, 'heidelbeeren': 1, 'brombeeren': 1, 'kiwis': 1, 'mango': 1, 'ananas': 1, 'avocados': 1, 'wassermelone': 1, 'honigmelone_galia': 1, 'pfirsiche': 1, 'nektarinen': 1, 'aprikosen': 1, 'zwetschgen_pflaumen': 1, 'kirschen': 1, 'grapefruit': 1, 'granatapfel': 1, 'papaya': 1, 'passionsfrucht_maracuja': 1, 'litschis': 1, 'kaki_persimon': 1, 'feigen': 1, 'quitten': 1, 'rhabarber': 1, 'johannisbeeren': 1, 'stachelbeeren': 1, 'mirabellen': 1, 'blutorangen': 1, 'pomelo': 1, 'kumquats': 1, 'kokosnuss': 1, 'datteln': 1, 'datteln_getrocknet_z_b_medjool': 1, 'cranberries': 1, 'feigen_getrocknet': 1, 'apfelringe': 1, 'sauerkirschen_weichseln': 1, 'mandarinen_schnitze': 1, 'birnenhaelften': 1, 'lychees': 1, 'kartoffel': 1, 'ruebli': 1, 'zwiebel': 1, 'knoblauch': 1, 'tomate': 1, 'cherrytomaten': 1, 'gurke': 1, 'peperoni': 1, 'zucchetti': 1, 'aubergine': 1, 'broccoli': 1, 'blumenkohl': 1, 'eisbergsalat': 1, 'kopfsalat': 1, 'nuesslisalat': 1, 'rucola': 1, 'mischsalat': 1, 'spinat': 1, 'lauch': 1, 'sellerie': 1, 'fenchel': 1, 'kohlrabi': 1, 'radieschen': 1, 'randen_gekocht_im_vakuumbeutel': 1, 'kuerbis': 1, 'spargeln': 1, 'champignon': 1, 'eierschwaemmli_mischpilze': 1, 'maiskolben': 1, 'bohnen': 1, 'rosenkohl': 1, 'weisskabis_rotkabis': 1, 'wirz': 1, 'krautstiel': 1, 'fruehlingszwiebeln': 1, 'schalotten': 1, 'ingwer': 1, 'peperoncini_chili': 1, 'kresse': 1, 'petersilie_schnittlauch': 1, 'suesskartoffel': 1, 'pastinaken': 1, 'peterliwurzeln': 1, 'topinambur': 1, 'schwarzwurzeln': 1, 'artischocken': 1, 'chicoree': 1, 'lattich': 1, 'endiviensalat': 1, 'zuckerhut': 1, 'cicorino_rosso': 1, 'kefen': 1, 'edamame': 1, 'sprossen_keimlinge': 1, 'pakchoi': 1, 'chinakohl': 1, 'weissrueben': 1, 'steckrueben': 1, 'rettich': 1, 'okraschoten': 1, 'austernpilze_kraeuterseitlinge': 1, 'shiitake_pilze': 1, 'morcheln': 1, 'koriander': 1, 'minze_rosmarin_thymian': 1, 'baerlauch': 1, 'kerbel_liebstoeckel_estragon': 1, 'salbei_majoran_dill': 1, 'zitronenmelisse': 1, 'zitronengras': 1, 'galgant_kurkumawurzel': 1, 'steinpilze': 1, 'doerrbohnen': 1, 'stangenbohnen_feuerbohnen': 1, 'randen': 1, 'romanesco': 1, 'katalogna_loewenzahn_portulak': 1, 'brunnenkresse': 1, 'fleischtomaten': 1, 'habanero_jalapeno_chilis': 1, 'vollmilch': 1, 'milchdrink': 1, 'haferdrink_sojadrink': 1, 'vollrahm': 1, 'halbrahm': 1, 'kaffeerahm': 1, 'sauerrahm': 1, 'creme_fraiche': 1, 'mascarpone': 1, 'butter': 1, 'kraeuterbutter': 1, 'margarine': 1, 'naturejoghurt': 1, 'fruchtjoghurt': 1, 'griechisches_joghurt': 1, 'magerquark': 1, 'rahmquark': 1, 'huettenkaese': 1, 'frischkaese': 1, 'eier': 1, 'gruyere_aop': 1, 'emmentaler_aop': 1, 'appenzeller': 1, 'tilsiter': 1, 'sbrinz_aop': 1, 'raclettekaese': 1, 'fondue_mischung': 1, 'mozzarella': 1, 'parmesan_grana_padano': 1, 'feta': 1, 'camembert_brie': 1, 'tete_de_moine': 1, 'buendner_bergkaese': 1, 'reibkaese_mischung': 1, 'schmelzkaese_scheiben': 1, 'ziger': 1, 'ricotta': 1, 'halloumi': 1, 'babysbel_kiri': 1, 'milchmischgetraenke': 1, 'buttermilch': 1, 'molke': 1, 'kefir': 1, 'skyr': 1, 'kondensmilch': 1, 'kokosjoghurt_sojajoghurt': 1, 'mandeljoghurt': 1, 'reismilch_mandelmilch': 1, 'schlagrahm': 1, 'vacherin_fribourgeois_aop': 1, 'vacherin_mont_d_or_aop': 1, 'gorgonzola_roquefort': 1, 'ziegenkaese_rolle': 1, 'burrata': 1, 'pecorino_romano': 1, 'cheddar': 1, 'gouda_edamer': 1, 'tomme_vaudoise': 1, 'schabziger': 1, 'wachteleier': 1, 'creme_double': 1, 'schmand': 1, 'halbfettquark': 1, 'ziegenfrischkaese': 1, 'schafskaese_manouri': 1, 'paneer': 1, 'formaggini': 1, 'provolone_scamorza': 1, 'taleggio': 1, 'manchego': 1, 'bratbutter_butterschmalz': 1, 'vegane_butter_kochcreme': 1, 'pouletbrust': 1, 'pouletgeschnetzeltes': 1, 'pouletfluegeli_pouletschenkel': 1, 'hackfleisch': 1, 'hackfleisch_gemischt_rind': 1, 'rindsplaetzli_rindsentrecote': 1, 'rindsragout_voressen': 1, 'kalbsgeschnetzeltes': 1, 'kalbsbratwurst': 1, 'schweinsplaetzli': 1, 'schweinsfilet': 1, 'speckwuerfeli': 1, 'bratspeck': 1, 'cervelat': 1, 'wienerli_frankfurterli': 1, 'landjaeger': 1, 'salami': 1, 'schinken': 1, 'rohschinken_buendnerfleisch': 1, 'mostbroeckli': 1, 'lyoner_fleischkaese': 1, 'cipollata': 1, 'lachsfilet': 1, 'rauchlachs': 1, 'forellenfilet': 1, 'eglifilets': 1, 'crevetten': 1, 'fischstaebli': 1, 'tofu': 1, 'veganes_geschnetzeltes_burger': 1, 'falafel': 1, 'hummus': 1, 'leberwurst_streichwurst': 1, 'tartar': 1, 'schweinsbratwurst': 1, 'rindsfilet': 1, 'rindshuft_rindsstotzen': 1, 'kalbsplaetzli_kalbssteak': 1, 'kalbsleber': 1, 'schweinshals': 1, 'schweinsgeschnetzeltes': 1, 'lammkoteletts_lammnierstueck': 1, 'lammgigot_lammragout': 1, 'kaninchen': 1, 'pouletschenkel_ohne_knochen': 1, 'trutenbrust': 1, 'entenbrust': 1, 'siedfleisch': 1, 'rippli': 1, 'schueblig': 1, 'salsiz': 1, 'pantli_appenzeller_siedwurst': 1, 'mortadella': 1, 'aufschnitt': 1, 'thonsteak': 1, 'dorade_wolfsbarsch': 1, 'kabeljaufilet_seelachsfilet': 1, 'zanderfilet': 1, 'muscheln': 1, 'seitan_tempeh_quorn': 1, 'pancetta_guanciale': 1, 'chorizo': 1, 'merguez': 1, 'salsiccia': 1, 'kalbs_oder_rindshaxen': 1, 'schweinsschulter_pulled_pork': 1, 'hackfleisch_lamm_oder_poulet': 1, 'ganzes_poulet': 1, 'markbeine': 1, 'pangasiusfilet_rotbarschfilet': 1, 'tintenfischringe': 1, 'jakobsmuscheln': 1, 'riesenkrevetten': 1, 'seidentofu': 1, 'sojagranulat_sojaschnetzel': 1, 'ruchbrot': 1, 'halbweissbrot': 1, 'vollkornbrot_mehrkornbrot': 1, 'butterzopf': 1, 'gipfeli': 1, 'weggli': 1, 'mutschli': 1, 'buerli': 1, 'toastbrot': 1, 'baguette_pariserbrot': 1, 'ciabatta': 1, 'tortilla_wraps': 1, 'pita_brot': 1, 'knaeckebrot': 1, 'zwieback': 1, 'reiswaffeln_maiswaffeln': 1, 'blaetterteig': 1, 'kuchenteig': 1, 'pizzateig': 1, 'flammkuchenteig': 1, 'spaetzli_knoepfli': 1, 'schupfnudeln_gnocchi': 1, 'ravioli_tortelloni': 1, 'paniermehl': 1, 'hefe': 1, 'urdinkel_brot': 1, 'tessinerbrot': 1, 'walliser_roggenbrot_aop': 1, 'st_galler_brot': 1, 'basler_brot': 1, 'laugenbrezel_laugenstange': 1, 'schoggigipfeli_mandelgipfeli': 1, 'nussgipfel': 1, 'berliner_schenkeli': 1, 'waehenboden': 1, 'strudelteig': 1, 'filoteig_yufkateig': 1, 'burger_buns': 1, 'hot_dog_broetchen': 1, 'grissini': 1, 'biskuitboden': 1, 'loeffelbiskuits': 1, 'taco_shells': 1, 'naan_brot_fladenbrot': 1, 'focaccia': 1, 'pumpernickel_schwarzbrot': 1, 'bagels': 1, 'english_muffins': 1, 'pastetli': 1, 'wan_tan_blaetter_gyoza_teig': 1, 'reisblaetter': 1, 'panko': 1, 'spaghetti': 1, 'penne': 1, 'hoernli': 1, 'fusilli_spiralen': 1, 'tagliatelle': 1, 'lasagneblaetter': 1, 'vollkorn_pasta': 1, 'langkornreis_parboiled_reis': 1, 'basmatireis': 1, 'jasminreis': 1, 'risottoreis': 1, 'couscous': 1, 'bulgur': 1, 'quinoa': 1, 'polenta': 1, 'haferflocken': 1, 'birchermueesli_mischung': 1, 'cornflakes_knuspermueesli': 1, 'weissmehl': 1, 'ruchmehl_halbweissmehl': 1, 'zopfmehl': 1, 'maizena': 1, 'linsen': 1, 'kichererbsen': 1, 'kidneybohnen_weisse_bohnen': 1, 'farfalle': 1, 'rigatoni_maccheroni': 1, 'orzo_risoni': 1, 'glasnudeln_reisnudeln': 1, 'udon_nudeln_mie_nudeln': 1, 'wildreis': 1, 'sushireis': 1, 'milchreis': 1, 'hirse': 1, 'buchweizen': 1, 'amaranth': 1, 'chiasamen': 1, 'leinsamen': 1, 'sonnenblumenkerne_kuerbiskerne': 1, 'pinienkerne': 1, 'cannelloni_roehren': 1, 'gnocchi': 1, 'hartweizengriess': 1, 'dinkelmehl': 1, 'buchweizenmehl_kastanienmehl': 1, 'kichererbsenmehl': 1, 'maismehl': 1, 'kartoffelstaerke': 1, 'rollgerste': 1, 'belugalinsen_puy_linsen': 1, 'schaelerbsen': 1, 'schwarze_bohnen_pintobohnen': 1, 'borlotti_bohnen_weisse': 1, 'kichererbsen_getrocknet': 1, 'sesam': 1, 'mohn': 1, 'hanfsamen': 1, 'flohsamenschalen': 1, 'pelati': 1, 'gehackte_tomaten': 1, 'tomatenpueree': 1, 'passata_di_pomodoro': 1, 'pesto': 1, 'fertige_pastasauce': 1, 'kokosmilch': 1, 'maiskoerner': 1, 'erbsen_und_karotten': 1, 'gewuerzgurken_cornichons': 1, 'silberzwiebeln': 1, 'oliven': 1, 'kapern': 1, 'thon': 1, 'sardinen_makrelen': 1, 'apfelmus': 1, 'ravioli': 1, 'roesti': 1, 'suppen': 1, 'bouillon': 1, 'bratensauce': 1, 'ketchup': 1, 'mayonnaise': 1, 'senf': 1, 'salatdressing': 1, 'sojasauce': 1, 'sweet_chili_sauce': 1, 'maggi_wuerze': 1, 'aromat': 1, 'tiefkuehlpizza': 1, 'getrocknete_tomaten': 1, 'artischockenherzen': 1, 'peperoni_eingelegt_antipasti': 1, 'essiggurken_scheiben': 1, 'sauerkraut': 1, 'rotkraut': 1, 'spargeln_im_glas': 1, 'champignons': 1, 'bambussprossen': 1, 'ananas_scheiben': 1, 'sardellenfilets': 1, 'fisch_terrine_thon_mousse': 1, 'hummus_variationen': 1, 'guacamole': 1, 'tzatziki': 1, 'salsa_sauce': 1, 'currypaste': 1, 'teriyaki_sauce': 1, 'austern_sauce_fischsauce': 1, 'wasabi_paste': 1, 'tahini': 1, 'harissa': 1, 'bbq_sauce': 1, 'cocktailsauce_tartarsauce': 1, 'meerrettich': 1, 'preiselbeeren': 1, 'tiefkuehl_beerenmischung': 1, 'tiefkuehl_erbsen_tiefkuehl': 1, 'tiefkuehl_pommes_frites': 1, 'fertig_lasagne_fertig': 1, 'polpa_datterini_tomaten': 1, 'sardellenpaste': 1, 'misopaste': 1, 'sriracha_sauce': 1, 'hoisin_sauce': 1, 'sweet_sour_sauce': 1, 'worcestersauce': 1, 'tabasco_chilisauce': 1, 'aceto_balsamico_crema': 1, 'trueffelpaste_trueffeloel': 1, 'nori_algenblaetter': 1, 'wasserkastanien': 1, 'palmherzen': 1, 'jalapenos': 1, 'chipotle_chilis': 1, 'kapernaepfel': 1, 'schwarze_nuesse': 1, 'fond': 1, 'koerniger_senf': 1, 'ajvar': 1, 'tapenade': 1, 'kimchi': 1, 'tiefkuehl_lauch_tiefkuehl': 1, 'tiefkuehl_himbeeren_tiefkuehl': 1, 'tiefkuehl_kraeuter': 1, 'olivenoel': 1, 'rapsoel': 1, 'sonnenblumenoel_bratoel': 1, 'balsamico_essig': 1, 'apfelessig_kraeuteressig': 1, 'kochsalz': 1, 'meersalz': 1, 'schwarzer_pfeffer': 1, 'paprikapulver': 1, 'currypulver': 1, 'muskatnuss': 1, 'zimt': 1, 'oregano_thymian_rosmarin': 1, 'kreuzkuemmel': 1, 'kurkuma': 1, 'kristallzucker': 1, 'puderzucker': 1, 'rohrzucker': 1, 'vanillezucker': 1, 'backpulver': 1, 'natron': 1, 'schokoladenwuerfeli_kuvertuere': 1, 'kakaopulver': 1, 'mandeln': 1, 'haselnuesse': 1, 'kokosoel': 1, 'sesamoel': 1, 'baumnussoel_haselnussoel': 1, 'kuerbiskernoel': 1, 'weissweinessig_rotweinessig': 1, 'reisessig': 1, 'fleur_de_sel': 1, 'kraeutersalz': 1, 'knoblauchpulver_zwiebelpulver': 1, 'cayennepfeffer_chiliflocken': 1, 'safran': 1, 'kardamom_nelken_sternanis': 1, 'lorbeerblaetter': 1, 'majoran_salbei_dill': 1, 'gelatine_agar_agar': 1, 'vanilleschote_vanillepaste': 1, 'zitronensaft_orangensaft': 1, 'lebensmittelfarbe': 1, 'kokosraspel': 1, 'pistazien': 1, 'erdnussoel': 1, 'leinoel': 1, 'sherryessig_himbeeressig': 1, 'kuemmel': 1, 'koriandersamen': 1, 'fenchelsamen_anissamen': 1, 'wacholderbeeren': 1, 'piment': 1, 'kraeuter_der_provence': 1, 'ras_el_hanout_garam_masala': 1, 'fuenf_gewuerze_pulver': 1, 'sumach_schwarzkuemmel': 1, 'lebkuchengewuerz': 1, 'fajita_taco_gewuerzmischung': 1, 'kaffir_limettenblaetter': 1, 'hirschhornsalz_pottasche': 1, 'zitronat_orangeat': 1, 'marzipan_rohmasse': 1, 'tortenguss': 1, 'schokoladenglasur_kuchenglasur': 1, 'rahmhalter_sahnesteif': 1, 'geliermittel_konfituerenzucker': 1, 'hagelzucker_traubenzucker': 1, 'kokosbluetenzucker': 1, 'ahornsirup_agavendicksaft': 1, 'birnel': 1, 'granatapfelsirup_dattelsirup': 1, 'rosenwasser': 1, 'esspapier_oblaten': 1, 'puddingpulver': 1, 'weinsteinbackpulver': 1, 'hefeflocken': 1, 'konfituere': 1, 'honig': 1, 'nutella_haselnusscreme': 1, 'erdnussbutter': 1, 'ovomaltine_crunchy_cream': 1, 'milchschokolade': 1, 'dunkle_schokolade': 1, 'schokoladenstaengeli': 1, 'guetzli': 1, 'kaegi_fret': 1, 'biberli': 1, 'gummibaerchen_fruchtgummi': 1, 'bonbons': 1, 'glace': 1, 'kartoffelchips': 1, 'salzstaengeli_bretzeli': 1, 'tortilla_chips': 1, 'popcorn': 1, 'erdnuesse': 1, 'cashewnuesse': 1, 'baumnuesse': 1, 'studentenfutter': 1, 'rosinen_sultaninen': 1, 'getrocknete_aprikosen_pflaumen': 1, 'getreideriegel_farmer_staengel': 1, 'kaugummi': 1, 'kuchen_cakes': 1, 'cracker': 1, 'reis_cracker_aperogebaeck': 1, 'marroni': 1, 'cenovis': 1, 'parfait': 1, 'le_parfait_vegetal': 1, 'kastanienpueree_vermicelles': 1, 'toblerone': 1, 'ragusa_torino': 1, 'basler_laeckerli': 1, 'tirggel': 1, 'nusstorte': 1, 'carac': 1, 'spitzbuben_mailaenderli': 1, 'luxemburgerli_macarons': 1, 'meringues': 1, 'marshmallows': 1, 'lakritze': 1, 'zweifel_snacketti': 1, 'dar_vida': 1, 'erdnussflips': 1, 'macadamianuesse_pekannuesse': 1, 'trockenfleisch_snacks': 1, 'weisse_schokolade': 1, 'mandelmus_cashewmus': 1, 'quittenpaste_quittenkaese': 1, 'speculoos_amaretti': 1, 'nachos': 1, 'mineralwasser_mit_kohlensaeure': 1, 'mineralwasser_ohne': 1, 'suessgetraenke': 1, 'rivella': 1, 'eistee': 1, 'apfelschorle_suessmost': 1, 'orangensaft': 1, 'apfelsaft': 1, 'multivitaminsaft': 1, 'sirup': 1, 'kaffeebohnen': 1, 'kaffeekapseln': 1, 'loeslicher_kaffee': 1, 'schwarztee': 1, 'kraeutertee': 1, 'fruechtetee': 1, 'ovomaltine': 1, 'caotina': 1, 'bier': 1, 'alkoholfreies_bier': 1, 'weisswein': 1, 'rotwein': 1, 'prosecco_schaumwein': 1, 'energy_drink': 1, 'tonics_bitter_lemon': 1, 'kombucha': 1, 'mate_eistee': 1, 'ingwer_shot': 1, 'tomatensaft': 1, 'grapefruitsaft_cranberrysaft': 1, 'kokoswasser': 1, 'gruentee_weisser_tee': 1, 'matcha_pulver': 1, 'chai_tee_chai_latte_pulver': 1, 'zichorienkaffee': 1, 'rosewein': 1, 'cidre_apfelwein': 1, 'panache': 1, 'gin_vodka_rum_whisky': 1, 'aperol_campari_hugo': 1, 'kirsch': 1, 'williams_zwetschgenwasser': 1, 'cognac_weinbrand': 1, 'marsala_portwein_sherry': 1, 'amaretto_grand_marnier': 1, 'mirin_sake': 1};
+var ZUTAT_BILD_TERME = 'aepfel>aepfel|apfel>aepfel|banane>bananen|birne>birnen|orange>orangen|mandarine>mandarinen_clementinen|clementine>mandarinen_clementinen|zitrone>zitronen|limette>limetten|traube>trauben|weintraube>trauben|erdbeere>erdbeeren|himbeere>himbeeren|heidelbeere>heidelbeeren|blaubeere>heidelbeeren|brombeere>brombeeren|kiwis>kiwis|kiwi>kiwis|mango>mango|ananas>ananas|avocados>avocados|avocado>avocados|wassermelone>wassermelone|honigmelone>honigmelone_galia|galia>honigmelone_galia|pfirsiche>pfirsiche|pfirsich>pfirsiche|nektarine>nektarinen|aprikose>aprikosen|zwetschge>zwetschgen_pflaumen|pflaume>zwetschgen_pflaumen|kirsche>kirschen|grapefruit>grapefruit|pampelmuse>grapefruit|granatapfel>granatapfel|papaya>papaya|passionsfrucht>passionsfrucht_maracuja|maracuja>passionsfrucht_maracuja|litschis>litschis|litschi>litschis|kaki>kaki_persimon|persimon>kaki_persimon|feige>feigen|quitte>quitten|rhabarber>rhabarber|johannisbeere>johannisbeeren|stachelbeere>stachelbeeren|mirabelle>mirabellen|blutorange>blutorangen|pomelo>pomelo|kumquats>kumquats|kokosnuss>kokosnuss|kokosnuss frisch>kokosnuss|dattel>datteln|medjool>datteln_getrocknet_z_b_medjool|datteln getrocknet>datteln_getrocknet_z_b_medjool|cranberries>cranberries|cranberry>cranberries|cranberrys>cranberries|feigen getrocknet>feigen_getrocknet|apfelringe>apfelringe|sauerkirsche>sauerkirschen_weichseln|weichsel>sauerkirschen_weichseln|mandarinen schnitze>mandarinen_schnitze|mandarinen dose>mandarinen_schnitze|mandarinenschnitze>mandarinen_schnitze|birnenhaelfte>birnenhaelften|birnen dose>birnenhaelften|lychee>lychees|kartoffel>kartoffel|haerdoepfel>kartoffel|haerdapfel>kartoffel|karotte>ruebli|ruebli>ruebli|rueebli>ruebli|moehre>ruebli|zwiebel>zwiebel|rote zwiebel>zwiebel|knoblauch>knoblauch|knoblauchzehe>knoblauch|knoblauchknolle>knoblauch|tomate>tomate|*tomate>tomate|rispentomate>tomate|strauchtomate>tomate|tomaten frisch>tomate|cherrytomate>cherrytomaten|kirschtomate>cherrytomaten|cocktailtomate>cherrytomaten|gurke>gurke|*gurke>gurke|salatgurke>gurke|schlangengurke>gurke|peperoni>peperoni|paprika>peperoni|rote paprika>peperoni|gelbe paprika>peperoni|gruene paprika>peperoni|peperoni rot>peperoni|zucchetti>zucchetti|zucchini>zucchetti|courgette>zucchetti|aubergine>aubergine|brokkoli>broccoli|broccoli>broccoli|blumenkohl>blumenkohl|karfiol>blumenkohl|eisbergsalat>eisbergsalat|eisberg>eisbergsalat|kopfsalat>kopfsalat|nuesslisalat>nuesslisalat|feldsalat>nuesslisalat|nuessli>nuesslisalat|rucola>rucola|rauke>rucola|ruccola>rucola|mischsalat>mischsalat|spinat>spinat|blattspinat>spinat|tk spinat>spinat|spinat tk>spinat|spinat tiefgefrore>spinat|spinat tiefgekuehlt>spinat|tiefkuehlspinat>spinat|lauch>lauch|porree>lauch|*lauch>lauch|sellerie>sellerie|knollensellerie>sellerie|stangensellerie>sellerie|bleichsellerie>sellerie|fenchel>fenchel|kohlrabi>kohlrabi|radiesche>radieschen|radiesli>radieschen|randen gekocht>randen_gekocht_im_vakuumbeutel|randen vakuum>randen_gekocht_im_vakuumbeutel|rande gekocht>randen_gekocht_im_vakuumbeutel|kuerbis>kuerbis|butternut>kuerbis|hokkaido>kuerbis|butternutkuerbis>kuerbis|spargel>spargeln|gruener spargel>spargeln|weisser spargel>spargeln|champignon>champignon|champignons frisch>champignon|eierschwaemmli>eierschwaemmli_mischpilze|mischpilze>eierschwaemmli_mischpilze|pfifferling>eierschwaemmli_mischpilze|pfifferlinge>eierschwaemmli_mischpilze|pilzmischung>eierschwaemmli_mischpilze|gemischte pilze>eierschwaemmli_mischpilze|maiskolbe>maiskolben|gruene bohne>bohnen|buschbohne>bohnen|gartenbohne>bohnen|fisole>bohnen|rosenkohl>rosenkohl|weisskabis>weisskabis_rotkabis|rotkabis>weisskabis_rotkabis|kabis>weisskabis_rotkabis|weisskohl>weisskabis_rotkabis|rotkohl>weisskabis_rotkabis|wirz>wirz|wirsing>wirz|wirsingkohl>wirz|krautstiel>krautstiel|mangold>krautstiel|fruehlingszwiebel>fruehlingszwiebeln|lauchzwiebel>fruehlingszwiebeln|schalotte>schalotten|ingwer>ingwer|peperoncini>peperoncini_chili|chili>peperoncini_chili|chilis>peperoncini_chili|chilischote>peperoncini_chili|peperoncino>peperoncini_chili|*chili>peperoncini_chili|kresse>kresse|gartenkresse>kresse|*kresse>kresse|petersilie>petersilie_schnittlauch|schnittlauch>petersilie_schnittlauch|basilikum>petersilie_schnittlauch|basilikum frisch>petersilie_schnittlauch|petersilie frisch>petersilie_schnittlauch|glattpetersilie>petersilie_schnittlauch|peterli>petersilie_schnittlauch|suesskartoffel>suesskartoffel|pastinake>pastinaken|peterliwurzel>peterliwurzeln|topinambur>topinambur|schwarzwurzel>schwarzwurzeln|artischocke>artischocken|chicoree>chicoree|lattich>lattich|endiviensalat>endiviensalat|zuckerhut>zuckerhut|cicorino rosso>cicorino_rosso|kefe>kefen|zuckerschote>kefen|zuckererbse>kefen|edamame>edamame|sprosse>sprossen_keimlinge|keimlinge>sprossen_keimlinge|mungobohnensprosse>sprossen_keimlinge|alfalfa>sprossen_keimlinge|pak choi>pakchoi|bok choy>pakchoi|chinakohl>chinakohl|weissruebe>weissrueben|steckruebe>steckrueben|rettich>rettich|weisser rettich>rettich|okraschote>okraschoten|austernpilze>austernpilze_kraeuterseitlinge|kraeuterseitlinge>austernpilze_kraeuterseitlinge|austernpilz>austernpilze_kraeuterseitlinge|kraeuterseitling>austernpilze_kraeuterseitlinge|seitling>austernpilze_kraeuterseitlinge|shiitake pilze>shiitake_pilze|shiitake>shiitake_pilze|morchel>morcheln|koriander>koriander|korianderblaetter>koriander|minze>minze_rosmarin_thymian|rosmarin>minze_rosmarin_thymian|thymian>minze_rosmarin_thymian|thymian frisch>minze_rosmarin_thymian|rosmarin frisch>minze_rosmarin_thymian|oregano frisch>minze_rosmarin_thymian|pfefferminze>minze_rosmarin_thymian|pfefferminz>minze_rosmarin_thymian|minze frisch>minze_rosmarin_thymian|baerlauch>baerlauch|kerbel>kerbel_liebstoeckel_estragon|liebstoeckel>kerbel_liebstoeckel_estragon|estragon>kerbel_liebstoeckel_estragon|salbei>salbei_majoran_dill|majoran>salbei_majoran_dill|dill>salbei_majoran_dill|salbei frisch>salbei_majoran_dill|dill frisch>salbei_majoran_dill|majoran frisch>salbei_majoran_dill|zitronenmelisse>zitronenmelisse|zitronengras>zitronengras|galgant>galgant_kurkumawurzel|kurkumawurzel>galgant_kurkumawurzel|steinpilze>steinpilze|steinpilz>steinpilze|doerrbohne>doerrbohnen|stangenbohne>stangenbohnen_feuerbohnen|feuerbohne>stangenbohnen_feuerbohnen|rande>randen|rote bete>randen|rote beete>randen|romanesco>romanesco|katalogna>katalogna_loewenzahn_portulak|loewenzahn>katalogna_loewenzahn_portulak|portulak>katalogna_loewenzahn_portulak|brunnenkresse>brunnenkresse|fleischtomate>fleischtomaten|ochsenherztomate>fleischtomaten|ochsenherz>fleischtomaten|habanero>habanero_jalapeno_chilis|jalape o chilis>habanero_jalapeno_chilis|vollmilch>vollmilch|milch>vollmilch|frischmilch>vollmilch|milchdrink>milchdrink|teilentrahmte milch>milchdrink|halbfettmilch>milchdrink|magermilch>milchdrink|haferdrink>haferdrink_sojadrink|sojadrink>haferdrink_sojadrink|hafermilch>haferdrink_sojadrink|sojamilch>haferdrink_sojadrink|pflanzenmilch>haferdrink_sojadrink|pflanzendrink>haferdrink_sojadrink|oatly>haferdrink_sojadrink|vollrahm>vollrahm|rahm>vollrahm|sahne>vollrahm|schlagsahne>vollrahm|schlagrahm>vollrahm|halbrahm>halbrahm|kaffeerahm>kaffeerahm|kaffeesahne>kaffeerahm|sauerrahm>sauerrahm|saurer rahm>sauerrahm|creme fraiche>creme_fraiche|mascarpone>mascarpone|butter>butter|kraeuterbutter>kraeuterbutter|margarine>margarine|naturejoghurt>naturejoghurt|joghurt>naturejoghurt|jogurt>naturejoghurt|yoghurt>naturejoghurt|naturjoghurt>naturejoghurt|joghurt nature>naturejoghurt|joghurt natur>naturejoghurt|fruchtjoghurt>fruchtjoghurt|griechisches joghurt>griechisches_joghurt|griechischer joghurt>griechisches_joghurt|joghurt griechisch>griechisches_joghurt|griechischer jogurt>griechisches_joghurt|magerquark>magerquark|quark>magerquark|rahmquark>rahmquark|huettenkaese>huettenkaese|cottage cheese>huettenkaese|frischkaese>frischkaese|philadelphia>frischkaese|cantadou>frischkaese|rahmfrischkaese>frischkaese|doppelrahmfrischkaese>frischkaese|eier>eier|ei>eier|eigelb>eier|eiweiss>eier|eidotter>eier|eiklar>eier|gruyere aop>gruyere_aop|gruyere>gruyere_aop|greyerzer>gruyere_aop|emmentaler aop>emmentaler_aop|emmentaler>emmentaler_aop|emmental>emmentaler_aop|emmentaler kaese>emmentaler_aop|appenzeller>appenzeller|tilsiter>tilsiter|sbrinz aop>sbrinz_aop|raclettekaese>raclettekaese|raclette>raclettekaese|fondue mischung>fondue_mischung|fondue>fondue_mischung|fonduekaese>fondue_mischung|kaesefondue>fondue_mischung|mozzarella>mozzarella|parmesan>parmesan_grana_padano|grana padano>parmesan_grana_padano|parmigiano>parmesan_grana_padano|parmigiano reggiano>parmesan_grana_padano|sbrinz>parmesan_grana_padano|feta>feta|fetakaese>feta|camembert>camembert_brie|brie>camembert_brie|tete de moine>tete_de_moine|buendner bergkaese>buendner_bergkaese|reibkaese mischung>reibkaese_mischung|reibkaese>reibkaese_mischung|gratinkaese>reibkaese_mischung|schmelzkaese scheibe>schmelzkaese_scheiben|ziger>ziger|ricotta>ricotta|halloumi>halloumi|babysbel>babysbel_kiri|kiri>babysbel_kiri|milchmischgetraenke>milchmischgetraenke|buttermilch>buttermilch|molke>molke|kefir>kefir|skyr>skyr|kondensmilch>kondensmilch|kokosjoghurt>kokosjoghurt_sojajoghurt|sojajoghurt>kokosjoghurt_sojajoghurt|mandeljoghurt>mandeljoghurt|reismilch>reismilch_mandelmilch|mandelmilch>reismilch_mandelmilch|reisdrink>reismilch_mandelmilch|mandeldrink>reismilch_mandelmilch|sprayrahm>schlagrahm|spraysahne>schlagrahm|schlagrahm spraydose>schlagrahm|sahne spray>schlagrahm|vacherin fribourgeois aop>vacherin_fribourgeois_aop|vacherin mont d or aop>vacherin_mont_d_or_aop|gorgonzola>gorgonzola_roquefort|roquefort>gorgonzola_roquefort|blauschimmelkaese>gorgonzola_roquefort|ziegenkaese rolle>ziegenkaese_rolle|ziegenkaese>ziegenkaese_rolle|chevre>ziegenkaese_rolle|burrata>burrata|pecorino romano>pecorino_romano|pecorino>pecorino_romano|cheddar>cheddar|cheddarkaese>cheddar|gouda>gouda_edamer|edamer>gouda_edamer|tomme vaudoise>tomme_vaudoise|schabziger>schabziger|wachteleier>wachteleier|creme double>creme_double|schmand>schmand|halbfettquark>halbfettquark|ziegenfrischkaese>ziegenfrischkaese|schafskaese>schafskaese_manouri|manouri>schafskaese_manouri|paneer>paneer|formaggini>formaggini|provolone>provolone_scamorza|scamorza>provolone_scamorza|taleggio>taleggio|manchego>manchego|bratbutter>bratbutter_butterschmalz|butterschmalz>bratbutter_butterschmalz|ghee>bratbutter_butterschmalz|vegane butter>vegane_butter_kochcreme|kochcreme>vegane_butter_kochcreme|cremefine>vegane_butter_kochcreme|pflanzenrahm>vegane_butter_kochcreme|pouletbrust>pouletbrust|pouletbrustfilet>pouletbrust|pouletbruest>pouletbrust|pouletbrueste>pouletbrust|huehnerbrust>pouletbrust|poulet brust>pouletbrust|pouletbruestli>pouletbrust|pouletgeschnetzeltes>pouletgeschnetzeltes|pouletgeschnetzelte>pouletgeschnetzeltes|poulet geschnetzelt>pouletgeschnetzeltes|geschnetzeltes poulet>pouletgeschnetzeltes|pouletfluegeli>pouletfluegeli_pouletschenkel|pouletschenkel>pouletfluegeli_pouletschenkel|hackfleisch>hackfleisch|rinderhackfleisch>hackfleisch|rindshackfleisch>hackfleisch|ghackets>hackfleisch|gehacktes>hackfleisch|hackfleisch rind>hackfleisch|hackfleisch gemischt>hackfleisch_gemischt_rind|hackfleisch rind schwein>hackfleisch_gemischt_rind|gemischtes hackfleisch>hackfleisch_gemischt_rind|hackfleisch schwein>hackfleisch_gemischt_rind|rindsplaetzli>rindsplaetzli_rindsentrecote|rindsentrecote>rindsplaetzli_rindsentrecote|entrecote>rindsplaetzli_rindsentrecote|rindsragout>rindsragout_voressen|voresse>rindsragout_voressen|rindsvoresse>rindsragout_voressen|rindsgulasch>rindsragout_voressen|gulasch>rindsragout_voressen|kalbsgeschnetzeltes>kalbsgeschnetzeltes|kalbsbratwurst>kalbsbratwurst|schweinsplaetzli>schweinsplaetzli|schweinskotelett>schweinsplaetzli|schweinsschnitzel>schweinsplaetzli|schweinsfilet>schweinsfilet|speckwuerfeli>speckwuerfeli|speckwuerfel>speckwuerfeli|speck wuerfel>speckwuerfeli|bratspeck>bratspeck|speck>bratspeck|bacon>bratspeck|speckscheibe>bratspeck|cervelat>cervelat|wienerli>wienerli_frankfurterli|frankfurterli>wienerli_frankfurterli|wiener>wienerli_frankfurterli|frankfurter>wienerli_frankfurterli|landjaeger>landjaeger|salami>salami|schinke>schinken|kochschinke>schinken|rohschinke>rohschinken_buendnerfleisch|buendnerfleisch>rohschinken_buendnerfleisch|prosciutto>rohschinken_buendnerfleisch|serrano>rohschinken_buendnerfleisch|schinken roh>rohschinken_buendnerfleisch|mostbroeckli>mostbroeckli|lyoner>lyoner_fleischkaese|fleischkaese>lyoner_fleischkaese|cipollata>cipollata|lachsfilet>lachsfilet|lachs>lachsfilet|rauchlachs>rauchlachs|raeucherlachs>rauchlachs|geraeucherter lachs>rauchlachs|forellenfilet>forellenfilet|eglifilets>eglifilets|crevette>crevetten|garnele>crevetten|shrimps>crevetten|scampi>crevetten|fischstaebli>fischstaebli|fischstaebche>fischstaebli|tofu>tofu|tofu natur>tofu|tofu fest>tofu|raeuchertofu>tofu|tofu geraeuchert>tofu|veganes geschnetzeltes>veganes_geschnetzeltes_burger|burger>veganes_geschnetzeltes_burger|falafel>falafel|hummus>hummus|leberwurst>leberwurst_streichwurst|streichwurst>leberwurst_streichwurst|tartar>tartar|schweinsbratwurst>schweinsbratwurst|bratwurst>schweinsbratwurst|rindsfilet>rindsfilet|rindshuft>rindshuft_rindsstotzen|rindsstotze>rindshuft_rindsstotzen|kalbsplaetzli>kalbsplaetzli_kalbssteak|kalbssteak>kalbsplaetzli_kalbssteak|kalbsleber>kalbsleber|schweinshals>schweinshals|schweinsnierstueck>schweinshals|schweinsgeschnetzeltes>schweinsgeschnetzeltes|lammkoteletts>lammkoteletts_lammnierstueck|lammnierstueck>lammkoteletts_lammnierstueck|lammgigot>lammgigot_lammragout|lammragout>lammgigot_lammragout|kaninche>kaninchen|pouletschenkel knoche>pouletschenkel_ohne_knochen|trutenbrust>trutenbrust|trutengeschnetzeltes>trutenbrust|putenbrust>trutenbrust|trute>trutenbrust|putengeschnetzeltes>trutenbrust|entenbrust>entenbrust|siedfleisch>siedfleisch|rippli>rippli|schueblig>schueblig|salsiz>salsiz|pantli>pantli_appenzeller_siedwurst|appenzeller siedwurst>pantli_appenzeller_siedwurst|mortadella>mortadella|aufschnitt>aufschnitt|thonsteak>thonsteak|dorade>dorade_wolfsbarsch|wolfsbarsch>dorade_wolfsbarsch|kabeljaufilet>kabeljaufilet_seelachsfilet|seelachsfilet>kabeljaufilet_seelachsfilet|zanderfilet>zanderfilet|muschel>muscheln|seitan>seitan_tempeh_quorn|tempeh>seitan_tempeh_quorn|quor>seitan_tempeh_quorn|pancetta>pancetta_guanciale|guanciale>pancetta_guanciale|chorizo>chorizo|merguez>merguez|salsiccia>salsiccia|kalbs rindshaxe>kalbs_oder_rindshaxen|schweinsschulter>schweinsschulter_pulled_pork|pulled pork>schweinsschulter_pulled_pork|hackfleisch lamm>hackfleisch_lamm_oder_poulet|hackfleisch poulet>hackfleisch_lamm_oder_poulet|lammhackfleisch>hackfleisch_lamm_oder_poulet|pouletgehacktes>hackfleisch_lamm_oder_poulet|ganzes poulet>ganzes_poulet|mistkratzerli>ganzes_poulet|brathaehnche>ganzes_poulet|brathuhn>ganzes_poulet|markbeine>markbeine|pangasiusfilet>pangasiusfilet_rotbarschfilet|rotbarschfilet>pangasiusfilet_rotbarschfilet|tintenfischringe>tintenfischringe|jakobsmuschel>jakobsmuscheln|riesenkrevette>riesenkrevetten|seidentofu>seidentofu|sojagranulat>sojagranulat_sojaschnetzel|sojaschnetzel>sojagranulat_sojaschnetzel|ruchbrot>ruchbrot|halbweissbrot>halbweissbrot|weissbrot>halbweissbrot|vollkornbrot>vollkornbrot_mehrkornbrot|mehrkornbrot>vollkornbrot_mehrkornbrot|butterzopf>butterzopf|zopf>butterzopf|gipfeli>gipfeli|weggli>weggli|mutschli>mutschli|buerli>buerli|toastbrot>toastbrot|toast>toastbrot|baguette>baguette_pariserbrot|pariserbrot>baguette_pariserbrot|ciabatta>ciabatta|tortilla wraps>tortilla_wraps|tortilla>tortilla_wraps|tortillas>tortilla_wraps|wraps>tortilla_wraps|wrap>tortilla_wraps|weizentortilla>tortilla_wraps|pita brot>pita_brot|knaeckebrot>knaeckebrot|zwieback>zwieback|reiswaffel>reiswaffeln_maiswaffeln|maiswaffel>reiswaffeln_maiswaffeln|blaetterteig>blaetterteig|blaetterteig tiefgekuehlt>blaetterteig|kuchenteig>kuchenteig|muerbeteig>kuchenteig|pizzateig>pizzateig|flammkuchenteig>flammkuchenteig|spaetzli>spaetzli_knoepfli|knoepfli>spaetzli_knoepfli|spaetzle>spaetzli_knoepfli|schupfnudel>schupfnudeln_gnocchi|gnocchi frisch>schupfnudeln_gnocchi|ravioli>ravioli_tortelloni|tortelloni>ravioli_tortelloni|tortellini>ravioli_tortelloni|paniermehl>paniermehl|semmelbroesel>paniermehl|hefe>hefe|*hefe>hefe|trockenhefe>hefe|frischhefe>hefe|backhefe>hefe|backhefe trocke>hefe|urdinkel brot>urdinkel_brot|tessinerbrot>tessinerbrot|walliser roggenbrot aop>walliser_roggenbrot_aop|st galler brot>st_galler_brot|basler brot>basler_brot|laugenbrezel>laugenbrezel_laugenstange|laugenstange>laugenbrezel_laugenstange|schoggigipfeli>schoggigipfeli_mandelgipfeli|mandelgipfeli>schoggigipfeli_mandelgipfeli|nussgipfel>nussgipfel|berliner>berliner_schenkeli|schenkeli>berliner_schenkeli|fasnachtschueechli>berliner_schenkeli|waehenbode>waehenboden|strudelteig>strudelteig|filoteig>filoteig_yufkateig|yufkateig>filoteig_yufkateig|burger buns>burger_buns|hot dog broetche>hot_dog_broetchen|grissini>grissini|biskuitbode>biskuitboden|loeffelbiskuits>loeffelbiskuits|taco shells>taco_shells|naan brot>naan_brot_fladenbrot|fladenbrot>naan_brot_fladenbrot|focaccia>focaccia|pumpernickel>pumpernickel_schwarzbrot|schwarzbrot>pumpernickel_schwarzbrot|bagels>bagels|english muffins>english_muffins|pastetli>pastetli|wan tan blaetter>wan_tan_blaetter_gyoza_teig|gyoza teig>wan_tan_blaetter_gyoza_teig|reisblaetter>reisblaetter|panko>panko|spaghetti>spaghetti|spaghettini>spaghetti|penne>penne|pasta>penne|teigware>penne|nudel>penne|hoernli>hoernli|maccheroni hoernli>hoernli|fusilli>fusilli_spiralen|spirale>fusilli_spiralen|tagliatelle>tagliatelle|lasagneblaetter>lasagneblaetter|vollkorn pasta>vollkorn_pasta|vollkornpasta>vollkorn_pasta|vollkornnudel>vollkorn_pasta|vollkornspaghetti>vollkorn_pasta|langkornreis>langkornreis_parboiled_reis|parboiled reis>langkornreis_parboiled_reis|reis>langkornreis_parboiled_reis|parboiled>langkornreis_parboiled_reis|naturreis>langkornreis_parboiled_reis|basmatireis>basmatireis|basmati>basmatireis|jasminreis>jasminreis|risottoreis>risottoreis|risotto reis>risottoreis|arborio>risottoreis|carnaroli>risottoreis|couscous>couscous|bulgur>bulgur|quinoa>quinoa|polenta>polenta|maisgriess>polenta|polenta instant>polenta|haferflocke>haferflocken|haferflocken fein>haferflocken|haferflocken grob>haferflocken|kernige haferflocke>haferflocken|birchermueesli mischung>birchermueesli_mischung|cornflakes>cornflakes_knuspermueesli|knuspermueesli>cornflakes_knuspermueesli|weissmehl>weissmehl|mehl>weissmehl|weizenmehl>weissmehl|ruchmehl>ruchmehl_halbweissmehl|halbweissmehl>ruchmehl_halbweissmehl|zopfmehl>zopfmehl|maizena>maizena|maisstaerke>maizena|speisestaerke>maizena|linse>linsen|rote linse>linsen|braune linse>linsen|gruene linse>linsen|kichererbse>kichererbsen|kichererbsen dose>kichererbsen|kichererbsen glas>kichererbsen|kidneybohne>kidneybohnen_weisse_bohnen|weisse bohne>kidneybohnen_weisse_bohnen|farfalle>farfalle|rigatoni>rigatoni_maccheroni|maccheroni>rigatoni_maccheroni|orzo>orzo_risoni|risoni>orzo_risoni|glasnudel>glasnudeln_reisnudeln|reisnudel>glasnudeln_reisnudeln|udon nudel>udon_nudeln_mie_nudeln|mie nudel>udon_nudeln_mie_nudeln|wildreis>wildreis|sushireis>sushireis|milchreis>milchreis|rundkornreis>milchreis|hirse>hirse|buchweize>buchweizen|amaranth>amaranth|chiasame>chiasamen|leinsame>leinsamen|leinsaat>leinsamen|sonnenblumenkerne>sonnenblumenkerne_kuerbiskerne|kuerbiskerne>sonnenblumenkerne_kuerbiskerne|sonnenblumenker>sonnenblumenkerne_kuerbiskerne|kuerbisker>sonnenblumenkerne_kuerbiskerne|pinienkerne>pinienkerne|pinienker>pinienkerne|cannelloni roehre>cannelloni_roehren|gnocchi>gnocchi|hartweizengriess>hartweizengriess|weichweizengriess>hartweizengriess|griess>hartweizengriess|dinkelmehl>dinkelmehl|buchweizenmehl>buchweizenmehl_kastanienmehl|kastanienmehl>buchweizenmehl_kastanienmehl|kichererbsenmehl>kichererbsenmehl|maismehl>maismehl|kartoffelstaerke>kartoffelstaerke|rollgerste>rollgerste|gerste>rollgerste|gerstengraupe>rollgerste|graupe>rollgerste|belugalinse>belugalinsen_puy_linsen|puy linse>belugalinsen_puy_linsen|schaelerbse>schaelerbsen|schwarze bohne>schwarze_bohnen_pintobohnen|pintobohne>schwarze_bohnen_pintobohnen|schwarzbohne>schwarze_bohnen_pintobohnen|borlotti bohne>borlotti_bohnen_weisse|weisse riesenbohne>borlotti_bohnen_weisse|borlotti>borlotti_bohnen_weisse|borlottibohne>borlotti_bohnen_weisse|kichererbsen getrocknet>kichererbsen_getrocknet|kichererbse getrocknet>kichererbsen_getrocknet|sesam>sesam|sesamkoerner>sesam|sesamsame>sesam|schwarzer sesam>sesam|weisser sesam>sesam|mohn>mohn|hanfsame>hanfsamen|flohsamenschale>flohsamenschalen|pelati>pelati|geschaelte tomate>pelati|tomaten geschaelt>pelati|gehackte tomate>gehackte_tomaten|tomaten gehackt>gehackte_tomaten|tomaten dose>gehackte_tomaten|tomaten konserve>gehackte_tomaten|tomaten aus der dose>gehackte_tomaten|dosentomate>gehackte_tomaten|stueckige tomate>gehackte_tomaten|tomatenstuecke>gehackte_tomaten|tomaten stueckig>gehackte_tomaten|tomatenpueree>tomatenpueree|tomatenmark>tomatenpueree|tomatenpaste>tomatenpueree|passata di pomodoro>passata_di_pomodoro|passata>passata_di_pomodoro|passierte tomate>passata_di_pomodoro|tomatenpassata>passata_di_pomodoro|pesto>pesto|pesto verde>pesto|pesto rosso>pesto|fertige pastasauce>fertige_pastasauce|pastasauce>fertige_pastasauce|tomatensauce>fertige_pastasauce|tomatensosse>fertige_pastasauce|bolognese sauce>fertige_pastasauce|arrabbiata>fertige_pastasauce|kokosmilch>kokosmilch|maiskoerner>maiskoerner|mais>maiskoerner|zuckermais>maiskoerner|mais dose>maiskoerner|mais tk>maiskoerner|tk mais>maiskoerner|mais tiefgekuehlt>maiskoerner|erbsen karotte>erbsen_und_karotten|erbsen und karotte>erbsen_und_karotten|erbsli und rueebli>erbsen_und_karotten|erbsli rueebli>erbsen_und_karotten|gewuerzgurke>gewuerzgurken_cornichons|cornichons>gewuerzgurken_cornichons|cornichon>gewuerzgurken_cornichons|essiggurke>gewuerzgurken_cornichons|silberzwiebel>silberzwiebeln|olive>oliven|schwarze olive>oliven|gruene olive>oliven|kaper>kapern|thon>thon|thunfisch>thon|sardine>sardinen_makrelen|makrele>sardinen_makrelen|apfelmus>apfelmus|ravioli dose>ravioli|ravioli hero>ravioli|roesti>roesti|suppe>suppen|bouillon>bouillon|bruehe>bouillon|gemuesebruehe>bouillon|gemuesebouillon>bouillon|fleischbruehe>bouillon|bruehwuerfel>bouillon|huehnerbouillon>bouillon|rindsbouillon>bouillon|gemuesebruehe pulver>bouillon|bratensauce>bratensauce|ketchup>ketchup|mayonnaise>mayonnaise|mayo>mayonnaise|senf>senf|salatdressing>salatdressing|dressing>salatdressing|salatsauce>salatdressing|sojasauce>sojasauce|sojasosse>sojasauce|soja sauce>sojasauce|shoyu>sojasauce|tamari>sojasauce|soyasauce>sojasauce|sweet chili sauce>sweet_chili_sauce|maggi wuerze>maggi_wuerze|maggi>maggi_wuerze|suppenwuerze>maggi_wuerze|aromat>aromat|tiefkuehlpizza>tiefkuehlpizza|getrocknete tomate>getrocknete_tomaten|tomaten getrocknet>getrocknete_tomaten|sonnengetrocknete tomate>getrocknete_tomaten|artischockenherze>artischockenherzen|artischockenherz>artischockenherzen|peperoni eingelegt>peperoni_eingelegt_antipasti|antipasti>peperoni_eingelegt_antipasti|essiggurken scheibe>essiggurken_scheiben|sauerkraut>sauerkraut|rotkraut>rotkraut|spargel glas>spargeln_im_glas|spargeln glas>spargeln_im_glas|champignon dose>champignons|champignons dose>champignons|champignons glas>champignons|champignon konserve>champignons|bambussprosse>bambussprossen|mungobohnenkeime>bambussprossen|ananas scheibe>ananas_scheiben|pfirsichhaelfte>ananas_scheiben|sardellenfilets>sardellenfilets|sardellenfilet>sardellenfilets|anchovis>sardellenfilets|anchovy>sardellenfilets|fisch terrine>fisch_terrine_thon_mousse|thon mousse>fisch_terrine_thon_mousse|hummus variatione>hummus_variationen|guacamole>guacamole|tzatziki>tzatziki|salsa sauce>salsa_sauce|salsa>salsa_sauce|currypaste>currypaste|curry paste>currypaste|rote currypaste>currypaste|gruene currypaste>currypaste|gelbe currypaste>currypaste|teriyaki sauce>teriyaki_sauce|teriyaki>teriyaki_sauce|austern sauce>austern_sauce_fischsauce|fischsauce>austern_sauce_fischsauce|austernsauce>austern_sauce_fischsauce|wasabi paste>wasabi_paste|wasabi>wasabi_paste|tahini>tahini|tahin>tahini|sesampaste>tahini|sesammus>tahini|harissa>harissa|bbq sauce>bbq_sauce|barbecuesauce>bbq_sauce|grillsauce>bbq_sauce|cocktailsauce>cocktailsauce_tartarsauce|tartarsauce>cocktailsauce_tartarsauce|meerrettich>meerrettich|kren>meerrettich|preiselbeere>preiselbeeren|tiefkuehl beerenmischung>tiefkuehl_beerenmischung|tiefkuehl beere>tiefkuehl_beerenmischung|beerenmischung>tiefkuehl_beerenmischung|waldbeere>tiefkuehl_beerenmischung|beeren tk>tiefkuehl_beerenmischung|tk beere>tiefkuehl_beerenmischung|tiefkuehl erbse>tiefkuehl_erbsen_tiefkuehl|erbse>tiefkuehl_erbsen_tiefkuehl|erbsli>tiefkuehl_erbsen_tiefkuehl|tk erbse>tiefkuehl_erbsen_tiefkuehl|erbsen tk>tiefkuehl_erbsen_tiefkuehl|erbsen tiefgekuehlt>tiefkuehl_erbsen_tiefkuehl|erbsen tiefgefrore>tiefkuehl_erbsen_tiefkuehl|tiefkuehl pommes frites>tiefkuehl_pommes_frites|krokette>tiefkuehl_pommes_frites|pommes frites>tiefkuehl_pommes_frites|pommes>tiefkuehl_pommes_frites|frites>tiefkuehl_pommes_frites|fertig lasagne>fertig_lasagne_fertig|fertig cannelloni>fertig_lasagne_fertig|polpa>polpa_datterini_tomaten|datterini tomate>polpa_datterini_tomaten|sardellenpaste>sardellenpaste|misopaste>misopaste|miso>misopaste|sriracha sauce>sriracha_sauce|sriracha>sriracha_sauce|hoisin sauce>hoisin_sauce|hoisin>hoisin_sauce|sweet sour sauce>sweet_sour_sauce|worcestersauce>worcestersauce|worcester>worcestersauce|worcestershire>worcestersauce|tabasco>tabasco_chilisauce|chilisauce>tabasco_chilisauce|aceto balsamico crema>aceto_balsamico_crema|balsamico crema>aceto_balsamico_crema|aceto balsamico>aceto_balsamico_crema|crema di balsamico>aceto_balsamico_crema|trueffelpaste>trueffelpaste_trueffeloel|trueffeloel>trueffelpaste_trueffeloel|nori algenblaetter>nori_algenblaetter|nori>nori_algenblaetter|wasserkastanie>wasserkastanien|palmherze>palmherzen|jalape os>jalapenos|chipotle chilis>chipotle_chilis|chipotle>chipotle_chilis|kapernaepfel>kapernaepfel|schwarze nuesse>schwarze_nuesse|fond>fond|kalbsfond>fond|gefluegelfond>fond|gemuesefond>fond|rindsfond>fond|koerniger senf>koerniger_senf|ajvar>ajvar|tapenade>tapenade|kimchi>kimchi|tiefkuehl lauch>tiefkuehl_lauch_tiefkuehl|tiefkuehl gemuesemischung>tiefkuehl_lauch_tiefkuehl|tiefkuehl gemuese>tiefkuehl_lauch_tiefkuehl|gemuesemischung>tiefkuehl_lauch_tiefkuehl|tk gemuese>tiefkuehl_lauch_tiefkuehl|tk gemuesemischung>tiefkuehl_lauch_tiefkuehl|gemuese tk>tiefkuehl_lauch_tiefkuehl|tiefkuehl himbeere>tiefkuehl_himbeeren_tiefkuehl|tiefkuehl mango>tiefkuehl_himbeeren_tiefkuehl|himbeeren tk>tiefkuehl_himbeeren_tiefkuehl|tk himbeere>tiefkuehl_himbeeren_tiefkuehl|tiefkuehl kraeuter>tiefkuehl_kraeuter|kraeuter tk>tiefkuehl_kraeuter|tk kraeuter>tiefkuehl_kraeuter|olivenoel>olivenoel|olivenoel extra vergine>olivenoel|rapsoel>rapsoel|sonnenblumenoel>sonnenblumenoel_bratoel|bratoel>sonnenblumenoel_bratoel|speiseoel>sonnenblumenoel_bratoel|pflanzenoel>sonnenblumenoel_bratoel|balsamico essig>balsamico_essig|balsamico>balsamico_essig|balsamicoessig>balsamico_essig|apfelessig>apfelessig_kraeuteressig|kraeuteressig>apfelessig_kraeuteressig|kochsalz>kochsalz|salz>kochsalz|jodsalz>kochsalz|speisesalz>kochsalz|salz pfeffer>kochsalz|meersalz>meersalz|grobes salz>meersalz|schwarzer pfeffer>schwarzer_pfeffer|pfeffer>schwarzer_pfeffer|*pfeffer>schwarzer_pfeffer|pfefferkoerner>schwarzer_pfeffer|paprikapulver>paprikapulver|paprika edelsuess>paprikapulver|paprika scharf>paprikapulver|paprikapulver edelsuess>paprikapulver|currypulver>currypulver|curry>currypulver|curry pulver>currypulver|muskatnuss>muskatnuss|muskat>muskatnuss|zimt>zimt|zimtpulver>zimt|zimtstange>zimt|oregano>oregano_thymian_rosmarin|thymian getrocknet>oregano_thymian_rosmarin|rosmarin getrocknet>oregano_thymian_rosmarin|oregano getrocknet>oregano_thymian_rosmarin|kreuzkuemmel>kreuzkuemmel|cumin>kreuzkuemmel|kumin>kreuzkuemmel|kurkuma>kurkuma|curcuma>kurkuma|kurkumapulver>kurkuma|kristallzucker>kristallzucker|zucker>kristallzucker|haushaltszucker>kristallzucker|weisser zucker>kristallzucker|puderzucker>puderzucker|staubzucker>puderzucker|rohrzucker>rohrzucker|brauner zucker>rohrzucker|vanillezucker>vanillezucker|backpulver>backpulver|natron>natron|schokoladenwuerfeli>schokoladenwuerfeli_kuvertuere|kuvertuere>schokoladenwuerfeli_kuvertuere|backschokolade>schokoladenwuerfeli_kuvertuere|schokotropfe>schokoladenwuerfeli_kuvertuere|kakaopulver>kakaopulver|kakao>kakaopulver|backkakao>kakaopulver|mandel>mandeln|gemahlene mandel>mandeln|mandelblaettche>mandeln|mandelstifte>mandeln|mandelsplitter>mandeln|gehobelte mandel>mandeln|haselnuesse>haselnuesse|haselnuss>haselnuesse|gemahlene haselnuesse>haselnuesse|kokosoel>kokosoel|kokosfett>kokosoel|sesamoel>sesamoel|baumnussoel>baumnussoel_haselnussoel|haselnussoel>baumnussoel_haselnussoel|kuerbiskernoel>kuerbiskernoel|weissweinessig>weissweinessig_rotweinessig|rotweinessig>weissweinessig_rotweinessig|reisessig>reisessig|fleur de sel>fleur_de_sel|kraeutersalz>kraeutersalz|herbamare>kraeutersalz|knoblauchpulver>knoblauchpulver_zwiebelpulver|zwiebelpulver>knoblauchpulver_zwiebelpulver|cayennepfeffer>cayennepfeffer_chiliflocken|chiliflocke>cayennepfeffer_chiliflocken|chilipulver>cayennepfeffer_chiliflocken|chili pulver>cayennepfeffer_chiliflocken|cayenne>cayennepfeffer_chiliflocken|safran>safran|kardamom>kardamom_nelken_sternanis|nelke>kardamom_nelken_sternanis|sternanis>kardamom_nelken_sternanis|lorbeerblaetter>lorbeerblaetter|lorbeer>lorbeerblaetter|lorbeerblatt>lorbeerblaetter|majoran getrocknet>majoran_salbei_dill|salbei getrocknet>majoran_salbei_dill|dill getrocknet>majoran_salbei_dill|gelatine>gelatine_agar_agar|agar agar>gelatine_agar_agar|agar>gelatine_agar_agar|gelatineblaetter>gelatine_agar_agar|vanilleschote>vanilleschote_vanillepaste|vanillepaste>vanilleschote_vanillepaste|vanilleextrakt>vanilleschote_vanillepaste|vanille>vanilleschote_vanillepaste|zitronensaft>zitronensaft_orangensaft|limettensaft>zitronensaft_orangensaft|lebensmittelfarbe>lebensmittelfarbe|zuckerstreusel>lebensmittelfarbe|kokosraspel>kokosraspel|kokosflocke>kokosraspel|kokos geraspelt>kokosraspel|pistazie>pistazien|erdnussoel>erdnussoel|leinoel>leinoel|sherryessig>sherryessig_himbeeressig|himbeeressig>sherryessig_himbeeressig|kuemmel>kuemmel|kuemmelsame>kuemmel|koriandersame>koriandersamen|korianderkoerner>koriandersamen|fenchelsame>fenchelsamen_anissamen|anissame>fenchelsamen_anissamen|wacholderbeere>wacholderbeeren|piment>piment|kraeuter provence>kraeuter_der_provence|italienische kraeuter>kraeuter_der_provence|basilikum getrocknet>kraeuter_der_provence|provencalische kraeuter>kraeuter_der_provence|kraeutermischung>kraeuter_der_provence|ras el hanout>ras_el_hanout_garam_masala|garam masala>ras_el_hanout_garam_masala|fuenf gewuerze pulver>fuenf_gewuerze_pulver|sumach>sumach_schwarzkuemmel|schwarzkuemmel>sumach_schwarzkuemmel|lebkuchengewuerz>lebkuchengewuerz|gluehweingewuerz>lebkuchengewuerz|fajita>fajita_taco_gewuerzmischung|taco gewuerzmischung>fajita_taco_gewuerzmischung|kaffir limettenblaetter>kaffir_limettenblaetter|hirschhornsalz>hirschhornsalz_pottasche|pottasche>hirschhornsalz_pottasche|zitronat>zitronat_orangeat|orangeat>zitronat_orangeat|marzipan rohmasse>marzipan_rohmasse|tortenguss>tortenguss|schokoladenglasur>schokoladenglasur_kuchenglasur|kuchenglasur>schokoladenglasur_kuchenglasur|rahmhalter>rahmhalter_sahnesteif|sahnesteif>rahmhalter_sahnesteif|geliermittel>geliermittel_konfituerenzucker|konfituerenzucker>geliermittel_konfituerenzucker|hagelzucker>hagelzucker_traubenzucker|traubenzucker>hagelzucker_traubenzucker|kokosbluetenzucker>kokosbluetenzucker|vollrohrzucker>kokosbluetenzucker|ahornsirup>ahornsirup_agavendicksaft|agavendicksaft>ahornsirup_agavendicksaft|agavensirup>ahornsirup_agavendicksaft|ahorn sirup>ahornsirup_agavendicksaft|birnel>birnel|granatapfelsirup>granatapfelsirup_dattelsirup|dattelsirup>granatapfelsirup_dattelsirup|rosenwasser>rosenwasser|orangenbluetenwasser>rosenwasser|esspapier>esspapier_oblaten|oblate>esspapier_oblaten|puddingpulver>puddingpulver|weinsteinbackpulver>weinsteinbackpulver|hefeflocke>hefeflocken|konfituere>konfituere|konfiture>konfituere|marmelade>konfituere|confiture>konfituere|honig>honig|bluetenhonig>honig|waldhonig>honig|nutella>nutella_haselnusscreme|haselnusscreme>nutella_haselnusscreme|nussnougatcreme>nutella_haselnusscreme|erdnussbutter>erdnussbutter|erdnussbutler>erdnussbutter|peanutbutter>erdnussbutter|erdnussmus>erdnussbutter|ovomaltine crunchy cream>ovomaltine_crunchy_cream|milchschokolade>milchschokolade|dunkle schokolade>dunkle_schokolade|zartbitterschokolade>dunkle_schokolade|zartbitter>dunkle_schokolade|schokolade>dunkle_schokolade|kochschokolade>dunkle_schokolade|schokoladenstaengeli>schokoladenstaengeli|guetzli>guetzli|kaegi fret>kaegi_fret|biberli>biberli|gummibaerche>gummibaerchen_fruchtgummi|fruchtgummi>gummibaerchen_fruchtgummi|bonbons>bonbons|glace>glace|eiscreme>glace|vanilleglace>glace|kartoffelchips>kartoffelchips|chips>kartoffelchips|salzstaengeli>salzstaengeli_bretzeli|bretzeli>salzstaengeli_bretzeli|tortilla chips>tortilla_chips|popcor>popcorn|erdnuesse>erdnuesse|erdnuss>erdnuesse|erdnusskerne>erdnuesse|cashewnuesse>cashewnuesse|cashew>cashewnuesse|cashewnuss>cashewnuesse|cashewkerne>cashewnuesse|baumnuesse>baumnuesse|baumnuss>baumnuesse|walnuss>baumnuesse|walnuesse>baumnuesse|walnusskerne>baumnuesse|baumnussker>baumnuesse|walnussker>baumnuesse|studentenfutter>studentenfutter|rosine>rosinen_sultaninen|sultanine>rosinen_sultaninen|getrocknete aprikose>getrocknete_aprikosen_pflaumen|getrocknete pflaume>getrocknete_aprikosen_pflaumen|doerraprikose>getrocknete_aprikosen_pflaumen|backpflaume>getrocknete_aprikosen_pflaumen|doerrpflaume>getrocknete_aprikosen_pflaumen|getreideriegel>getreideriegel_farmer_staengel|farmer staengel>getreideriegel_farmer_staengel|kaugummi>kaugummi|kuche>kuchen_cakes|cakes>kuchen_cakes|cracker>cracker|reis cracker>reis_cracker_aperogebaeck|aperogebaeck>reis_cracker_aperogebaeck|marroni>marroni|kastanie>marroni|maroni>marroni|esskastanie>marroni|cenovis>cenovis|parfait>parfait|le parfait vegetal>le_parfait_vegetal|kastanienpueree>kastanienpueree_vermicelles|vermicelles>kastanienpueree_vermicelles|toblerone>toblerone|ragusa>ragusa_torino|torino>ragusa_torino|basler laeckerli>basler_laeckerli|tirggel>tirggel|nusstorte>nusstorte|carac>carac|spitzbube>spitzbuben_mailaenderli|mailaenderli>spitzbuben_mailaenderli|zimtsterne>spitzbuben_mailaenderli|luxemburgerli>luxemburgerli_macarons|macarons>luxemburgerli_macarons|meringues>meringues|marshmallows>marshmallows|lakritze>lakritze|zweifel snacketti>zweifel_snacketti|dar vida>dar_vida|erdnussflips>erdnussflips|macadamianuesse>macadamianuesse_pekannuesse|pekannuesse>macadamianuesse_pekannuesse|paranuesse>macadamianuesse_pekannuesse|trockenfleisch snacks>trockenfleisch_snacks|weisse schokolade>weisse_schokolade|mandelmus>mandelmus_cashewmus|cashewmus>mandelmus_cashewmus|quittenpaste>quittenpaste_quittenkaese|quittenkaese>quittenpaste_quittenkaese|speculoos>speculoos_amaretti|amaretti>speculoos_amaretti|nachos>nachos|mineralwasser kohlensaeure>mineralwasser_mit_kohlensaeure|sprudel>mineralwasser_mit_kohlensaeure|sprudelwasser>mineralwasser_mit_kohlensaeure|mineralwasser mit kohlensaeure>mineralwasser_mit_kohlensaeure|mineralwasser>mineralwasser_ohne|stilles wasser>mineralwasser_ohne|mineralwasser still>mineralwasser_ohne|mineralwasser ohne kohlensaeure>mineralwasser_ohne|suessgetraenke>suessgetraenke|cola>suessgetraenke|fanta>suessgetraenke|sprite>suessgetraenke|limonade>suessgetraenke|rivella>rivella|eistee>eistee|apfelschorle>apfelschorle_suessmost|suessmost>apfelschorle_suessmost|orangensaft>orangensaft|apfelsaft>apfelsaft|multivitaminsaft>multivitaminsaft|sirup>sirup|*sirup>sirup|himbeersirup>sirup|holundersirup>sirup|kaffeebohne>kaffeebohnen|kaffeekapsel>kaffeekapseln|loeslicher kaffee>loeslicher_kaffee|schwarztee>schwarztee|kraeutertee>kraeutertee|fruechtetee>fruechtetee|ovomaltine>ovomaltine|caotina>caotina|bier>bier|alkoholfreies bier>alkoholfreies_bier|weisswein>weisswein|rotwein>rotwein|prosecco>prosecco_schaumwein|schaumwein>prosecco_schaumwein|energy drink>energy_drink|tonics>tonics_bitter_lemon|bitter lemon>tonics_bitter_lemon|kombucha>kombucha|mate eistee>mate_eistee|ingwer shot>ingwer_shot|tomatensaft>tomatensaft|grapefruitsaft>grapefruitsaft_cranberrysaft|cranberrysaft>grapefruitsaft_cranberrysaft|kokoswasser>kokoswasser|gruentee>gruentee_weisser_tee|weisser tee>gruentee_weisser_tee|matcha pulver>matcha_pulver|matcha>matcha_pulver|chai tee>chai_tee_chai_latte_pulver|chai latte pulver>chai_tee_chai_latte_pulver|zichorienkaffee>zichorienkaffee|rosewein>rosewein|cidre>cidre_apfelwein|apfelwein>cidre_apfelwein|panache>panache|gin>gin_vodka_rum_whisky|vodka>gin_vodka_rum_whisky|rum>gin_vodka_rum_whisky|whisky>gin_vodka_rum_whisky|whiskey>gin_vodka_rum_whisky|aperol>aperol_campari_hugo|campari>aperol_campari_hugo|hugo>aperol_campari_hugo|kirsch>kirsch|kirschwasser>kirsch|williams>williams_zwetschgenwasser|zwetschgenwasser>williams_zwetschgenwasser|cognac>cognac_weinbrand|weinbrand>cognac_weinbrand|marsala>marsala_portwein_sherry|portwein>marsala_portwein_sherry|sherry>marsala_portwein_sherry|amaretto>amaretto_grand_marnier|grand marnier>amaretto_grand_marnier|cointreau>amaretto_grand_marnier|mirin>mirin_sake|sake>mirin_sake';
 // BILDER-LISTE:END
+// BILDER-SUCHE:START (Zuordnung Zutatenname -> Bild; Begriffe stammen aus tools/bilder_terme.py + tools/bilder_synonyme.txt)
+// Ein Begriff besteht aus einem oder mehreren Woertern ('tomaten dose'): alle muessen im Namen vorkommen. Gesucht wird am Wortende
+// (Mehrzahl -n/-e/-en/-ne/-s egal); Begriffe ab 7 Buchstaben auch am Ende eines zusammengesetzten Wortes (Salatgurke), ein vorangestelltes
+// '*' erlaubt das auch fuer kuerzere. Der laengste passende Begriff gewinnt, bei Gleichstand der weiter hinten im Namen.
+function bildFold(s) {
+  return ' ' + String(s || '').toLowerCase().replace(/ß/g, 'ss').replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue')
+    .replace(/[éèêë]/g, 'e').replace(/[àâ]/g, 'a').replace(/[ôò]/g, 'o').replace(/[îì]/g, 'i').replace(/ç/g, 'c')
+    .replace(/[^a-z0-9]+/g, ' ').trim() + ' ';
+}
+var G_bildTerme = null, G_bildCache = {};
+function bildTermeLaden() {
+  G_bildTerme = [];
+  String(ZUTAT_BILD_TERME).split('|').forEach(function(e) {
+    var p = e.split('>');
+    if (p.length !== 2 || !p[0]) return;
+    var len = 0;
+    var teile = p[0].split(' ').map(function(t) {
+      var frei = t.charAt(0) === '*';
+      if (frei) t = t.slice(1);
+      len += t.length;
+      return new RegExp((frei || t.length >= 7 ? '' : ' ') + t + '(?:e|n|en|ne|s)? ');
+    });
+    G_bildTerme.push({ teile: teile, key: p[1], len: len });
+  });
+}
+// -> Bildschluessel oder ''. Ein einzelnes Wort, das nur in einer Klammer steht ('Tortillas (Weizenmehl)'), zaehlt nur, wenn
+// ausserhalb der Klammer nichts passt; Begriffe aus mehreren Woertern ('tomaten dose') duerfen die Klammer mitlesen.
+function bildSuche(name) {
+  var roh = String(name || '');
+  var n = bildFold(roh);
+  if (n.length < 4) return '';
+  if (G_bildCache[n] !== undefined) return ZUTAT_BILD_VORHANDEN[G_bildCache[n]] ? G_bildCache[n] : '';
+  if (!G_bildTerme) bildTermeLaden();
+  var haupt = bildFold(roh.replace(/\([^)]*\)/g, ' '));
+  var best = '', bestLen = 0, bestEnde = -1, kl = '', klLen = 0, klEnde = -1;
+  for (var i = 0; i < G_bildTerme.length; i++) {
+    var t = G_bildTerme[i];
+    if (t.len < bestLen && t.len < klLen) continue;
+    var ok = true, ende = 0;
+    for (var j = 0; j < t.teile.length; j++) {
+      var m = t.teile[j].exec(n);
+      if (!m) { ok = false; break; }
+      ende = Math.max(ende, m.index + m[0].length);
+    }
+    if (!ok) continue;
+    var imHaupt = t.teile.length > 1 || t.teile[0].test(haupt);
+    if (imHaupt) { if (t.len > bestLen || (t.len === bestLen && ende > bestEnde)) { best = t.key; bestLen = t.len; bestEnde = ende; } }
+    else if (t.len > klLen || (t.len === klLen && ende > klEnde)) { kl = t.key; klLen = t.len; klEnde = ende; }
+  }
+  var wahl = best || kl;
+  G_bildCache[n] = wahl;
+  return ZUTAT_BILD_VORHANDEN[wahl] ? wahl : '';
+}
+// BILDER-SUCHE:END
 var ZUTAT_ICONS = [
   // eigene Piktogramme (spezifisch, deshalb zuerst)
   ['(soja|hafer|mandel|reis|dinkel|nuss)\\s?(drink|getränk|getraenk)|oatly', '🥛'],
@@ -8026,6 +8713,8 @@ var G_zutatIconRx = null;
 function zutatIcon(name) {
   var n = naehrNorm(name);
   if (!n) return '';
+  var bild = bildSuche(name);              // zuerst das genaue Bild aus der Masterliste, sonst die alten Regeln unten
+  if (bild) return 'bild:' + bild;
   if (!G_zutatIconRx) G_zutatIconRx = ZUTAT_ICONS.map(function(e) { return { rx: new RegExp(e[0]), ic: e[1] }; });
   for (var i = 0; i < G_zutatIconRx.length; i++) if (G_zutatIconRx[i].rx.test(n)) return zutatIconAufloesen(G_zutatIconRx[i].ic);
   return '';
