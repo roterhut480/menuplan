@@ -24,7 +24,7 @@
 
 <h2>1. Wer ist verantwortlich?</h2>
 <p>Verantwortlich für die Bearbeitung deiner Daten in der App «Menüplan» ist:</p>
-<p>Surfari GmbH, Badenerstrasse 18, 8004 Zürich<br>
+<p>Surfari GmbH, Badenerstrasse 18, 8004 Zürich, Schweiz<br>
 E-Mail: roman@surfari.ch</p>
 <p>Diese Erklärung richtet sich nach dem Schweizer Datenschutzgesetz (DSG). Für Personen im EWR gelten sinngemäss dieselben Zusagen.</p>
 
@@ -37,6 +37,7 @@ E-Mail: roman@surfari.ch</p>
 <tr><td>Benutzername und Passwort (das Passwort nur als nicht umkehrbarer Hash)</td><td>Anmeldung</td><td>Cloudflare (Worker/KV)</td></tr>
 <tr><td>Deine Inhalte: Wochenpläne, Rezepte, Einkaufslisten, Bewertungen, Notizen, Einstellungen, hochgeladene Fotos von Gerichten oder Rezepten</td><td>Funktion der App, Abgleich zwischen deinen Geräten, Sicherung gegen Datenverlust</td><td>Cloudflare (R2-Speicher), dazu eine Kopie auf deinem Gerät und eine stündlich aktualisierte Sicherungskopie in einem privaten Repository bei GitHub</td></tr>
 <tr><td>Einladungscode, mit dem das Konto angelegt wurde</td><td>Zugang für eingeladene Personen</td><td>Cloudflare (KV)</td></tr>
+<tr><td>Haushalt-Zugehörigkeit (falls du einem Haushalt beitrittst): Name des Haushalts bzw. der gründenden Person und die Namen der Mitglieder</td><td>gemeinsame Nutzung von Plänen, Rezepten und Monatslimit; Mitglieder desselben Haushalts sehen und ändern die gemeinsamen Inhalte</td><td>Cloudflare (KV)</td></tr>
 <tr><td>Anzahl deiner KI-Anfragen pro Monat (ohne Inhalt)</td><td>Monatslimit, Kostenkontrolle</td><td>Cloudflare (KV), wird nach rund 40 Tagen automatisch entfernt</td></tr>
 <tr><td>IP-Adresse und Zeitpunkt von Anmelde- und Registrierversuchen</td><td>Schutz vor Missbrauch (Sperre nach Fehlversuchen)</td><td>Cloudflare (KV), nur kurzzeitig (Stunden)</td></tr>
 <tr><td>Bring!-Zugang (nur wenn du Bring! verbindest): Zugriffstoken, Benutzerkennung, E-Mail-Adresse</td><td>Einkaufsliste an Bring! senden</td><td>Cloudflare (KV)</td></tr>
@@ -46,7 +47,8 @@ E-Mail: roman@surfari.ch</p>
 <h2>4. An wen geben wir Daten weiter?</h2>
 <ul>
 <li><b>Cloudflare, Inc. (USA)</b> betreibt den Server der App (Worker, KV- und R2-Speicher). Die Daten können in Rechenzentren ausserhalb der Schweiz und der EU liegen.</li>
-<li><b>Anthropic (USA)</b> erzeugt die Menüs und Rezepte. Dafür werden die Eingaben gesendet, die zur Erzeugung nötig sind: Einstellungen wie Personenzahl, Planungsart und Wünsche, bereits geplante Gerichte, Texte oder Fotos von Rezepten, die du zum Übernehmen hochlädst. Dein Benutzername wird nicht mitgesendet. Nach den Geschäftsbedingungen von Anthropic für die API werden solche Inhalte nicht zum Training der Modelle verwendet; Anthropic bewahrt sie gemäss den eigenen Regeln nur befristet auf (derzeit in der Regel bis zu 30 Tage). Massgebend sind deren aktuelle Bedingungen. <i>Gib deshalb keine heiklen Personendaten in freie Textfelder ein.</i></li>
+<li><b>Anthropic (USA)</b> erzeugt die Menüs und Rezepte. Dafür werden die Eingaben gesendet, die zur Erzeugung nötig sind: Einstellungen wie Personenzahl, Planungsart und Wünsche, bereits geplante Gerichte, Texte oder Fotos von Rezepten, die du zum Übernehmen hochlädst, sowie bei «Frage zum Rezept» das Rezept, das du gerade kochst (Zutaten und Schritte), und deine Frage. Dein Benutzername wird nicht mitgesendet. Nach den Geschäftsbedingungen von Anthropic für die API werden solche Inhalte nicht zum Training der Modelle verwendet; Anthropic bewahrt sie gemäss den eigenen Regeln nur befristet auf (derzeit in der Regel bis zu 30 Tage). Massgebend sind deren aktuelle Bedingungen. <i>Gib deshalb keine heiklen Personendaten in freie Textfelder ein.</i></li>
+<li><b>Rezeptseiten im Internet</b> – nur wenn du «Neues Rezept» über einen <b>Link</b> nutzt: Die von dir eingegebene Adresse wird an unseren Server gesendet, der die öffentliche Rezeptseite abruft (die Seite sieht dabei die Adresse des Cloudflare-Servers, nicht deine IP-Adresse). Der gelesene Rezepttext geht zur Umwandlung ins Menüplan-Format an Anthropic (siehe oben). Die Adresse wird dem gespeicherten Rezept als Quellenangabe beigefügt.</li>
 <li><b>Bring! (Bring! Labs AG, Schweiz)</b> – nur wenn du die Einkaufsliste mit Bring! verbindest: Zutaten und deine Bring!-Zugangsdaten gehen an Bring!. Das Passwort von Bring! speichern wir nicht.</li>
 <li><b>GitHub, Inc. (USA)</b> liefert die Webseite der App aus (GitHub Pages). Beim Aufruf sieht GitHub technisch bedingt deine IP-Adresse. Ausserdem liegt dort in einem <b>privaten</b> Repository eine Sicherungskopie deiner gespeicherten Inhalte (stündlich aktualisiert, mit Versionsverlauf); sie dient nur der Wiederherstellung bei einer Panne und ist nur für den Betreiber zugänglich.</li>
 <li>Bei Nutzung über den <b>Google Play Store</b> gelten zusätzlich die Bestimmungen von Google für das Herunterladen und Installieren der App.</li>
@@ -62,7 +64,7 @@ E-Mail: roman@surfari.ch</p>
 </ul>
 
 <h2>6. Aufbewahrung</h2>
-<p>Deine Inhalte bleiben gespeichert, bis du sie oder dein Konto löschst. Die Sicherungskopie folgt dem Konto (siehe oben). Zähler und Sperrvermerke zu Missbrauchsschutz und Monatslimit verfallen automatisch nach Stunden bzw. rund 40 Tagen. Ein gesperrtes oder gelöschtes Konto bleibt nur als Namenseintrag ohne Inhalte bestehen.</p>
+<p>Deine Inhalte bleiben gespeichert, bis du sie oder dein Konto löschst. Die Sicherungskopie folgt dem Konto (siehe oben). Die gemeinsamen Inhalte eines Haushalts gehören zum Konto der gründenden Person; wer den Haushalt verlässt oder sein Mitgliedskonto löscht, entfernt nur die eigene Zugehörigkeit, die Inhalte bleiben im Haushalt. Zähler und Sperrvermerke zu Missbrauchsschutz und Monatslimit verfallen automatisch nach Stunden bzw. rund 40 Tagen. Ein gesperrtes oder gelöschtes Konto bleibt nur als Namenseintrag ohne Inhalte bestehen.</p>
 
 <h2>7. Sicherheit</h2>
 <p>Die Verbindung ist verschlüsselt (HTTPS). Passwörter werden nur als Hash gespeichert. Jede Person sieht ausschliesslich ihre eigenen Daten. Eine vollständige Sicherheit lässt sich im Internet nicht garantieren.</p>
