@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=yes">
-<title>Menüfuchs v7.45</title>
+<title>Menüfuchs v7.46</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <meta name="theme-color" content="#5B7C78">
@@ -1096,7 +1096,7 @@ body:has(#sc.feed.on){overflow:hidden}
 
 <!-- HOME -->
 <div class="scr on" id="sh">
-  <div class="hero"><h1>Menüfuchs</h1><p id="hsub">v7.45 &nbsp;·&nbsp; Deine Wochenplanung</p></div>
+  <div class="hero"><h1>Menüfuchs</h1><p id="hsub">v7.46 &nbsp;·&nbsp; Deine Wochenplanung</p></div>
 
   <!-- Active plan card -->
 
@@ -1654,6 +1654,15 @@ body:has(#sc.feed.on){overflow:hidden}
     <div id="prefs-bring-off" style="display:none;font-size:12px;color:var(--gr3);line-height:1.5">
       Nicht verbunden. Die Einkaufsliste lässt sich dann nicht an Bring! übertragen –
       auf der Startseite kannst du dich anmelden.
+    </div>
+    <div id="prefs-bring-liste" style="display:none;margin-top:12px">
+      <div class="fld" style="margin-bottom:0"><label for="pref-bringliste">Standard-Liste für den Import</label>
+        <select id="pref-bringliste" onchange="onPrefBringListe()"></select>
+        <div style="font-size:11px;color:var(--gr3);margin-top:4px;line-height:1.4">Diese Bring!-Liste ist beim Import vorgewählt. Sie gilt für dieses Konto auf diesem Gerät und wird mit «Präferenzen speichern» übernommen.</div>
+      </div>
+    </div>
+    <div id="prefs-bring-liste-warte" style="display:none;font-size:12px;color:var(--gr3);line-height:1.5;margin-top:10px">
+      Die Bring!-Listen sind noch nicht geladen. Öffne einmal die Einkaufsliste und komm dann hierher zurück.
     </div>
   </div></div>
   <div class="card"><div class="cp">
@@ -4492,6 +4501,7 @@ function loadBringLists(callback) {
         return '<option value="' + esc(l.listUuid) + '">' + esc(l.name) + '</option>';
       }).join('');
       applyBringListPref();
+      prefBringListeFuellen();
       if ($('blistwrap')) $('blistwrap').style.display = 'block';
       if ($('bfields')) $('bfields').style.display = 'none';
       if (callback) callback(true);
@@ -4514,6 +4524,7 @@ function clearBringSession(wasExpired) {
   updateDashboard();
   if ($('blist')) $('blist').innerHTML = '';
   showBringLogin();
+  try { updatePrefsBringUI(); } catch (e) {}   // Karte «Bring!-Verbindung» in den Praeferenzen nachziehen (v7.46)
   if (wasExpired) showSt('ist', 'Bring!-Sitzung abgelaufen. Bitte erneut anmelden.', 'er');
 }
 
@@ -5536,7 +5547,7 @@ function readAnthropicStream(response, onProgress) {
 // der volle Systemprompt (4-9 KB je Aufruf; ein Verlauf wuerde damit ueber die 1-MB-Grenze der GitHub-
 // Inhalts-API wachsen), sondern alles, woraus er sich exakt neu bilden laesst: Worker-Version, Aufrufart,
 // Optionen, Nachricht - dazu Hash und Laenge des tatsaechlich gesendeten Prompts als Gegenprobe.
-var APP_VERSION = 'v7.45';
+var APP_VERSION = 'v7.46';
 var GEN_MSG_MAX = 3000;
 function genOptsKompakt(o) {
   var k = {};
@@ -7247,11 +7258,15 @@ function addMengen(a, b) {
   return a + ' + ' + b;
 }
 
-function getItems(sug) {
+// v7.46: Bereits GEKOCHTE Gerichte zaehlen nicht mehr zur Einkaufsliste (vorher standen die Zutaten von Gekochtem weiter
+// auf der Liste und gingen beim erneuten Bring!-Import mit). mitGekochten=true rechnet sie ein: nur fuer die Rekonstruktion
+// alter Bring!-Uebertragungen (bringUebertrageneNamen), deren gemeldete Artikelzahl noch mit Gekochtem gezaehlt wurde.
+function getItems(sug, mitGekochten) {
   var map = {}, order = [];
   for (var i = 0; i < sug.gerichte.length; i++) {
     var g = sug.gerichte[i];
     if (g._cancelled) continue;   // Ausgefallen / auswaerts: keine Zutaten einkaufen
+    if (g._gekocht && !mitGekochten) continue;   // schon gekocht: nichts mehr einzukaufen
     var zutaten = g.zutaten || [];
     for (var j = 0; j < zutaten.length; j++) {
       var z = zutaten[j];
@@ -10850,7 +10865,7 @@ function bringUebertrageneNamen(plan) {
   if (Array.isArray(plan.bringItems)) return plan.bringItems.slice();
   if (!plan.bringItemCount) return null;
   var aktive = (plan.sug && plan.sug.gerichte || []).filter(function(g) { return !g._cancelled; });
-  var rek = getItems({ gerichte: aktive }).filter(function(it) { return !(G.checked && G.checked[itemKey(it)]); }).map(function(it) { return it.name; });
+  var rek = getItems({ gerichte: aktive }, true).filter(function(it) { return !(G.checked && G.checked[itemKey(it)]); }).map(function(it) { return it.name; });
   return rek.length === plan.bringItemCount ? rek : null;
 }
 // Namensvergleich: gleiche Woerter (Ein-/Mehrzahl egal), KEIN Teilstring - "Milch" ist nicht "Kokosmilch", "Tomaten" nicht "Tomatenmark".
@@ -13463,7 +13478,7 @@ function updateDashboard() {
   }
   // Einkauf: Status der Uebertragung an Bring! (dort wird abgehakt, nicht hier)
   var aktive = gerichte.filter(function(g){ return !g._cancelled; });
-  var totalItems = getItems({ gerichte: aktive }).length;
+  var totalItems = getItems({ gerichte: aktive }, true).length;   // mit Gekochtem: die Karte zeigt den Stand der Uebertragung und verschwindet nicht, nur weil schon gekocht wurde (v7.46)
   if (totalItems === 0 && $('dash-einkauf-card')) {
     // Alle Gerichte abgesagt/auswaerts -> es gibt nichts einzukaufen. Frueher
     // blieb die alte Karte mit veralteter Artikelzahl stehen.
@@ -15875,6 +15890,32 @@ function updatePrefsBringUI() {
   var verbunden = !!G.bToken;
   if ($('prefs-bring-connected')) $('prefs-bring-connected').style.display = verbunden ? 'flex' : 'none';
   if ($('prefs-bring-off')) $('prefs-bring-off').style.display = verbunden ? 'none' : 'block';
+  prefBringListeFuellen();
+}
+
+// Standard-Bring!-Liste in den Praeferenzen (v7.46). Gleicher gespeicherter Wert wie die
+// Auswahl in der Einkaufsliste (prefs.bringList), nur sichtbar und ohne Umweg ueber einen Import.
+// Die Listen kommen aus G.bLists (laedt die App beim Start, sobald Bring! verbunden ist);
+// hier wird bewusst nichts nachgeladen - ein Netzfehler wuerde die Bring!-Verbindung trennen.
+function prefBringListeFuellen() {
+  var box = $('prefs-bring-liste'), warte = $('prefs-bring-liste-warte'), sel = $('pref-bringliste');
+  if (!box || !warte || !sel) return;
+  var listen = (G.bToken && G.bLists) ? G.bLists : [];
+  box.style.display = (G.bToken && listen.length) ? 'block' : 'none';
+  warte.style.display = (G.bToken && !listen.length) ? 'block' : 'none';
+  if (!listen.length) return;
+  var temp = window._tempPrefs && window._tempPrefs.bringList !== undefined ? window._tempPrefs.bringList : undefined;
+  var gew = temp !== undefined ? temp : getBringListPref();
+  var vorhanden = gew && listen.some(function(l) { return l.listUuid === gew; });
+  sel.innerHTML = '<option value="">Nicht festgelegt (dann gilt die erste Liste: ' + esc(listen[0].name) + ')</option>' +
+    listen.map(function(l) { return '<option value="' + esc(l.listUuid) + '">' + esc(l.name) + '</option>'; }).join('');
+  sel.value = vorhanden ? gew : '';
+}
+function onPrefBringListe() {
+  var sel = $('pref-bringliste');
+  if (!sel) return;
+  if (!window._tempPrefs) window._tempPrefs = {};
+  window._tempPrefs.bringList = sel.value;
 }
 
 function openPrefs(){
@@ -15883,6 +15924,7 @@ function openPrefs(){
   // Unbestaetigte Auswahl aus einem frueheren, abgebrochenen Besuch verwerfen -
   // sonst wurde sie beim naechsten Speichern stillschweigend uebernommen.
   window._tempPrefs = {};
+  prefBringListeFuellen();   // erst nach dem Verwerfen: sonst erschiene eine alte, unbestaetigte Auswahl
   var session=getSession(); if($('prefs-username'))$('prefs-username').textContent=session?session.username:'';
   var prefs=loadPrefs(); var p=prefs.personen||G.personen||2; var m=prefs.modus||G.modus||'optional'; var n=prefs.n||G.n||3; var r=prefs.reste!==undefined?prefs.reste:G.reste; var f=prefs.freeze!==undefined?prefs.freeze:G.freeze;
   var chips;
@@ -15925,6 +15967,7 @@ function savePrefs(){
   }
   if(gespeichert)delete G_prefsNotfall[getPrefKey()];
   G.einkaufstag = prefs.einkaufstag;   // vor setN(), siehe loadPrefs()
+  try { if (gespeichert) applyBringListPref(); } catch (e) {}   // Standard-Bring!-Liste (v7.46) gleich in der Einkaufsliste vorwaehlen
   try{
   if(prefs.personen){G.personen=prefs.personen;setP(prefs.personen);}if(prefs.modus){G.modus=prefs.modus;setM(prefs.modus);}G.vegan=prefs.vegan?1:0;G.lowcarb=prefs.lowcarb?1:0;G.protein=prefs.protein?1:0;G.fleischEss=prefs.fleischEss||0;renderStil();if(prefs.n){G.n=prefs.n;setN(prefs.n);}if(prefs.reste!==undefined){G.reste=prefs.reste;setR(prefs.reste);}if(prefs.freeze!==undefined){G.freeze=prefs.freeze;setF(prefs.freeze);}
   }catch(e){logFehler('praefs','Präferenzen übernehmen fehlgeschlagen: '+(e&&e.message),'');}
@@ -16249,10 +16292,13 @@ function haushaltZeichnen(codeVorbelegt) {
   if (!d.einladungen.length) html += '<div id="hh-keine" style="color:var(--gr3)">Keine offene Einladung.</div>';
   d.einladungen.forEach(function(c) {
     var k = hhCode(c.code);
-    html += '<div class="hh-einladung" style="display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:.5px solid var(--bdr)">' +
-      '<span style="flex:1;font-family:monospace;font-size:15px;font-weight:700;letter-spacing:1px;color:var(--txt)">' + esc(hhAnzeige(k)) + '</span>' +
-      '<button class="btn btn-out" onclick="haushaltCodeKopieren(\'' + k + '\')" style="padding:6px 10px;font-size:12px">Kopieren</button>' +
-      '<button class="btn btn-out" onclick="haushaltCodeSperren(\'' + k + '\')" style="padding:6px 10px;font-size:12px">Sperren</button></div>';
+    // v7.46: «Per E-Mail» (oeffnet die Mail-App mit fertigem Text) und, wo das Geraet es kann, «Teilen». Die Zeile darf umbrechen.
+    html += '<div class="hh-einladung" style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:6px 0;border-bottom:.5px solid var(--bdr)">' +
+      '<span style="flex:1 1 100%;font-family:monospace;font-size:15px;font-weight:700;letter-spacing:1px;color:var(--txt)">' + esc(hhAnzeige(k)) + '</span>' +
+      '<button class="btn btn-out" onclick="haushaltCodeKopieren(\'' + k + '\')" style="flex:1 1 auto;width:auto;padding:6px 10px;font-size:12px">Kopieren</button>' +
+      '<button class="btn btn-out hh-mail" onclick="haushaltCodeMail(\'' + k + '\')" style="flex:1 1 auto;width:auto;padding:6px 10px;font-size:12px">Per E-Mail</button>' +
+      (navigator.share ? '<button class="btn btn-out hh-teilen" onclick="haushaltCodeTeilen(\'' + k + '\')" style="flex:1 1 auto;width:auto;padding:6px 10px;font-size:12px">Teilen</button>' : '') +
+      '<button class="btn btn-out" onclick="haushaltCodeSperren(\'' + k + '\')" style="flex:1 1 auto;width:auto;padding:6px 10px;font-size:12px">Sperren</button></div>';
   });
   html += '<button id="hh-einladen" class="btn btn-red" onclick="haushaltEinladen()" style="width:100%;padding:10px;font-size:13px;margin-top:10px">Person einladen</button>' +
     '<div style="font-size:12px;color:var(--gr3);margin-top:6px;line-height:1.4">Ein Code gilt 7 Tage für eine Person. Wer ihn eingibt, teilt danach alle Daten und das KI-Limit dieses Haushalts.</div>';
@@ -16261,7 +16307,7 @@ function haushaltZeichnen(codeVorbelegt) {
     html += '<div style="font-weight:600;color:var(--txt);margin:18px 0 6px">Einem Haushalt beitreten</div>' +
       '<div style="font-size:12px;color:var(--gr3);margin-bottom:6px;line-height:1.4">Hast du einen Haushalts-Code bekommen? Das geht nur, wenn dein Konto noch keine eigenen Daten hat.</div>' +
       '<div style="display:flex;gap:8px"><input id="hh-code" type="text" placeholder="ABCD-EFGH" autocomplete="off" autocapitalize="characters" aria-label="Haushalts-Code" style="flex:1;min-width:0;padding:9px;border:1px solid var(--bdr);border-radius:8px;font-size:14px;font-family:monospace" value="' + esc(codeVorbelegt || '') + '" onkeydown="if(event.key===\'Enter\')haushaltBeitreten()">' +
-      '<button id="hh-beitreten" class="btn btn-out" onclick="haushaltBeitreten()" style="padding:9px 14px;font-size:13px">Beitreten</button></div>';
+      '<button id="hh-beitreten" class="btn btn-out" onclick="haushaltBeitreten()" style="flex:0 0 auto;width:auto;padding:9px 14px;font-size:13px">Beitreten</button></div>';
   }
   if (!d.gruender) {
     html += '<div style="font-weight:600;color:var(--txt);margin:18px 0 6px">Haushalt verlassen</div>' +
@@ -16279,6 +16325,22 @@ function haushaltCodeKopieren(code) {
   function ok() { kurzHinweis('Nachricht mit Code ' + hhAnzeige(code) + ' kopiert.'); }
   if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(ok, function() { prompt('Zum Kopieren:', t); });
   else prompt('Zum Kopieren:', t);
+}
+// v7.46: Einladung per E-Mail. Kein Versand ueber unseren Server: die Mail-App des Geraets oeffnet sich mit fertigem Betreff und Text
+// (derselbe Text wie bei «Kopieren»), die Adresse traegt die Person selbst ein.
+var HH_MAIL_BETREFF = 'Einladung in meinen Menüfuchs-Haushalt';
+function haushaltMailLink(code) {
+  return 'mailto:?subject=' + encodeURIComponent(HH_MAIL_BETREFF) + '&body=' + encodeURIComponent(haushaltText(code).replace(/\n/g, '\r\n'));
+}
+function mailOeffnen(url) { window.location.href = url; }
+function haushaltCodeMail(code) {
+  mailOeffnen(haushaltMailLink(code));
+  kurzHinweis('Mail-App wird geöffnet. Tut sich nichts, nimm «Kopieren».');
+}
+function haushaltCodeTeilen(code) {
+  if (!navigator.share) return haushaltCodeKopieren(code);
+  var p; try { p = navigator.share({ title: HH_MAIL_BETREFF, text: haushaltText(code) }); } catch (e) { return; }
+  if (p && p.catch) p.catch(function() {});   // Abbrechen im Teilen-Menue ist kein Fehler
 }
 function haushaltEinladen() {
   var h = getAuthHeaders(); if (!h) return; hhFehler('');
