@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=yes">
-<title>Menüfuchs v7.48</title>
+<title>Menüfuchs v7.49</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <meta name="theme-color" content="#5B7C78">
@@ -1097,7 +1097,7 @@ body:has(#sc.feed.on){overflow:hidden}
 
 <!-- HOME -->
 <div class="scr on" id="sh">
-  <div class="hero"><h1>Menüfuchs</h1><p id="hsub">v7.48 &nbsp;·&nbsp; Deine Wochenplanung</p></div>
+  <div class="hero"><h1>Menüfuchs</h1><p id="hsub">v7.49 &nbsp;·&nbsp; Deine Wochenplanung</p></div>
 
   <!-- Active plan card -->
 
@@ -1642,6 +1642,15 @@ body:has(#sc.feed.on){overflow:hidden}
     <button class="btn btn-red" onclick="savePrefs()" style="margin-top:4px">Präferenzen speichern</button>
     <div id="prefs-saved" style="display:none;font-size:12px;color:var(--grn);text-align:center;margin-top:8px">&#10003; Gespeichert!</div>
     <div id="prefs-fehler" role="alert" style="display:none;font-size:12px;color:var(--red);margin-top:8px;line-height:1.4"></div>
+  </div></div>
+  <div class="card"><div class="cp">
+    <div class="clbl">Rezeptbilder (KI)</div>
+    <label style="display:flex;align-items:flex-start;gap:10px;font-size:14px;cursor:pointer">
+      <input type="checkbox" id="pref-bildauto" checked onchange="bildAutoSetzen(this.checked)" style="margin-top:3px;width:18px;height:18px;flex:none">
+      <span>Bilder automatisch erstellen<br><span style="font-size:11px;color:var(--gr3);line-height:1.4">Zu fertigen Rezepten entsteht von selbst ein KI-Bild. Jedes Bild verursacht Kosten beim Betreiber, darum ist die Zahl pro Haushalt und Monat begrenzt. Ausgeschaltet gibt es Bilder nur noch auf Knopfdruck (im Foto-Blatt und im Rezept). Gilt für dieses Konto auf diesem Gerät.</span></span>
+    </label>
+    <div id="pref-bildauto-ok" style="display:none;font-size:12px;color:var(--grn);text-align:center;margin-top:8px">&#10003; Gespeichert!</div>
+    <div id="pref-bildauto-fehler" role="alert" style="display:none;font-size:12px;color:var(--red);margin-top:8px;line-height:1.4">Nicht gespeichert: Der Speicher dieses Geräts lässt das Schreiben nicht zu.</div>
   </div></div>
   <div class="card"><div class="cp">
     <div class="clbl">Bring!-Verbindung</div>
@@ -5551,7 +5560,7 @@ function readAnthropicStream(response, onProgress) {
 // der volle Systemprompt (4-9 KB je Aufruf; ein Verlauf wuerde damit ueber die 1-MB-Grenze der GitHub-
 // Inhalts-API wachsen), sondern alles, woraus er sich exakt neu bilden laesst: Worker-Version, Aufrufart,
 // Optionen, Nachricht - dazu Hash und Laenge des tatsaechlich gesendeten Prompts als Gegenprobe.
-var APP_VERSION = 'v7.48';
+var APP_VERSION = 'v7.49';
 var GEN_MSG_MAX = 3000;
 function genOptsKompakt(o) {
   var k = {};
@@ -7263,9 +7272,15 @@ function addMengen(a, b) {
   // Nur addieren wenn beide Mengen tatsaechlich eine Zahl > 0 hatten UND
   // die Einheiten uebereinstimmen (Gross-/Kleinschreibung ignorieren) - sonst
   // waere z.B. "2 EL" + "3 TL" faelschlich zu "5" addiert.
-  if (numA > 0 && numB > 0 && unitA.toLowerCase() === unitB.toLowerCase()) {
+  // v7.49: Stueckeinheiten gelten in Einzahl und Mehrzahl als gleich ("2 Zehen" + "1 Zehe") und werden in der richtigen Zahl
+  // geschrieben ("1 Zehe + 1 Zehe" = "2 Zehen", nicht "2 Zehe").
+  var defA = unitA ? KLAMMER_STUECK[unitA.toLowerCase()] : null, defB = unitB ? KLAMMER_STUECK[unitB.toLowerCase()] : null;
+  var gleich = unitA.toLowerCase() === unitB.toLowerCase() || !!(defA && defB && defA[0] === defB[0]);
+  if (numA > 0 && numB > 0 && gleich) {
     var sum = Math.round((numA + numB) * 100) / 100;
-    return sum + (unitA ? ' ' + unitA : '');
+    var ue = unitA;
+    if (defA) ue = sum > 1 ? defA[1] : defA[0];
+    return sum + (ue ? ' ' + ue : '');
   }
   return a + ' + ' + b;
 }
@@ -9132,6 +9147,7 @@ function showIngOverview(g) {
   var kompBox = komponentenKarteHtml(kompAns);
   var html = '<div id="cing">' + _portInfo + '<div class="badge bv">Vor dem Kochen</div>' +
     '<div style="font-size:16px;font-weight:700;margin-bottom:4px">' + esc(g.abend) + (isFotoRezept ? '' : sterneNachTitel(G.sugs && G.sugs[G.sel] && G.sugs[G.sel].thema, g)) + '</div>' +
+    kochBildHtml(g) +
     (g.mittag_nächster_tag ? '<div style="font-size:13px;color:var(--gr3);margin-bottom:8px">Morgen: ' + esc(g.mittag_nächster_tag) + '</div>' : '') +
     ((g.zeit_aktiv || g.zeit_total) ? '<div style="display:flex;gap:12px;margin-bottom:16px">' +
       (g.zeit_aktiv ? '<span style="font-size:12px;color:var(--gr3)">&#9998; Aktiv: <b style="color:var(--txt2)">' + esc(g.zeit_aktiv) + '</b></span>' : '') +
@@ -9163,6 +9179,7 @@ function showIngOverview(g) {
     '<button class="btn btn-red" onclick="beginCook()">Los geht\'s</button>';
 
   $('cbody').innerHTML = html;
+  try { fotosHydrate($('cbody')); } catch (e) {}
   zeigeKapazitaet();
   markiereSchnellwahl();
   adjPort(0);
@@ -10094,6 +10111,7 @@ function showPrint(ri) {
   merkeRuecksprung();
   $('pcon').innerHTML = inhalt;
   var sug = G.sugs[G.sel], g = sug && sug.gerichte[ri];
+  druckBildEinfuegen(g);
   if ($('ptit')) $('ptit').textContent = (g && g.abend) || 'Rezept';
   go('sp');
 }
@@ -10423,19 +10441,21 @@ function gerichtFotoZuordnen(planToken, idx, neueId) {
 
 // Kleines Blatt unten: Kamera oder Galerie. Der Dateidialog wird direkt im Tipp auf den Knopf geoeffnet
 // (sonst blockieren Handys ihn). Am Rechner ignoriert der Browser "capture" und zeigt den Dateidialog.
-function fotoQuelleFragen(weiter) {
+function fotoQuelleFragen(weiter, ki) {
   var alt = $('foto-quelle'); if (alt) alt.remove();
   var ov = document.createElement('div');
   ov.id = 'foto-quelle'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', 'Foto hinzufügen');
   ov.innerHTML = '<div class="fq-blatt"><div class="fq-titel">Foto hinzufügen</div>' +
     '<button type="button" class="btn btn-red" data-quelle="kamera">📷 Foto aufnehmen</button>' +
     '<button type="button" class="btn btn-out" data-quelle="galerie">🖼 Aus der Galerie wählen</button>' +
+    (ki && ki.fn ? '<button type="button" class="btn btn-out" data-quelle="ki">' + esc(ki.label || '✨ Bild generieren (KI)') + '</button>' : '') +
     '<button type="button" class="btn btn-out" data-quelle="abbrechen" style="border-color:transparent;color:var(--gr3)">Abbrechen</button></div>';
   ov.addEventListener('click', function(ev) {
     var b = ev.target.closest ? ev.target.closest('button[data-quelle]') : null;
     if (!b && ev.target !== ov) return;
     var q = b ? b.getAttribute('data-quelle') : 'abbrechen';
     ov.remove();
+    if (q === 'ki') { try { ki.fn(); } catch (e) { logFehler('foto', 'KI-Bild aus dem Fotoblatt: ' + (e && e.message), e && e.stack); } return; }
     if (q !== 'abbrechen') { try { weiter(q); } catch (e) { logFehler('foto', 'Fotoauswahl: ' + (e && e.message), e && e.stack); } }
   });
   document.body.appendChild(ov);
@@ -10454,13 +10474,13 @@ function fotoAnalyseWaehlen() {
 // Foto zu einem Gericht eines Plans
 function fotoWaehlen(planToken, idx) {
   G_fotoZiel = { plan: planToken, idx: idx };
-  fotoQuelleFragen(function(q) { fotoDateiDialog('dish-foto-kamera', 'dish-foto-input', q); });
+  fotoQuelleFragen(function(q) { fotoDateiDialog('dish-foto-kamera', 'dish-foto-input', q); }, bildKiOptionPlan(planToken, idx));
 }
 // Foto zu einem gespeicherten Einzelrezept (Rezeptdatenbank)
 function fotoWaehlenRezept(idx) {
   var saved = []; try { saved = JSON.parse(localStorage.getItem(userKey('foto_rezepte')) || '[]'); } catch (e) {}
   G_fotoZiel = { rezept: idx, rezeptId: (saved[idx] && saved[idx]._id) || '' };
-  fotoQuelleFragen(function(q) { fotoDateiDialog('dish-foto-kamera', 'dish-foto-input', q); });
+  fotoQuelleFragen(function(q) { fotoDateiDialog('dish-foto-kamera', 'dish-foto-input', q); }, bildKiOptionRezept(idx, G_fotoZiel.rezeptId));
 }
 // Traegt die Foto-ID am gespeicherten Einzelrezept ein (neueId = null entfernt sie). Liefert { ok, alt }.
 function rezeptFotoZuordnen(idx, rezeptId, neueId) {
@@ -10470,6 +10490,7 @@ function rezeptFotoZuordnen(idx, rezeptId, neueId) {
   else r = saved[idx] || null;
   if (!r) return { ok: false };
   var alt = r._fotoId || null;
+  delete r._fotoKI;                         // ein eigenes Foto ist kein KI-Bild (v7.49)
   if (neueId) r._fotoId = neueId; else delete r._fotoId;
   localStorage.setItem(userKey('foto_rezepte'), JSON.stringify(saved));
   saveFotoRezepteToGH(saved);
@@ -10500,15 +10521,16 @@ function fotoListenAktualisieren() {
   try { if (G.histView && $('shview') && $('shview').classList.contains('on')) { historyViewFotosAbgleichen(); renderHistoryView(); } } catch (e) {}
   try { if ($('rdb-items')) { window._rdbDaten = rdbEintraege(); window._historyRecipes = window._rdbDaten.saved; rdbRender(); } } catch (e) {}
   try { kalenderAktualisieren(); } catch (e) {}
+  try { fotoRezeptBildAktualisieren(); } catch (e) {}
 }
 // Kurze Rueckmeldung, auch dort sichtbar, wo es kein Statusfeld gibt (z. B. Rezeptdatenbank)
-function fotoMeldung(text, typ) {
+function fotoMeldung(text, typ, dauer) {
   try { showSt('ist', text, typ); } catch (e) {}
   var t = $('foto-hinweis'); if (t) t.remove();
   t = document.createElement('div'); t.id = 'foto-hinweis'; t.setAttribute('role', 'status');
   if (typ === 'er') t.className = 'er';
   t.textContent = text; document.body.appendChild(t);
-  setTimeout(function() { var x = $('foto-hinweis'); if (x === t) t.remove(); }, typ === 'er' ? 5000 : 2200);
+  setTimeout(function() { var x = $('foto-hinweis'); if (x === t) t.remove(); }, typ === 'er' ? 5000 : (dauer || 2200));
 }
 
 function dishFotoGewaehlt(file) {
@@ -10614,17 +10636,10 @@ function bildAnzeigeAktualisieren() {
   try { renderRez(G.sugs && G.sel !== null ? G.sugs[G.sel] : null); } catch (e) {}
   try { fotoListenAktualisieren(); } catch (e) {}
 }
-// Fordert das Bild an und legt es ab. Liefert true (abgelegt), false (nichts getan) oder wirft einen Fehler mit lesbarer Meldung.
-function bildErzeugen(planId, gid, manuell) {
-  var q = bildPlanQuelle(planId);
-  var g = q && bildGerichtNachGid(q.sug, gid);
-  if (!g) return Promise.reject(new Error('Gericht nicht gefunden'));
-  var key = planId + '|' + gid;
-  if (G_bildLaeuft[key]) return Promise.resolve(false);
+// Holt ein Bild vom Worker (/bild) und liefert die verkleinerte Data-URL. Gemeinsam fuer Plan-Gerichte und gespeicherte Rezepte.
+function bildHolen(name, zutaten) {
   var h = getAuthHeaders();
   if (!h) return Promise.reject(new Error('Nicht angemeldet'));
-  var name = g.abend, zutaten = bildZutatenNamen(g);
-  G_bildLaeuft[key] = true;
   return fetch(PROXY + '/bild', { method: 'POST', headers: h, body: JSON.stringify({ name: name, zutaten: zutaten }) })
     .then(function(r) {
       return r.json().catch(function() { return {}; }).then(function(j) {
@@ -10633,7 +10648,19 @@ function bildErzeugen(planId, gid, manuell) {
         return j;
       });
     })
-    .then(function(j) { return fotoVerkleinern(bildBase64ZuDatei(j.bild, j.format)); })
+    .then(function(j) { return fotoVerkleinern(bildBase64ZuDatei(j.bild, j.format)); });
+}
+// Fordert das Bild an und legt es ab. Liefert true (abgelegt), false (nichts getan) oder wirft einen Fehler mit lesbarer Meldung.
+function bildErzeugen(planId, gid, manuell) {
+  var q = bildPlanQuelle(planId);
+  var g = q && bildGerichtNachGid(q.sug, gid);
+  if (!g) return Promise.reject(new Error('Gericht nicht gefunden'));
+  var key = planId + '|' + gid;
+  if (G_bildLaeuft[key]) return Promise.resolve(false);
+  if (!getAuthHeaders()) return Promise.reject(new Error('Nicht angemeldet'));
+  var name = g.abend, zutaten = bildZutatenNamen(g);
+  G_bildLaeuft[key] = true;
+  return bildHolen(name, zutaten)
     .then(function(data) {
       var id = neueFotoId();
       return fotoLokalSchreiben(id, data).then(function() {
@@ -10650,7 +10677,7 @@ function bildErzeugen(planId, gid, manuell) {
 // Nach dem Laden der Rezepte eines Plans: fuer jedes fertige Gericht ohne Foto ein Bild anfordern (im Hintergrund, Fehler bleiben still).
 function bildFuerPlanNachziehen(planId) {
   try {
-    if (G_bildAus || !planId || !getAuthHeaders() || (typeof navigator !== 'undefined' && navigator.onLine === false)) return;
+    if (G_bildAus || !bildAutoAn() || !planId || !getAuthHeaders() || (typeof navigator !== 'undefined' && navigator.onLine === false)) return;
     var q = bildPlanQuelle(planId); if (!q) return;
     var modus = (q.plan && q.plan.modus) || G.modus;
     q.sug.gerichte.forEach(function(g) {
@@ -10661,12 +10688,23 @@ function bildFuerPlanNachziehen(planId) {
   } catch (e) {}
 }
 function bildTokenAufloesen(token, idx) {
-  if (token === '@aktiv') {
-    var ap = G.activePlan, g = ap && ap.sug && ap.sug.gerichte && ap.sug.gerichte[idx];
-    return g && g.gid ? { planId: ap.planId, g: g } : null;
+  var ap = G.activePlan;
+  var q = (token === '@aktiv')
+    ? (ap && ap.sug && Array.isArray(ap.sug.gerichte) ? { sug: ap.sug, plan: ap, aktiv: true } : null)
+    : bildPlanQuelle(token);
+  var g = q && q.sug.gerichte[idx];
+  if (!g) return null;
+  if (!g.gid) {                                   // aelterer Plan ohne Gericht-IDs: vergeben und sichern (v7.49)
+    sichereGerichtIds(q.sug);
+    if (q.aktiv) {
+      var gs = G.sugs && G.sel !== null && G.sugs[G.sel];
+      if (gs && gs !== q.sug && gs.gerichte) q.sug.gerichte.forEach(function(x, i) {
+        var y = gs.gerichte[i]; if (x && y && !y.gid && y.abend === x.abend) y.gid = x.gid;
+      });
+      try { persistActivePlan(); } catch (e) {}
+    } else if (q.plan) { try { updateHistoryEntryPlan(q.plan); } catch (e) {} }
   }
-  var q = bildPlanQuelle(token), g2 = q && q.sug.gerichte[idx];
-  return g2 && g2.gid ? { planId: token, g: g2 } : null;
+  return g.gid ? { planId: (q.plan && q.plan.planId) || token, g: g } : null;
 }
 // Knopf "Bild erstellen (KI)" / "Neues KI-Bild" in der aufgeklappten Gerichtskarte.
 function bildErstellenKlick(btn, planToken, idx) {
@@ -10684,6 +10722,151 @@ function bildErstellenKlick(btn, planToken, idx) {
 }
 function bildKiHinweisHtml(g) {
   return g && g._fotoKI ? '<div class="foto-ki">KI-Bild – kann vom echten Gericht abweichen.</div>' : '';
+}
+
+// ─── v7.49: KI-Bild im Foto-Blatt, bei gespeicherten Rezepten, Ein/Aus, Kochmodus und Druck ───
+// Ein/Aus (Praeferenzen, pro Konto): steuert nur das AUTOMATISCHE Erzeugen. Die Knoepfe von Hand bleiben immer moeglich.
+function bildAutoAn() {
+  try { var v = prefsLesen().bildAuto; return !(v === 0 || v === false || v === '0'); } catch (e) { return true; }
+}
+function bildAutoSetzen(an) {
+  var ok = $('pref-bildauto-ok'), fe = $('pref-bildauto-fehler');
+  try {
+    var pr = {}; try { pr = JSON.parse(localStorage.getItem(getPrefKey()) || '{}') || {}; } catch (e) {}
+    pr.bildAuto = an ? 1 : 0;
+    localStorage.setItem(getPrefKey(), JSON.stringify(pr));
+    if (fe) fe.style.display = 'none';
+    if (ok) { ok.style.display = 'block'; setTimeout(function() { ok.style.display = 'none'; }, 1800); }
+  } catch (e) {
+    if (ok) ok.style.display = 'none';
+    if (fe) fe.style.display = 'block';
+  }
+}
+function bildKiMoeglich() {
+  return !G_bildAus && !!getAuthHeaders() && !(typeof navigator !== 'undefined' && navigator.onLine === false);
+}
+// Eintrag im Foto-Blatt fuer ein Plan-Gericht. Ein eigenes Foto wird nie angeboten zu ersetzen.
+function bildKiOptionPlan(planToken, idx) {
+  if (!bildKiMoeglich()) return null;
+  var z = null; try { z = bildTokenAufloesen(planToken, idx); } catch (e) {}
+  if (!z || z.g._cancelled) return null;
+  if (z.g._fotoId && !z.g._fotoKI) return null;
+  return { label: z.g._fotoKI ? '✨ Neues KI-Bild generieren' : '✨ Bild generieren (KI)', fn: function() { bildPlanAusBlatt(z); } };
+}
+function bildPlanAusBlatt(z) {
+  if (!(z.g.zutaten && z.g.zutaten.length)) {
+    fotoMeldung('Zu diesem Gericht ist noch kein Rezept geladen. Das Bild entsteht aus den Zutaten – lade zuerst das Rezept.', 'er'); return;
+  }
+  fotoMeldung('Bild wird erstellt … (das kann bis zu einer Minute dauern)', 'ok', 60000);
+  bildErzeugen(z.planId, z.g.gid, true).then(function(ok) {
+    fotoMeldung(ok ? 'Bild erstellt.' : 'Für dieses Gericht läuft schon eine Bilderstellung.', ok ? 'ok' : 'er');
+  }).catch(function(e) {
+    fotoMeldung('Bild konnte nicht erstellt werden: ' + ((e && e.message) || 'unbekannter Fehler'), 'er');
+  });
+}
+
+// --- gespeicherte Einzelrezepte (Rezeptdatenbank, "Neues Rezept") ---
+var G_rezeptBildLaeuft = {};       // Rezept-ID -> true, solange eine Anfrage laeuft
+var G_rezeptBildVersucht = {};     // Rezept-ID -> true: von selbst nur ein Versuch pro Sitzung
+function rezeptBildQuelle(rezeptId, idx) {
+  var saved = []; try { saved = JSON.parse(localStorage.getItem(userKey('foto_rezepte')) || '[]'); } catch (e) {}
+  var r = null;
+  if (rezeptId) r = saved.filter(function(x) { return x && x._id === rezeptId; })[0] || null;
+  else if (idx >= 0) r = saved[idx] || null;
+  return { saved: saved, r: r };
+}
+function rezeptBildZuordnen(rezeptId, name, neueId, manuell) {
+  var q = rezeptBildQuelle(rezeptId, -1), r = q.r;
+  if (!r || (name && r.name !== name)) return { ok: false };
+  if (r._fotoId && !(manuell && r._fotoKI)) return { ok: false };        // von selbst nie ein Foto ersetzen; von Hand nur ein KI-Bild
+  var alt = r._fotoId || null;
+  r._fotoId = neueId; r._fotoKI = true;
+  try { localStorage.setItem(userKey('foto_rezepte'), JSON.stringify(q.saved)); } catch (e) { return { ok: false }; }
+  saveFotoRezepteToGH(q.saved);
+  var w = window._fotoRezept;
+  if (w && w._id === r._id) { w._fotoId = neueId; w._fotoKI = true; }       // offene Rezeptansicht
+  return { ok: true, alt: alt };
+}
+function rezeptBildErzeugen(rezeptId, idx, manuell) {
+  var q = rezeptBildQuelle(rezeptId, idx), r = q.r;
+  if (!r) return Promise.reject(new Error('Rezept nicht gefunden'));
+  if (!r._id) {                                   // Altbestand ohne ID: einmal vergeben, damit das Bild spaeter sicher zugeordnet wird
+    fotoRezeptId(r);
+    try { localStorage.setItem(userKey('foto_rezepte'), JSON.stringify(q.saved)); } catch (e) {}
+  }
+  var id0 = r._id, name = r.name, zutaten = bildZutatenNamen(r);
+  if (G_rezeptBildLaeuft[id0]) return Promise.resolve(false);
+  if (!getAuthHeaders()) return Promise.reject(new Error('Nicht angemeldet'));
+  G_rezeptBildLaeuft[id0] = true;
+  return bildHolen(name, zutaten)
+    .then(function(data) {
+      var fid = neueFotoId();
+      return fotoLokalSchreiben(fid, data).then(function() {
+        var z = rezeptBildZuordnen(id0, name, fid, !!manuell);
+        if (!z.ok) { fotoLokalLoeschen(fid); return false; }
+        if (z.alt) fotoEntsorgen(z.alt);
+        fotoCloudHochladen(fid, data);
+        return true;
+      });
+    })
+    .then(function(ok) { delete G_rezeptBildLaeuft[id0]; if (ok) { try { fotoListenAktualisieren(); } catch (e) {} } return ok; },
+          function(e) { delete G_rezeptBildLaeuft[id0]; throw e; });
+}
+function bildKiOptionRezept(idx, rezeptId) {
+  if (!bildKiMoeglich()) return null;
+  var r = rezeptBildQuelle(rezeptId, idx).r;
+  if (!r) return null;
+  if (r._fotoId && !r._fotoKI) return null;
+  return { label: r._fotoKI ? '✨ Neues KI-Bild generieren' : '✨ Bild generieren (KI)', fn: function() { bildRezeptAusBlatt(rezeptId, idx); } };
+}
+function bildRezeptAusBlatt(rezeptId, idx) {
+  var r = rezeptBildQuelle(rezeptId, idx).r;
+  if (!r) { fotoMeldung('Rezept nicht gefunden.', 'er'); return; }
+  if (!(r.zutaten && r.zutaten.length)) { fotoMeldung('Zu diesem Rezept sind keine Zutaten gespeichert – daraus lässt sich kein Bild erstellen.', 'er'); return; }
+  fotoMeldung('Bild wird erstellt … (das kann bis zu einer Minute dauern)', 'ok', 60000);
+  rezeptBildErzeugen(rezeptId, idx, true).then(function(ok) {
+    fotoMeldung(ok ? 'Bild erstellt.' : 'Für dieses Rezept läuft schon eine Bilderstellung.', ok ? 'ok' : 'er');
+  }).catch(function(e) {
+    fotoMeldung('Bild konnte nicht erstellt werden: ' + ((e && e.message) || 'unbekannter Fehler'), 'er');
+  });
+}
+// Nach dem Speichern eines Einzelrezepts ("Neues Rezept"): von selbst ein Bild, wenn eingeschaltet. Pro Rezept und Sitzung ein Versuch.
+function rezeptBildAutomatisch(rezeptId) {
+  try {
+    if (!rezeptId || G_rezeptBildVersucht[rezeptId] || !bildAutoAn() || !bildKiMoeglich()) return;
+    var r = rezeptBildQuelle(rezeptId, -1).r;
+    if (!r || r._fotoId || !(r.zutaten && r.zutaten.length)) return;
+    G_rezeptBildVersucht[rezeptId] = true;
+    rezeptBildErzeugen(rezeptId, -1, false).catch(function(e) { try { console.warn('Rezeptbild:', e && e.message); } catch (x) {} });
+  } catch (e) {}
+}
+// Bildbereich in der Rezeptansicht eines Einzelrezepts (Platzhalter bleibt immer stehen, damit er spaeter gefuellt werden kann)
+function fotoRezeptBildInnen(r) {
+  if (!r || !r._fotoId) return '';
+  return '<div class="foto-box"><img class="foto-img" data-fotoid="' + esc(r._fotoId) + '" src="' + FOTO_LEER + '" alt="' + (r._fotoKI ? 'KI-Bild von ' : 'Foto von ') + esc(r.name || 'dem Rezept') + '" onclick="fotoGross(this)">' +
+    '<div class="foto-leer">Das Foto ist auf diesem Gerät noch nicht verfügbar.</div>' + bildKiHinweisHtml(r) + '</div>';
+}
+function fotoRezeptBildHtml(r) { return '<div id="foto-rez-bild">' + fotoRezeptBildInnen(r) + '</div>'; }
+function fotoRezeptBildAktualisieren() {
+  var box = $('foto-rez-bild'), w = window._fotoRezept;
+  if (!box || !w) return;
+  var r = w._id ? rezeptBildQuelle(w._id, -1).r : null;
+  if (r) { if (r._fotoId) { w._fotoId = r._fotoId; if (r._fotoKI) w._fotoKI = true; else delete w._fotoKI; } else { delete w._fotoId; delete w._fotoKI; } }
+  box.innerHTML = fotoRezeptBildInnen(w);
+  try { fotosHydrate(box); } catch (e) {}
+}
+// Bild im Kochmodus (Zutatenuebersicht) und in der Druckansicht der App
+function kochBildHtml(g) {
+  if (!g || !g._fotoId) return '';
+  return '<div class="foto-box" style="margin:0 0 14px"><img class="foto-img" data-fotoid="' + esc(g._fotoId) + '" src="' + FOTO_LEER + '" alt="' + (g._fotoKI ? 'KI-Bild von ' : 'Foto von ') + esc(g.abend || g.name || 'dem Gericht') + '" onclick="fotoGross(this)">' +
+    '<div class="foto-leer">Das Foto ist auf diesem Gerät noch nicht verfügbar.</div>' + bildKiHinweisHtml(g) + '</div>';
+}
+function druckBildEinfuegen(obj) {
+  var pc = $('pcon');
+  if (!obj || !obj._fotoId || !pc) return;
+  pc.insertAdjacentHTML('afterbegin', '<div class="druck-bild" style="margin:0 0 12px"><img data-fotoid="' + esc(obj._fotoId) + '" src="' + FOTO_LEER + '" alt="" style="display:block;max-width:100%;max-height:220px;object-fit:cover;border-radius:8px">' +
+    (obj._fotoKI ? '<div style="font-size:11px;color:#888;margin-top:3px">KI-Bild – kann vom echten Gericht abweichen.</div>' : '') + '</div>');
+  try { fotosHydrate(pc); } catch (e) {}
 }
 
 // Vollbildansicht: Antippen schliesst wieder.
@@ -15713,8 +15896,8 @@ function analyzeFoto(){
 function renderFotoRezept(r){
   var zRows=(r.zutaten||[]).map(function(z){return '<div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:.5px solid #f5f5f5"><span class="zname" style="font-size:14px;font-weight:500"'+zutatIconAttr(z.name)+'>'+esc(z.name)+'</span><span style="font-size:13px;color:var(--gr3)">'+mengeTxt(z.menge)+'</span></div>';}).join('');
   var sRows=(r.schritte||[]).map(function(s,i){var pills=normZs(s.zutaten_schritt).map(function(z){return '<span class="zpill">'+esc(z.name)+(z.menge?' '+esc(z.menge):'')+'</span>';}).join('');return '<div style="margin-bottom:14px"><div style="display:flex;align-items:center;gap:8px;margin-bottom:6px"><div style="width:24px;height:24px;border-radius:50%;background:var(--red);color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0">'+(i+1)+'</div><b style="font-size:13px;color:var(--txt)">'+esc(s.titel||'')+'</b>'+(s.timer_min>0?'<span style="font-size:11px;color:var(--gr3);background:#f5f5f5;padding:2px 8px;border-radius:100px">⏱ '+s.timer_min+' Min.</span>':'')+'</div>'+(pills?'<div class="zpills" style="margin-bottom:6px">'+pills+'</div>':'')+'<div style="font-size:14px;color:var(--txt);line-height:1.6">'+esc(s.text)+'</div></div>';}).join('');
-  var html='<div class="card"><div class="cp"><div style="font-size:19px;font-weight:800;color:var(--txt);margin-bottom:4px">'+esc(r.name||'Rezept')+'</div>'+(r.quelleUrl&&/^https?:\/\//i.test(r.quelleUrl)?'<div style="font-size:12px;color:var(--gr3);margin-bottom:6px">Quelle: <a href="'+esc(r.quelleUrl)+'" target="_blank" rel="noopener noreferrer" style="color:var(--red)">'+esc(r.quelleUrl.replace(/^https?:\/\/(www\.)?/i,'').split('/')[0])+'</a></div>':'')+(r.beschreibung?'<div style="font-size:13px;color:var(--gr3);margin-bottom:10px">'+esc(r.beschreibung)+'</div>':'')+'<div style="display:flex;gap:12px;margin-bottom:14px">'+(r.zeit_aktiv?'<span style="font-size:12px;color:var(--gr3)">✏ Aktiv: <b style="color:var(--txt2)">'+esc(r.zeit_aktiv)+'</b></span>':'')+(r.zeit_total?'<span style="font-size:12px;color:var(--gr3)">⏰ Total: <b style="color:var(--txt2)">'+esc(r.zeit_total)+'</b></span>':'')+'</div><div class="clbl">Zutaten für '+(r.portionen||G_foto.portionen)+' Personen</div><div style="margin-bottom:14px">'+zRows+'</div>'+naehrKarteHtml(r.zutaten||[],r.portionen||G_foto.portionen,'','foto-naehr')+(r.tipp?'<div style="background:#fffde7;border-left:3px solid #f9a825;padding:10px 12px;border-radius:0 8px 8px 0;font-size:13px;margin-bottom:14px"><b>Tipp:</b> '+esc(r.tipp)+'</div>':'')+'</div></div><div class="card"><div class="cp"><div class="clbl">Zubereitung</div>'+sRows+'</div></div><div style="padding:0 10px 10px;display:flex;flex-direction:column;gap:8px"><button class="btn btn-red" onclick="startFotoCook()" style="font-size:13px">👨‍🍳 Jetzt kochen</button><button class="btn btn-out" id="foto-btn-liste" onclick="fotoZurEinkaufsliste()" style="font-size:13px">🛒 In die Einkaufsliste (heute)</button><button class="btn btn-out" id="foto-btn-bring" onclick="fotoDirektNachBring()" style="font-size:13px">📤 Direkt nach Bring! exportieren</button><button class="btn btn-out" aria-label="Einzelrezept einplanen" onclick="einplanenFotoRezept()" style="font-size:13px">📅 Einplanen</button><div style="display:flex;gap:8px">'+(r._ausPlan?'':'<button class="btn btn-out" onclick="saveFotoRezept(this)" style="flex:1;font-size:13px">💾 Speichern</button>')+'<button class="btn btn-out" onclick="showFotoPrint()" style="flex:1;font-size:13px">🖨 PDF</button></div></div>';
-  window._fotoRezept=r; if($('foto-result')){$('foto-result').innerHTML=html;$('foto-result').style.display='block';}
+  var html='<div class="card"><div class="cp"><div style="font-size:19px;font-weight:800;color:var(--txt);margin-bottom:4px">'+esc(r.name||'Rezept')+'</div>'+fotoRezeptBildHtml(r)+(r.quelleUrl&&/^https?:\/\//i.test(r.quelleUrl)?'<div style="font-size:12px;color:var(--gr3);margin-bottom:6px">Quelle: <a href="'+esc(r.quelleUrl)+'" target="_blank" rel="noopener noreferrer" style="color:var(--red)">'+esc(r.quelleUrl.replace(/^https?:\/\/(www\.)?/i,'').split('/')[0])+'</a></div>':'')+(r.beschreibung?'<div style="font-size:13px;color:var(--gr3);margin-bottom:10px">'+esc(r.beschreibung)+'</div>':'')+'<div style="display:flex;gap:12px;margin-bottom:14px">'+(r.zeit_aktiv?'<span style="font-size:12px;color:var(--gr3)">✏ Aktiv: <b style="color:var(--txt2)">'+esc(r.zeit_aktiv)+'</b></span>':'')+(r.zeit_total?'<span style="font-size:12px;color:var(--gr3)">⏰ Total: <b style="color:var(--txt2)">'+esc(r.zeit_total)+'</b></span>':'')+'</div><div class="clbl">Zutaten für '+(r.portionen||G_foto.portionen)+' Personen</div><div style="margin-bottom:14px">'+zRows+'</div>'+naehrKarteHtml(r.zutaten||[],r.portionen||G_foto.portionen,'','foto-naehr')+(r.tipp?'<div style="background:#fffde7;border-left:3px solid #f9a825;padding:10px 12px;border-radius:0 8px 8px 0;font-size:13px;margin-bottom:14px"><b>Tipp:</b> '+esc(r.tipp)+'</div>':'')+'</div></div><div class="card"><div class="cp"><div class="clbl">Zubereitung</div>'+sRows+'</div></div><div style="padding:0 10px 10px;display:flex;flex-direction:column;gap:8px"><button class="btn btn-red" onclick="startFotoCook()" style="font-size:13px">👨‍🍳 Jetzt kochen</button><button class="btn btn-out" id="foto-btn-liste" onclick="fotoZurEinkaufsliste()" style="font-size:13px">🛒 In die Einkaufsliste (heute)</button><button class="btn btn-out" id="foto-btn-bring" onclick="fotoDirektNachBring()" style="font-size:13px">📤 Direkt nach Bring! exportieren</button><button class="btn btn-out" aria-label="Einzelrezept einplanen" onclick="einplanenFotoRezept()" style="font-size:13px">📅 Einplanen</button><div style="display:flex;gap:8px">'+(r._ausPlan?'':'<button class="btn btn-out" onclick="saveFotoRezept(this)" style="flex:1;font-size:13px">💾 Speichern</button>')+'<button class="btn btn-out" onclick="showFotoPrint()" style="flex:1;font-size:13px">🖨 PDF</button></div></div>';
+  window._fotoRezept=r; if($('foto-result')){$('foto-result').innerHTML=html;$('foto-result').style.display='block';try{fotosHydrate($('foto-result'));}catch(e){}}
 }
 function importFotoFromResult(){
   if(!window._fotoRezept)return; var r=window._fotoRezept;
@@ -15866,7 +16049,8 @@ function mergeFotoRezepte(remote, local, tomb) {
     var d = findFotoDup(merged, l);
     if (!d) merged.push(l);
     else {
-      if (l._fotoId && !d._fotoId) d._fotoId = l._fotoId;      // lokal gesetztes Foto nicht durch die Cloud-Fassung verlieren
+      if (l._fotoId && !d._fotoId) { d._fotoId = l._fotoId; if (l._fotoKI) d._fotoKI = true; else delete d._fotoKI; }      // lokal gesetztes Foto nicht durch die Cloud-Fassung verlieren
+      else if (l._fotoId && l._fotoId === d._fotoId && l._fotoKI) d._fotoKI = true;
       if (l.gekochtAm && d.status === 'gekocht' && !d.gekochtAm) d.gekochtAm = l.gekochtAm;   // Kochtag nicht verlieren
     }
   });
@@ -15895,6 +16079,7 @@ function saveFotoRezeptSilent(r,status){
   if(exists<0)exists=saved.findIndex(function(s){return !s._id && s.name===entry.name;});
   var _fid2=r._fotoId||(exists>=0&&saved[exists]&&saved[exists]._fotoId)||'';
   if(_fid2)entry._fotoId=_fid2;
+  if(_fid2&&(r._fotoKI||(exists>=0&&saved[exists]&&saved[exists]._fotoId===_fid2&&saved[exists]._fotoKI)))entry._fotoKI=true;   // v7.49
   // Kochtag fuers Kalender: frisch gekocht = heute; sonst bleibt ein vorhandener Tag erhalten
   if(entry.status==='gekocht'){
     var _alt=exists>=0?saved[exists]:null;
@@ -15904,6 +16089,7 @@ function saveFotoRezeptSilent(r,status){
   if(saved.length>2000)saved=saved.slice(0,2000);     // praktisch unbegrenzt; frueher 100 (verdraengte alte Rezepte)
   localStorage.setItem(userKey('foto_rezepte'),JSON.stringify(saved));
   saveFotoRezepteToGH(saved);
+  rezeptBildAutomatisch(entry._id);      // v7.49: KI-Bild, wenn eingeschaltet und noch keins da ist
 }
 function saveFotoRezept(btn){
   if(!window._fotoRezept)return;
@@ -15924,6 +16110,7 @@ function showFotoPrint(){
   var zRows=(r.zutaten||[]).map(function(z){return '<tr><td style="padding:5px 0;border-bottom:1px solid #eee;font-weight:500">☐ '+esc(z.name)+'</td><td style="padding:5px 0;border-bottom:1px solid #eee;color:#888;text-align:right">'+mengeTxt(z.menge)+'</td></tr>';}).join('');
   var sRows=(r.schritte||[]).map(function(s,i){return '<div style="margin-bottom:10px;font-size:13px"><strong style="color:#5B7C78">'+(i+1)+'.</strong> '+esc(s.text)+(s.timer_min>0?' ['+s.timer_min+' Min.]':'')+'</div>';}).join('');
   $('pcon').innerHTML='<h1 style="font-size:20px;font-weight:800;margin-bottom:4px">'+esc(r.name||'Rezept')+'</h1>'+(r.beschreibung?'<p style="color:#888;margin-bottom:12px;font-size:13px">'+esc(r.beschreibung)+'</p>':'')+(r.zeit_total?'<p style="font-size:12px;color:#888;margin-bottom:16px">Aktiv: '+esc(r.zeit_aktiv||'?')+' · Total: '+esc(r.zeit_total)+' · '+G_foto.portionen+' Personen</p>':'')+'<h2 style="font-size:14px;font-weight:700;margin-bottom:8px;color:#5B7C78">Zutaten</h2><table style="width:100%;border-collapse:collapse;margin-bottom:16px">'+zRows+'</table><h2 style="font-size:14px;font-weight:700;margin-bottom:8px;color:#4F8067">Zubereitung</h2>'+sRows+(r.tipp?'<div style="background:#fff9c4;border-left:3px solid #f9a825;padding:10px;margin-top:12px;border-radius:4px;font-size:13px"><strong>Tipp:</strong> '+esc(r.tipp)+'</div>':'');
+  druckBildEinfuegen(r);
   go('sp');
 }
 function startFotoCook(){
@@ -15943,7 +16130,7 @@ function startFotoCook(){
   G_cook_port = G_cook_base_port;
   G_cook_zutaten = r.zutaten || [];
   if($('ctit'))$('ctit').textContent=r.name||'Foto-Rezept';
-  var fakeGericht={abend:r.name||'Foto-Rezept',mittag_nächster_tag:null,utensilien:r.utensilien,zutaten:r.zutaten||[],zeit_aktiv:r.zeit_aktiv||'',zeit_total:r.zeit_total||'',tipp:r.tipp||''};
+  var fakeGericht={abend:r.name||'Foto-Rezept',_fotoId:r._fotoId,_fotoKI:r._fotoKI,mittag_nächster_tag:null,utensilien:r.utensilien,zutaten:r.zutaten||[],zeit_aktiv:r.zeit_aktiv||'',zeit_total:r.zeit_total||'',tipp:r.tipp||''};
   showIngOverview(fakeGericht); go('sc');
   if(navigator.wakeLock){navigator.wakeLock.request('screen').then(function(lock){G._wakeLock=lock;}).catch(function(){});}
 }
@@ -16133,6 +16320,7 @@ function openPrefs(){
   chips=document.querySelectorAll('#pref-fchips .chip'); if(chips.length>=2){chips[0].classList.toggle('on',f===1);chips[1].classList.toggle('on',f===0);}
   if($('pref-kuechen'))$('pref-kuechen').value=prefs.kuechen||'';
   if($('pref-avoid'))$('pref-avoid').value=prefs.avoid||'';
+  if($('pref-bildauto'))$('pref-bildauto').checked=bildAutoAn();
   if($('prefs-saved'))$('prefs-saved').style.display='none';
   if($('prefs-fehler'))$('prefs-fehler').style.display='none';
   go('sprefs'); setTimeout(updateProfileDisplay,100);
