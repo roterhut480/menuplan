@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=yes">
-<title>Menüfuchs v7.49</title>
+<title>Menüfuchs v7.50</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <meta name="theme-color" content="#5B7C78">
@@ -1097,7 +1097,7 @@ body:has(#sc.feed.on){overflow:hidden}
 
 <!-- HOME -->
 <div class="scr on" id="sh">
-  <div class="hero"><h1>Menüfuchs</h1><p id="hsub">v7.49 &nbsp;·&nbsp; Deine Wochenplanung</p></div>
+  <div class="hero"><h1>Menüfuchs</h1><p id="hsub">v7.50 &nbsp;·&nbsp; Deine Wochenplanung</p></div>
 
   <!-- Active plan card -->
 
@@ -5093,7 +5093,7 @@ function rezeptNormalisieren(r) {
     if (r[k] === null) { delete r[k]; return; }
     r[k] = rezeptSchritteBereinigen(r[k]);
   });
-  ['name', 'abend', 'beschreibung', 'tipp', 'zeit_aktiv', 'zeit_total'].forEach(function(k) {
+  ['name', 'abend', 'beschreibung', 'tipp', 'bild_satz', 'zeit_aktiv', 'zeit_total'].forEach(function(k) {
     if (r[k] !== undefined && r[k] !== null && typeof r[k] !== 'string') r[k] = alsText(r[k]);
     if (r[k] === null) delete r[k];
   });
@@ -5560,7 +5560,7 @@ function readAnthropicStream(response, onProgress) {
 // der volle Systemprompt (4-9 KB je Aufruf; ein Verlauf wuerde damit ueber die 1-MB-Grenze der GitHub-
 // Inhalts-API wachsen), sondern alles, woraus er sich exakt neu bilden laesst: Worker-Version, Aufrufart,
 // Optionen, Nachricht - dazu Hash und Laenge des tatsaechlich gesendeten Prompts als Gegenprobe.
-var APP_VERSION = 'v7.49';
+var APP_VERSION = 'v7.50';
 var GEN_MSG_MAX = 3000;
 function genOptsKompakt(o) {
   var k = {};
@@ -6303,6 +6303,12 @@ function gerichtBeschreibung(g) {
   return g.tag + ': ' + g.abend + ' (' + z + ')';
 }
 
+// Satz der Rezept-KI zum angerichteten Teller (englisch). Nur Text, begrenzt; leer, wenn unbrauchbar (dann gilt die Zutatenliste wie bisher).
+function bildSatzSauber(t) {
+  if (typeof t !== 'string') return '';
+  t = t.replace(/[\u0000-\u001f\u007f<>{}\[\]"`\\]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 400);
+  return (t.length >= 20 && /[A-Za-z]{3}/.test(t)) ? t : '';
+}
 function uebernimmVollrezept(originalGericht, match) {
   if (match.schritte_vegi)    originalGericht.schritte_vegi    = match.schritte_vegi;
   if (match.schritte_fleisch) originalGericht.schritte_fleisch = match.schritte_fleisch;
@@ -6312,6 +6318,8 @@ function uebernimmVollrezept(originalGericht, match) {
   if (match.mittag_tag)       originalGericht.mittag_tag       = match.mittag_tag;
   if (match.zutaten && match.zutaten.length) originalGericht.zutaten = match.zutaten;
   if (match.tipp)       originalGericht.tipp       = match.tipp;
+  var _bs = bildSatzSauber(match.bild_satz);                      // v7.50: Satz zum angerichteten Teller (fuer das KI-Bild)
+  if (_bs)              originalGericht.bild_satz  = _bs;
   var _ut = alsListe(match.utensilien);
   if (_ut.length)       originalGericht.utensilien = _ut;
   if (match.zeit_aktiv) originalGericht.zeit_aktiv = match.zeit_aktiv;
@@ -6505,7 +6513,7 @@ function komponentenProbleme(sug) {
 // Name, Tag, Zeitangaben und die Gericht-ID bleiben; gekochte Gerichte werden nie angefasst.
 function resetRezept(g) {
   if (!g || g._gekocht) return false;
-  ['schritte_vegi', 'schritte_fleisch', 'zutaten', 'prep_next', 'einfrieren', 'tipp'].forEach(function(f) { delete g[f]; });
+  ['schritte_vegi', 'schritte_fleisch', 'zutaten', 'prep_next', 'einfrieren', 'tipp', 'bild_satz'].forEach(function(f) { delete g[f]; });
   // Ein KI-Bild gehoert zum alten Rezept: es faellt weg und entsteht mit dem neuen Rezept neu. Eigene Fotos bleiben.
   if (g._fotoKI && g._fotoId) { try { fotoEntsorgen(g._fotoId); } catch (e) {} delete g._fotoId; delete g._fotoKI; }
   return true;
@@ -10637,10 +10645,12 @@ function bildAnzeigeAktualisieren() {
   try { fotoListenAktualisieren(); } catch (e) {}
 }
 // Holt ein Bild vom Worker (/bild) und liefert die verkleinerte Data-URL. Gemeinsam fuer Plan-Gerichte und gespeicherte Rezepte.
-function bildHolen(name, zutaten) {
+function bildHolen(name, zutaten, satz) {
   var h = getAuthHeaders();
   if (!h) return Promise.reject(new Error('Nicht angemeldet'));
-  return fetch(PROXY + '/bild', { method: 'POST', headers: h, body: JSON.stringify({ name: name, zutaten: zutaten }) })
+  var body = { name: name, zutaten: zutaten };
+  if (satz) body.satz = satz;                       // v7.50: Satz zum angerichteten Teller; der Worker nimmt ihn statt der Zutatenliste
+  return fetch(PROXY + '/bild', { method: 'POST', headers: h, body: JSON.stringify(body) })
     .then(function(r) {
       return r.json().catch(function() { return {}; }).then(function(j) {
         if (r.status === 501) { G_bildAus = true; throw new Error('Rezeptbilder sind noch nicht eingerichtet.'); }
@@ -10660,7 +10670,7 @@ function bildErzeugen(planId, gid, manuell) {
   if (!getAuthHeaders()) return Promise.reject(new Error('Nicht angemeldet'));
   var name = g.abend, zutaten = bildZutatenNamen(g);
   G_bildLaeuft[key] = true;
-  return bildHolen(name, zutaten)
+  return bildHolen(name, zutaten, bildSatzSauber(g.bild_satz))
     .then(function(data) {
       var id = neueFotoId();
       return fotoLokalSchreiben(id, data).then(function() {
@@ -10798,7 +10808,7 @@ function rezeptBildErzeugen(rezeptId, idx, manuell) {
   if (G_rezeptBildLaeuft[id0]) return Promise.resolve(false);
   if (!getAuthHeaders()) return Promise.reject(new Error('Nicht angemeldet'));
   G_rezeptBildLaeuft[id0] = true;
-  return bildHolen(name, zutaten)
+  return bildHolen(name, zutaten, bildSatzSauber(r.bild_satz))
     .then(function(data) {
       var fid = neueFotoId();
       return fotoLokalSchreiben(fid, data).then(function() {
@@ -14956,6 +14966,7 @@ function gerichtAlsRezept(g, planData, basisFallback) {
     zutaten: JSON.parse(JSON.stringify(g.zutaten || [])), schritte: JSON.parse(JSON.stringify(schritte)), tipp: g.tipp || '',
     portionen: basis, quelle: 'plan'
   };
+  if (g.bild_satz) r.bild_satz = g.bild_satz;
   if (alsListe(g.utensilien).length) r.utensilien = alsListe(g.utensilien);
   var vb = vorbereitungSchritt(g, planData);
   if (vb) r.schritte.unshift(vb);
@@ -15405,6 +15416,7 @@ function alsPlanGericht(r, zielPlan) {
     tipp: r.tipp || '',
     _extern: true                    // selbst eingeplant, nicht generiert
   };
+  if (r.bild_satz) g.bild_satz = r.bild_satz;
   if (alsListe(r.utensilien).length) g.utensilien = alsListe(r.utensilien);
   // Beide Varianten getrennt uebernehmen. Ein historisches Gericht kann
   // schritte_vegi UND schritte_fleisch haben - vorher wurde davon eine
@@ -16052,6 +16064,7 @@ function mergeFotoRezepte(remote, local, tomb) {
       if (l._fotoId && !d._fotoId) { d._fotoId = l._fotoId; if (l._fotoKI) d._fotoKI = true; else delete d._fotoKI; }      // lokal gesetztes Foto nicht durch die Cloud-Fassung verlieren
       else if (l._fotoId && l._fotoId === d._fotoId && l._fotoKI) d._fotoKI = true;
       if (l.gekochtAm && d.status === 'gekocht' && !d.gekochtAm) d.gekochtAm = l.gekochtAm;   // Kochtag nicht verlieren
+      if (l.bild_satz && !d.bild_satz) d.bild_satz = l.bild_satz;
     }
   });
   return merged.filter(function(r) { return !tomb[r._id]; });
@@ -16071,7 +16084,7 @@ function fotoRezeptId(r){
 
 function saveFotoRezeptSilent(r,status){
   var _fid=fotoRezeptId(r);
-  var entry={_id:_fid,id:Date.now(),date:isoDateLocal(new Date()),saved:new Date().toLocaleDateString('de-CH'),name:r.name||'Foto-Rezept',beschreibung:r.beschreibung||'',zeit_aktiv:r.zeit_aktiv||'',zeit_total:r.zeit_total||'',portionen:r.portionen||G_foto.portionen,zutaten:r.zutaten||[],schritte:r.schritte||[],tipp:r.tipp||'',quelle:r.quelle||undefined,quelleUrl:r.quelleUrl||undefined,utensilien:(alsListe(r.utensilien).length?alsListe(r.utensilien):undefined),status:status||r.status||'gespeichert',stars:r.stars,ratingFeedback:r.ratingFeedback};
+  var entry={_id:_fid,id:Date.now(),date:isoDateLocal(new Date()),saved:new Date().toLocaleDateString('de-CH'),name:r.name||'Foto-Rezept',beschreibung:r.beschreibung||'',zeit_aktiv:r.zeit_aktiv||'',zeit_total:r.zeit_total||'',portionen:r.portionen||G_foto.portionen,zutaten:r.zutaten||[],schritte:r.schritte||[],tipp:r.tipp||'',bild_satz:(bildSatzSauber(r.bild_satz)||undefined),quelle:r.quelle||undefined,quelleUrl:r.quelleUrl||undefined,utensilien:(alsListe(r.utensilien).length?alsListe(r.utensilien):undefined),status:status||r.status||'gespeichert',stars:r.stars,ratingFeedback:r.ratingFeedback};
   var saved=JSON.parse(localStorage.getItem(userKey('foto_rezepte'))||'[]');
   // Primaer ueber die stabile _id zuordnen; Namensvergleich nur noch als
   // Fallback fuer Alt-Eintraege, die noch keine _id haben.
