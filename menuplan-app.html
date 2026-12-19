@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=yes">
-<title>Menüfuchs v7.46</title>
+<title>Menüfuchs v7.48</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <meta name="theme-color" content="#5B7C78">
@@ -160,6 +160,7 @@ button:focus:not(:focus-visible),[role=button]:focus:not(:focus-visible){outline
 #kl-zone-entfernen.an{background:#C0392B;box-shadow:inset 0 0 0 3px #fff}
 .kl-tipp{font-size:11px;color:var(--gr3);margin:0 0 4px}
 .foto-box{margin-top:10px}
+.foto-ki{font-size:11px;color:var(--gr3);margin:4px 0 2px}
 .foto-img{display:block;width:100%;max-height:260px;object-fit:cover;border-radius:var(--r);border:.5px solid var(--bdr);background:var(--gr);cursor:zoom-in;min-height:60px}
 .foto-img.foto-thumb{width:40px;height:40px;min-height:40px;max-height:40px;flex:none;border-radius:8px;cursor:pointer}
 .foto-img[data-fotofehlt]{display:none}
@@ -1096,7 +1097,7 @@ body:has(#sc.feed.on){overflow:hidden}
 
 <!-- HOME -->
 <div class="scr on" id="sh">
-  <div class="hero"><h1>Menüfuchs</h1><p id="hsub">v7.46 &nbsp;·&nbsp; Deine Wochenplanung</p></div>
+  <div class="hero"><h1>Menüfuchs</h1><p id="hsub">v7.48 &nbsp;·&nbsp; Deine Wochenplanung</p></div>
 
   <!-- Active plan card -->
 
@@ -1658,8 +1659,11 @@ body:has(#sc.feed.on){overflow:hidden}
     <div id="prefs-bring-liste" style="display:none;margin-top:12px">
       <div class="fld" style="margin-bottom:0"><label for="pref-bringliste">Standard-Liste für den Import</label>
         <select id="pref-bringliste" onchange="onPrefBringListe()"></select>
-        <div style="font-size:11px;color:var(--gr3);margin-top:4px;line-height:1.4">Diese Bring!-Liste ist beim Import vorgewählt. Sie gilt für dieses Konto auf diesem Gerät und wird mit «Präferenzen speichern» übernommen.</div>
+        <div style="font-size:11px;color:var(--gr3);margin-top:4px;line-height:1.4">Diese Bring!-Liste ist beim Import vorgewählt. Sie gilt für dieses Konto auf diesem Gerät.</div>
       </div>
+      <button class="btn btn-red" onclick="prefBringListeSpeichern()" style="margin-top:10px">Standard-Liste speichern</button>
+      <div id="prefs-bring-liste-ok" style="display:none;font-size:12px;color:var(--grn);text-align:center;margin-top:8px">&#10003; Gespeichert!</div>
+      <div id="prefs-bring-liste-fehler" role="alert" style="display:none;font-size:12px;color:var(--red);margin-top:8px;line-height:1.4">Nicht gespeichert: Der Speicher dieses Geräts lässt das Schreiben nicht zu.</div>
     </div>
     <div id="prefs-bring-liste-warte" style="display:none;font-size:12px;color:var(--gr3);line-height:1.5;margin-top:10px">
       Die Bring!-Listen sind noch nicht geladen. Öffne einmal die Einkaufsliste und komm dann hierher zurück.
@@ -4124,7 +4128,7 @@ function archivEintraege() {
 }
 function archivGerichtSauber(g) {
   var c = JSON.parse(JSON.stringify(g || {}));
-  Object.keys(c).forEach(function(k) { if (k.charAt(0) === '_' && k !== '_basisPortionen' && k !== '_quellPortionen' && k !== '_fotoId' && k !== '_kompKontext' && k !== '_gen') delete c[k]; });
+  Object.keys(c).forEach(function(k) { if (k.charAt(0) === '_' && k !== '_basisPortionen' && k !== '_quellPortionen' && k !== '_fotoId' && k !== '_fotoKI' && k !== '_kompKontext' && k !== '_gen') delete c[k]; });
   return c;
 }
 // Zusammenhang eines Gerichts im Komponentenplan (aufbauend): welche Komponente in welcher Menge aus welchem Gericht
@@ -5547,7 +5551,7 @@ function readAnthropicStream(response, onProgress) {
 // der volle Systemprompt (4-9 KB je Aufruf; ein Verlauf wuerde damit ueber die 1-MB-Grenze der GitHub-
 // Inhalts-API wachsen), sondern alles, woraus er sich exakt neu bilden laesst: Worker-Version, Aufrufart,
 // Optionen, Nachricht - dazu Hash und Laenge des tatsaechlich gesendeten Prompts als Gegenprobe.
-var APP_VERSION = 'v7.46';
+var APP_VERSION = 'v7.48';
 var GEN_MSG_MAX = 3000;
 function genOptsKompakt(o) {
   var k = {};
@@ -6493,6 +6497,8 @@ function komponentenProbleme(sug) {
 function resetRezept(g) {
   if (!g || g._gekocht) return false;
   ['schritte_vegi', 'schritte_fleisch', 'zutaten', 'prep_next', 'einfrieren', 'tipp'].forEach(function(f) { delete g[f]; });
+  // Ein KI-Bild gehoert zum alten Rezept: es faellt weg und entsteht mit dem neuen Rezept neu. Eigene Fotos bleiben.
+  if (g._fotoKI && g._fotoId) { try { fotoEntsorgen(g._fotoId); } catch (e) {} delete g._fotoId; delete g._fotoKI; }
   return true;
 }
 
@@ -6720,7 +6726,7 @@ function rezeptTokenBudget(basis, modus) {
 // (syncNachMerge). Das Rezept steckt dann nur im alten Objekt und wurde frueher nie gespeichert - das Gericht galt als "fertig",
 // war aber leer. Diese Funktion uebertraegt das frisch geladene Rezept in den aktuellen Plan (nur die Rezeptfelder; Gekocht-,
 // Absage- und Foto-Stand des aktuellen Plans bleiben unberuehrt). Gibt true zurueck, wenn sie etwas uebertragen hat.
-var REZEPT_NICHT_KOPIEREN = { tag: 1, abend: 1, gid: 1, _gekocht: 1, _cancelled: 1, _fotoId: 1 };
+var REZEPT_NICHT_KOPIEREN = { tag: 1, abend: 1, gid: 1, _gekocht: 1, _cancelled: 1, _fotoId: 1, _fotoKI: 1 };
 function rezeptInAktivenPlanUebernehmen(planId, g) {
   var ap = G.activePlan;
   if (!ap || !ap.sug || !Array.isArray(ap.sug.gerichte) || !planId || ap.planId !== planId) return false;
@@ -6860,6 +6866,7 @@ function nachholeFehlendeRezepteFuerPlan(planId, onFortschritt) {
   if (!laeufe.length) laeufe = [Promise.resolve()];
 
   return Promise.all(laeufe).then(function() {
+    bildFuerPlanNachziehen(planId);          // v7.48: Rezeptbilder im Hintergrund
     return { gesamt: gesamt, erfolgreich: fertig, fehlgeschlagen: fehler };
   });
   });
@@ -7043,6 +7050,7 @@ function goWeek() {
     return Promise.all(laeufe);
   })
   .then(function() {
+    bildFuerPlanNachziehen(planObj && planObj.planId);          // v7.48: Rezeptbilder im Hintergrund (auch fuer die gelungenen Gerichte bei Teilfehlern)
     if (fehler.length) {
       var e = new Error(fehler.length + ' von ' + gesamtGerichte + ' Rezepten fehlgeschlagen: ' +
         fehler.map(function(f) { return f.abend + ' (' + f.grund + ')'; }).join('; ') +
@@ -7137,6 +7145,10 @@ function clearFotoImportContext() {
   G.fotoImport = null;
   var b = document.getElementById('foto-back-btn');
   if (b) b.remove();
+  if (G._bclrVorher !== undefined && G._bclrVorher !== null) {      // "Direkt nach Bring!" hat "Liste leeren" ausgeschaltet
+    var bc = document.getElementById('bclr'); if (bc) bc.checked = G._bclrVorher;
+    G._bclrVorher = null;
+  }
 }
 
 // keepTab: bei Mutationen (verschieben, absagen, austauschen, ...) soll die
@@ -10385,6 +10397,7 @@ function gerichtFotoZuordnen(planToken, idx, neueId) {
   function setze(g) {
     if (!g) return false;
     if (!alt && g._fotoId) alt = g._fotoId;
+    delete g._fotoKI;                       // ein eigenes Foto ist kein KI-Bild (das KI-Bild setzt das Flag danach selbst)
     if (neueId) g._fotoId = neueId; else delete g._fotoId;
     return true;
   }
@@ -10479,6 +10492,7 @@ function historyViewFotosAbgleichen() {
     var q = quelle.gerichte[gi];
     if (!q) return;
     if (q._fotoId) g._fotoId = q._fotoId; else delete g._fotoId;
+    if (q._fotoKI) g._fotoKI = true; else delete g._fotoKI;
   });
 }
 // Listen nach einer Fotoaenderung nachziehen (Rezeptdatenbank, Kalender)
@@ -10539,6 +10553,139 @@ function fotoEntfernen(planToken, idx) {
   fotoListenAktualisieren();
 }
 
+// ─── REZEPTBILD (KI) ───────────────────────────────────────
+// Zu jedem fertigen Vollrezept fordert die App ueber den Worker (/bild, OpenAI) EIN Foto an und legt es wie ein eigenes Foto ab
+// (g._fotoId, lokal + Cloud-Datei der Person); zusaetzlich traegt das Gericht g._fotoKI, damit es als KI-Bild gekennzeichnet ist.
+// Das Bild kann ausbleiben (Worker ohne Schluessel, offline, Limit): das Rezept funktioniert in jedem Fall ohne.
+var G_bildLaeuft = {};            // planId|gid -> true, solange eine Anfrage laeuft
+var G_bildAus = false;            // Worker meldet 501 (kein OpenAI-Schluessel): in dieser Sitzung nicht mehr von selbst versuchen
+var BILD_KEINE_ZUTAT = /^(salz|pfeffer|wasser|öl|oel|olivenöl|olivenoel|rapsöl|rapsoel|bratöl|bratoel)\b/i;
+
+function bildZutatenNamen(g) {
+  var out = [];
+  ((g && g.zutaten) || []).forEach(function(z) {
+    var n = (z && typeof z === 'object') ? String(z.name || '') : String(z || '');
+    n = n.replace(/\s+/g, ' ').trim();
+    if (n && !BILD_KEINE_ZUTAT.test(n) && out.indexOf(n) < 0) out.push(n);
+  });
+  return out.slice(0, 8);
+}
+function bildBase64ZuDatei(b64, format) {
+  var bin = atob(String(b64 || '')), n = bin.length, u = new Uint8Array(n);
+  for (var i = 0; i < n; i++) u[i] = bin.charCodeAt(i);
+  var typ = 'image/' + (format === 'jpeg' ? 'jpeg' : format === 'png' ? 'png' : 'webp');
+  return new Blob([u], { type: typ });
+}
+// Plan zu einer planId: der aktive Plan oder ein Verlaufseintrag (Kopie aus dem Geraetespeicher).
+function bildPlanQuelle(planId) {
+  var ap = G.activePlan;
+  if (ap && ap.planId === planId && ap.sug && Array.isArray(ap.sug.gerichte)) return { sug: ap.sug, plan: ap, aktiv: true };
+  var hist; try { hist = JSON.parse(localStorage.getItem(userKey('local_history')) || '[]'); } catch (e) { hist = []; }
+  var en = hist.filter(function(h) { return h && h.planId === planId; })[0];
+  if (en && en.plan && en.plan.sug && Array.isArray(en.plan.sug.gerichte)) return { sug: en.plan.sug, plan: en.plan, aktiv: false };
+  return null;
+}
+function bildGerichtNachGid(sug, gid) {
+  return ((sug && sug.gerichte) || []).filter(function(x) { return x && x.gid === gid; })[0] || null;
+}
+// Traegt das Bild am Gericht ein (nach gid; Name muss noch stimmen, sonst wurde das Gericht inzwischen ersetzt) und sichert den Plan.
+// Von selbst (manuell=false) wird nie ein vorhandenes Foto ersetzt; "Neues Bild" (manuell) ersetzt nur ein KI-Bild, nie ein eigenes Foto.
+function gerichtBildZuordnen(planId, gid, name, neueId, manuell) {
+  var q = bildPlanQuelle(planId); if (!q) return { ok: false };
+  var g = bildGerichtNachGid(q.sug, gid);
+  if (!g || (name && g.abend !== name)) return { ok: false };
+  if (g._fotoId && !(manuell && g._fotoKI)) return { ok: false };
+  var alt = g._fotoId || null;
+  g._fotoId = neueId; g._fotoKI = true;
+  if (q.aktiv) {
+    var gs = G.sugs && G.sel !== null && G.sugs[G.sel];
+    if (gs && gs !== q.sug) {                       // die Planansicht haelt ein anderes Objekt desselben Plans: dort nachziehen
+      var g2 = bildGerichtNachGid(gs, gid);
+      if (g2 && g2 !== g && g2.abend === g.abend) { g2._fotoId = neueId; g2._fotoKI = true; }
+    }
+    try { localStorage.setItem(userKey('active_plan'), JSON.stringify(G.activePlan)); } catch (e) {}
+    saveToGH(G.activePlan); updateHistoryEntryPlan(G.activePlan);
+  } else {
+    updateHistoryEntryPlan(q.plan);
+  }
+  return { ok: true, alt: alt };
+}
+function bildAnzeigeAktualisieren() {
+  try { renderRez(G.sugs && G.sel !== null ? G.sugs[G.sel] : null); } catch (e) {}
+  try { fotoListenAktualisieren(); } catch (e) {}
+}
+// Fordert das Bild an und legt es ab. Liefert true (abgelegt), false (nichts getan) oder wirft einen Fehler mit lesbarer Meldung.
+function bildErzeugen(planId, gid, manuell) {
+  var q = bildPlanQuelle(planId);
+  var g = q && bildGerichtNachGid(q.sug, gid);
+  if (!g) return Promise.reject(new Error('Gericht nicht gefunden'));
+  var key = planId + '|' + gid;
+  if (G_bildLaeuft[key]) return Promise.resolve(false);
+  var h = getAuthHeaders();
+  if (!h) return Promise.reject(new Error('Nicht angemeldet'));
+  var name = g.abend, zutaten = bildZutatenNamen(g);
+  G_bildLaeuft[key] = true;
+  return fetch(PROXY + '/bild', { method: 'POST', headers: h, body: JSON.stringify({ name: name, zutaten: zutaten }) })
+    .then(function(r) {
+      return r.json().catch(function() { return {}; }).then(function(j) {
+        if (r.status === 501) { G_bildAus = true; throw new Error('Rezeptbilder sind noch nicht eingerichtet.'); }
+        if (!r.ok || !j || !j.bild) throw new Error((j && j.error) || ('Fehler ' + r.status));
+        return j;
+      });
+    })
+    .then(function(j) { return fotoVerkleinern(bildBase64ZuDatei(j.bild, j.format)); })
+    .then(function(data) {
+      var id = neueFotoId();
+      return fotoLokalSchreiben(id, data).then(function() {
+        var z = gerichtBildZuordnen(planId, gid, name, id, !!manuell);
+        if (!z.ok) { fotoLokalLoeschen(id); return false; }
+        if (z.alt) fotoEntsorgen(z.alt);
+        fotoCloudHochladen(id, data);
+        return true;
+      });
+    })
+    .then(function(ok) { delete G_bildLaeuft[key]; if (ok) bildAnzeigeAktualisieren(); return ok; },
+          function(e) { delete G_bildLaeuft[key]; throw e; });
+}
+// Nach dem Laden der Rezepte eines Plans: fuer jedes fertige Gericht ohne Foto ein Bild anfordern (im Hintergrund, Fehler bleiben still).
+function bildFuerPlanNachziehen(planId) {
+  try {
+    if (G_bildAus || !planId || !getAuthHeaders() || (typeof navigator !== 'undefined' && navigator.onLine === false)) return;
+    var q = bildPlanQuelle(planId); if (!q) return;
+    var modus = (q.plan && q.plan.modus) || G.modus;
+    q.sug.gerichte.forEach(function(g) {
+      if (!g || !g.gid || g._fotoId || g._cancelled || g._gekocht) return;
+      if (!(g.zutaten && g.zutaten.length) || fehlendeSchritte(g, modus)) return;      // nur zu fertigen Rezepten
+      bildErzeugen(planId, g.gid, false).catch(function(e) { try { console.warn('Rezeptbild:', e && e.message); } catch (x) {} });
+    });
+  } catch (e) {}
+}
+function bildTokenAufloesen(token, idx) {
+  if (token === '@aktiv') {
+    var ap = G.activePlan, g = ap && ap.sug && ap.sug.gerichte && ap.sug.gerichte[idx];
+    return g && g.gid ? { planId: ap.planId, g: g } : null;
+  }
+  var q = bildPlanQuelle(token), g2 = q && q.sug.gerichte[idx];
+  return g2 && g2.gid ? { planId: token, g: g2 } : null;
+}
+// Knopf "Bild erstellen (KI)" / "Neues KI-Bild" in der aufgeklappten Gerichtskarte.
+function bildErstellenKlick(btn, planToken, idx) {
+  var z = bildTokenAufloesen(planToken, idx);
+  if (!z) { fotoMeldung('Gericht nicht gefunden.', 'er'); return; }
+  var text = btn.textContent;
+  btn.disabled = true; btn.textContent = '🖼 Bild wird erstellt …';
+  bildErzeugen(z.planId, z.g.gid, true).then(function(ok) {
+    if (ok) fotoMeldung('Bild erstellt.', 'ok');
+    else { btn.disabled = false; btn.textContent = text; }
+  }).catch(function(e) {
+    btn.disabled = false; btn.textContent = text;
+    fotoMeldung('Bild konnte nicht erstellt werden: ' + ((e && e.message) || 'unbekannter Fehler'), 'er');
+  });
+}
+function bildKiHinweisHtml(g) {
+  return g && g._fotoKI ? '<div class="foto-ki">KI-Bild – kann vom echten Gericht abweichen.</div>' : '';
+}
+
 // Vollbildansicht: Antippen schliesst wieder.
 function fotoGross(img) {
   if (!img || !img.src || img.src === FOTO_LEER) return;
@@ -10564,25 +10711,32 @@ function fotoGross(img) {
   document.body.appendChild(ov);
 }
 
-// Foto-Bereich in der aufgeklappten Zeitachsenkarte - nur bei gekochten Gerichten.
+// Foto-Bereich in der aufgeklappten Zeitachsenkarte: eigenes Foto (nur bei Gekochtem), oder ein KI-Bild zum fertigen Rezept.
 function timelineFotoHtml(entry) {
   var g = entry.gericht;
-  // Nur bei Gekochtem - oder wenn schon ein Foto haengt (etwa nach "zurueck auf geplant"),
-  // damit es sich weiterhin ansehen und entfernen laesst.
-  if (!g || g._cancelled || (!g._gekocht && !g._fotoId)) return '';
+  if (!g || g._cancelled) return '';
   if (!entry.planId && !entry.isActivePlan) return '';
   var tok = entry.isActivePlan ? '@aktiv' : entry.planId;
   var args = "'" + esc(tok) + "'," + entry.gerichtIdx;
   if (g._fotoId) {
+    // Auch ohne "gekocht": ein vorhandenes Foto bzw. KI-Bild laesst sich ansehen, ersetzen und entfernen.
+    var ki = !!g._fotoKI;
     return '<div class="foto-box">' +
-      '<img class="foto-img" data-fotoid="' + esc(g._fotoId) + '" src="' + FOTO_LEER + '" alt="Foto von ' + esc(g.abend || 'dem Gericht') + '" onclick="fotoGross(this)">' +
+      '<img class="foto-img" data-fotoid="' + esc(g._fotoId) + '" src="' + FOTO_LEER + '" alt="' + (ki ? 'KI-Bild von ' : 'Foto von ') + esc(g.abend || 'dem Gericht') + '" onclick="fotoGross(this)">' +
       '<div class="foto-leer">Das Foto ist auf diesem Gerät noch nicht verfügbar.</div>' +
+      bildKiHinweisHtml(g) +
       '<div class="btnrow">' +
-        '<button class="btn btn-out" onclick="fotoWaehlen(' + args + ')" style="font-size:13px">📷 Foto ersetzen</button>' +
-        '<button class="btn btn-out" onclick="fotoEntfernen(' + args + ')" style="font-size:13px">Foto entfernen</button>' +
+        (ki ? '<button class="btn btn-out braucht-netz" onclick="bildErstellenKlick(this,' + args + ')" style="font-size:13px">🖼 Neues KI-Bild</button>' : '') +
+        '<button class="btn btn-out" onclick="fotoWaehlen(' + args + ')" style="font-size:13px">📷 ' + (ki ? 'Eigenes Foto' : 'Foto ersetzen') + '</button>' +
+        '<button class="btn btn-out" onclick="fotoEntfernen(' + args + ')" style="font-size:13px">' + (ki ? 'Bild entfernen' : 'Foto entfernen') + '</button>' +
       '</div></div>';
   }
-  return '<button class="btn btn-out" onclick="fotoWaehlen(' + args + ')" style="margin-top:10px;display:flex;align-items:center;justify-content:center;gap:6px">📷 Foto hinzufügen</button>';
+  var knoepfe = '';
+  if (entry.hasFullRecipe && g.gid)
+    knoepfe += '<button class="btn btn-out braucht-netz" onclick="bildErstellenKlick(this,' + args + ')" style="margin-top:10px;display:flex;align-items:center;justify-content:center;gap:6px">🖼 Bild erstellen (KI)</button>';
+  if (g._gekocht)
+    knoepfe += '<button class="btn btn-out" onclick="fotoWaehlen(' + args + ')" style="margin-top:10px;display:flex;align-items:center;justify-content:center;gap:6px">📷 Foto hinzufügen</button>';
+  return knoepfe;
 }
 
 // ─── KALENDER & PLANUNG ────────────────────────────────────
@@ -13979,7 +14133,7 @@ function renderHistoryView() {
       '<div class="chead"><span>' + esc(datum) + '</span>' + kopfStatus + '</div>' +
       '<div class="cbody"' + (aus ? ' style="opacity:.65"' : '') + '>' +
         '<div style="font-size:15px;font-weight:700;color:var(--txt);line-height:1.35">' + esc(g.abend || '') + bewertungsZusatz(sug.thema, g, !!g._gekocht, hv.plan.planId, gi) + '</div>' +
-        (g._fotoId ? '<div class="foto-box"><img class="foto-img" data-fotoid="' + esc(g._fotoId) + '" src="' + FOTO_LEER + '" alt="Foto von ' + esc(g.abend || 'dem Gericht') + '" onclick="fotoGross(this)"><div class="foto-leer">Das Foto ist auf diesem Gerät noch nicht verfügbar.</div></div>' : (!aus && hv.plan.planId ? '<button type="button" class="foto-platz foto-platz-gross" aria-label="Foto hinzufügen: ' + esc(g.abend || 'Gericht') + '" onclick="fotoWaehlen(\'' + esc(hv.plan.planId) + '\',' + gi + ')"><span style="font-size:30px;line-height:1">📷</span><span style="font-size:13px;font-weight:600;color:var(--gr3)">Foto hinzufügen</span></button>' : '')) +
+        (g._fotoId ? '<div class="foto-box"><img class="foto-img" data-fotoid="' + esc(g._fotoId) + '" src="' + FOTO_LEER + '" alt="' + (g._fotoKI ? 'KI-Bild von ' : 'Foto von ') + esc(g.abend || 'dem Gericht') + '" onclick="fotoGross(this)"><div class="foto-leer">Das Foto ist auf diesem Gerät noch nicht verfügbar.</div>' + bildKiHinweisHtml(g) + '</div>' : (!aus && hv.plan.planId ? '<button type="button" class="foto-platz foto-platz-gross" aria-label="Foto hinzufügen: ' + esc(g.abend || 'Gericht') + '" onclick="fotoWaehlen(\'' + esc(hv.plan.planId) + '\',' + gi + ')"><span style="font-size:30px;line-height:1">📷</span><span style="font-size:13px;font-weight:600;color:var(--gr3)">Foto hinzufügen</span></button>' : '')) +
         (g.mittag_nächster_tag ? '<div class="hv-reste">&#8594; ' +
            esc(mittagTagFuer(g)) + ': ' + esc(g.mittag_nächster_tag) + '</div>' : '') +
         zut +
@@ -14130,7 +14284,7 @@ function nochmalKochenAusfuehren(i, startIso) {
     delete newPlan.sug.startTag;
     if (startD.getDay() !== 1) newPlan.sug.startTag = DAYS_ORDER[startD.getDay() === 0 ? 6 : startD.getDay() - 1];
     sortiereGerichteChrono(newPlan.sug);
-    (newPlan.sug.gerichte || []).forEach(function(g) { delete g._gekocht; delete g._fotoId; });
+    (newPlan.sug.gerichte || []).forEach(function(g) { delete g._gekocht; delete g._fotoId; delete g._fotoKI; });
   }
   newPlan.einkaufstag = G.einkaufstag || 'Mo';
   newPlan.einkaufDone = false; newPlan.bringImportedAt = null; newPlan.bringItemCount = 0; newPlan.bringStale = false;
@@ -14976,6 +15130,7 @@ function openFotoScreen(neu){
   go('sf');
   if (neu) {                 // "Neues Rezept": Eingabe zeigen, kein altes Rezept mehr daneben
     fotoSeiteModus(false);
+    setEinzelrezeptModus('text');      // spontan kochen: zuerst "Was moechtest du kochen?" (Foto und Link bleiben waehlbar)
     window._fotoRezept = null;
     if ($('foto-result')) { $('foto-result').innerHTML = ''; $('foto-result').style.display = 'none'; }
     if ($('foto-err')) $('foto-err').style.display = 'none';
@@ -15558,7 +15713,7 @@ function analyzeFoto(){
 function renderFotoRezept(r){
   var zRows=(r.zutaten||[]).map(function(z){return '<div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:.5px solid #f5f5f5"><span class="zname" style="font-size:14px;font-weight:500"'+zutatIconAttr(z.name)+'>'+esc(z.name)+'</span><span style="font-size:13px;color:var(--gr3)">'+mengeTxt(z.menge)+'</span></div>';}).join('');
   var sRows=(r.schritte||[]).map(function(s,i){var pills=normZs(s.zutaten_schritt).map(function(z){return '<span class="zpill">'+esc(z.name)+(z.menge?' '+esc(z.menge):'')+'</span>';}).join('');return '<div style="margin-bottom:14px"><div style="display:flex;align-items:center;gap:8px;margin-bottom:6px"><div style="width:24px;height:24px;border-radius:50%;background:var(--red);color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0">'+(i+1)+'</div><b style="font-size:13px;color:var(--txt)">'+esc(s.titel||'')+'</b>'+(s.timer_min>0?'<span style="font-size:11px;color:var(--gr3);background:#f5f5f5;padding:2px 8px;border-radius:100px">⏱ '+s.timer_min+' Min.</span>':'')+'</div>'+(pills?'<div class="zpills" style="margin-bottom:6px">'+pills+'</div>':'')+'<div style="font-size:14px;color:var(--txt);line-height:1.6">'+esc(s.text)+'</div></div>';}).join('');
-  var html='<div class="card"><div class="cp"><div style="font-size:19px;font-weight:800;color:var(--txt);margin-bottom:4px">'+esc(r.name||'Rezept')+'</div>'+(r.quelleUrl&&/^https?:\/\//i.test(r.quelleUrl)?'<div style="font-size:12px;color:var(--gr3);margin-bottom:6px">Quelle: <a href="'+esc(r.quelleUrl)+'" target="_blank" rel="noopener noreferrer" style="color:var(--red)">'+esc(r.quelleUrl.replace(/^https?:\/\/(www\.)?/i,'').split('/')[0])+'</a></div>':'')+(r.beschreibung?'<div style="font-size:13px;color:var(--gr3);margin-bottom:10px">'+esc(r.beschreibung)+'</div>':'')+'<div style="display:flex;gap:12px;margin-bottom:14px">'+(r.zeit_aktiv?'<span style="font-size:12px;color:var(--gr3)">✏ Aktiv: <b style="color:var(--txt2)">'+esc(r.zeit_aktiv)+'</b></span>':'')+(r.zeit_total?'<span style="font-size:12px;color:var(--gr3)">⏰ Total: <b style="color:var(--txt2)">'+esc(r.zeit_total)+'</b></span>':'')+'</div><div class="clbl">Zutaten für '+(r.portionen||G_foto.portionen)+' Personen</div><div style="margin-bottom:14px">'+zRows+'</div>'+naehrKarteHtml(r.zutaten||[],r.portionen||G_foto.portionen,'','foto-naehr')+(r.tipp?'<div style="background:#fffde7;border-left:3px solid #f9a825;padding:10px 12px;border-radius:0 8px 8px 0;font-size:13px;margin-bottom:14px"><b>Tipp:</b> '+esc(r.tipp)+'</div>':'')+'</div></div><div class="card"><div class="cp"><div class="clbl">Zubereitung</div>'+sRows+'</div></div><div style="padding:0 10px 10px;display:flex;flex-direction:column;gap:8px"><button class="btn btn-red" onclick="startFotoCook()" style="font-size:13px">👨‍🍳 Jetzt kochen</button><button class="btn btn-out" onclick="importFotoFromResult()" style="font-size:13px">In Bring! importieren</button><button class="btn btn-out" aria-label="Einzelrezept einplanen" onclick="einplanenFotoRezept()" style="font-size:13px">📅 Einplanen</button><div style="display:flex;gap:8px">'+(r._ausPlan?'':'<button class="btn btn-out" onclick="saveFotoRezept(this)" style="flex:1;font-size:13px">💾 Speichern</button>')+'<button class="btn btn-out" onclick="showFotoPrint()" style="flex:1;font-size:13px">🖨 PDF</button></div></div>';
+  var html='<div class="card"><div class="cp"><div style="font-size:19px;font-weight:800;color:var(--txt);margin-bottom:4px">'+esc(r.name||'Rezept')+'</div>'+(r.quelleUrl&&/^https?:\/\//i.test(r.quelleUrl)?'<div style="font-size:12px;color:var(--gr3);margin-bottom:6px">Quelle: <a href="'+esc(r.quelleUrl)+'" target="_blank" rel="noopener noreferrer" style="color:var(--red)">'+esc(r.quelleUrl.replace(/^https?:\/\/(www\.)?/i,'').split('/')[0])+'</a></div>':'')+(r.beschreibung?'<div style="font-size:13px;color:var(--gr3);margin-bottom:10px">'+esc(r.beschreibung)+'</div>':'')+'<div style="display:flex;gap:12px;margin-bottom:14px">'+(r.zeit_aktiv?'<span style="font-size:12px;color:var(--gr3)">✏ Aktiv: <b style="color:var(--txt2)">'+esc(r.zeit_aktiv)+'</b></span>':'')+(r.zeit_total?'<span style="font-size:12px;color:var(--gr3)">⏰ Total: <b style="color:var(--txt2)">'+esc(r.zeit_total)+'</b></span>':'')+'</div><div class="clbl">Zutaten für '+(r.portionen||G_foto.portionen)+' Personen</div><div style="margin-bottom:14px">'+zRows+'</div>'+naehrKarteHtml(r.zutaten||[],r.portionen||G_foto.portionen,'','foto-naehr')+(r.tipp?'<div style="background:#fffde7;border-left:3px solid #f9a825;padding:10px 12px;border-radius:0 8px 8px 0;font-size:13px;margin-bottom:14px"><b>Tipp:</b> '+esc(r.tipp)+'</div>':'')+'</div></div><div class="card"><div class="cp"><div class="clbl">Zubereitung</div>'+sRows+'</div></div><div style="padding:0 10px 10px;display:flex;flex-direction:column;gap:8px"><button class="btn btn-red" onclick="startFotoCook()" style="font-size:13px">👨‍🍳 Jetzt kochen</button><button class="btn btn-out" id="foto-btn-liste" onclick="fotoZurEinkaufsliste()" style="font-size:13px">🛒 In die Einkaufsliste (heute)</button><button class="btn btn-out" id="foto-btn-bring" onclick="fotoDirektNachBring()" style="font-size:13px">📤 Direkt nach Bring! exportieren</button><button class="btn btn-out" aria-label="Einzelrezept einplanen" onclick="einplanenFotoRezept()" style="font-size:13px">📅 Einplanen</button><div style="display:flex;gap:8px">'+(r._ausPlan?'':'<button class="btn btn-out" onclick="saveFotoRezept(this)" style="flex:1;font-size:13px">💾 Speichern</button>')+'<button class="btn btn-out" onclick="showFotoPrint()" style="flex:1;font-size:13px">🖨 PDF</button></div></div>';
   window._fotoRezept=r; if($('foto-result')){$('foto-result').innerHTML=html;$('foto-result').style.display='block';}
 }
 function importFotoFromResult(){
@@ -15578,6 +15733,30 @@ function importFotoFromResult(){
   var backBtn=document.createElement('div');backBtn.id='foto-back-btn';backBtn.style.cssText='padding:10px 10px 0';
   backBtn.innerHTML='<button class="btn btn-out" onclick="openFotoScreen()" style="font-size:13px;padding:10px">← Zurück zum Einzelrezept</button>';
   var te=$('te');if(te&&te.firstChild)te.insertBefore(backBtn,te.firstChild);
+  var direkt=!!G._bringDirekt; G._bringDirekt=false;     // gesetzt von fotoDirektNachBring()
+  if(direkt&&G.bToken&&G.bLists&&G.bLists.length){
+    // Nur dieses Gericht, ans Ende der gewaehlten Liste: das vorbelegte "Liste vor Import leeren" gilt hier NICHT
+    // (es wuerde die ganze Bring!-Liste fuer ein einzelnes Gericht loeschen). Die Auswahl wird beim Verlassen zurueckgesetzt.
+    var bc=$('bclr'); if(bc){ G._bclrVorher=bc.checked; bc.checked=false; }
+    doImport();
+  }
+}
+// "Direkt nach Bring!": wie "In Bring! importieren", startet aber sofort (Standard-Liste aus den Praeferenzen, sonst die erste).
+// Ohne Bring!-Verbindung oeffnet sich nur die Einkaufsliste dieses Gerichts mit der Anmeldung.
+function fotoDirektNachBring(){ G._bringDirekt=true; importFotoFromResult(); }
+// "In die Einkaufsliste": die Einkaufsliste der App entsteht aus den Gerichten des Plans. Das Gericht kommt deshalb auf HEUTE
+// (bei Bedarf als eigener Ein-Gericht-Plan, siehe einplanenNeuerPlan). Ist heute schon belegt, waehlt man wie sonst einen freien Tag.
+function fotoZurEinkaufsliste(){
+  var r=window._fotoRezept; if(!r)return;
+  var kopie=JSON.parse(JSON.stringify(r));
+  if(!kopie.portionen)kopie.portionen=G_foto.portionen||2;
+  var iso=isoDateLocal(new Date()), frei=false;
+  try{ frei=einplanTageListe().some(function(f){return f.iso===iso;}); }catch(e){}
+  if(!frei){ openEinplanen(kopie); return; }
+  window._einplanRezept=kopie;
+  einplanenAufDatum(iso);
+  var ziel=null; try{ ziel=planFuerDatum(iso); }catch(e){}
+  if(ziel&&ziel.plan===G.activePlan) openActivePlan('e');   // Einkaufsliste des Plans zeigen
 }
 // ─── FOTO-REZEPTE: IDs, TOMBSTONES, ZUSAMMENFUEHRUNG ──────
 // Eine stabile _id allein genuegt nicht: Remote- und lokale Liste werden beim
@@ -15911,11 +16090,29 @@ function prefBringListeFuellen() {
     listen.map(function(l) { return '<option value="' + esc(l.listUuid) + '">' + esc(l.name) + '</option>'; }).join('');
   sel.value = vorhanden ? gew : '';
 }
+// Knopf in der Karte «Bring!-Verbindung»: speichert nur die Standard-Liste, sofort (der Knopf
+// «Praeferenzen speichern» steht in einer anderen Karte; er uebernimmt die Auswahl ebenfalls).
+function prefBringListeSpeichern() {
+  var sel = $('pref-bringliste'), ok = $('prefs-bring-liste-ok'), fe = $('prefs-bring-liste-fehler');
+  if (!sel) return;
+  if (ok) ok.style.display = 'none';
+  if (fe) fe.style.display = 'none';
+  setBringListPref(sel.value);
+  if (getBringListPref() !== sel.value) {            // setBringListPref schluckt Schreibfehler: nachlesen
+    if (fe) fe.style.display = 'block';
+    return;
+  }
+  if (window._tempPrefs) delete window._tempPrefs.bringList;
+  try { applyBringListPref(); } catch (e) {}
+  if (ok) { ok.style.display = 'block'; setTimeout(function() { ok.style.display = 'none'; }, 2000); }
+}
 function onPrefBringListe() {
   var sel = $('pref-bringliste');
   if (!sel) return;
   if (!window._tempPrefs) window._tempPrefs = {};
   window._tempPrefs.bringList = sel.value;
+  if ($('prefs-bring-liste-ok')) $('prefs-bring-liste-ok').style.display = 'none';
+  if ($('prefs-bring-liste-fehler')) $('prefs-bring-liste-fehler').style.display = 'none';
 }
 
 function openPrefs(){
