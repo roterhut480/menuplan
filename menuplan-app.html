@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=yes">
-<title>Menüfuchs v7.50</title>
+<title>Menüfuchs v7.51</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <meta name="theme-color" content="#5B7C78">
@@ -1097,7 +1097,7 @@ body:has(#sc.feed.on){overflow:hidden}
 
 <!-- HOME -->
 <div class="scr on" id="sh">
-  <div class="hero"><h1>Menüfuchs</h1><p id="hsub">v7.50 &nbsp;·&nbsp; Deine Wochenplanung</p></div>
+  <div class="hero"><h1>Menüfuchs</h1><p id="hsub">v7.51 &nbsp;·&nbsp; Deine Wochenplanung</p></div>
 
   <!-- Active plan card -->
 
@@ -1350,7 +1350,7 @@ body:has(#sc.feed.on){overflow:hidden}
 
       <div class="fld" style="margin-top:10px">
         <label>💰 Budget</label>
-        <button class="chip-card" id="bc-toggle" onclick="setB(!G.budget)" style="width:100%;display:flex;align-items:flex-start;gap:10px;text-align:left;padding:10px 14px;border-radius:10px;background:#fff;border:1.5px solid var(--bdr);cursor:pointer;font-family:inherit">
+        <button class="chip-card" id="bc-toggle" onclick="setB(!G.budget);prefsHochladen()" style="width:100%;display:flex;align-items:flex-start;gap:10px;text-align:left;padding:10px 14px;border-radius:10px;background:#fff;border:1.5px solid var(--bdr);cursor:pointer;font-family:inherit">
           <div id="bc-box" style="width:18px;height:18px;border-radius:4px;border:1.5px solid var(--bdr);flex-shrink:0;margin-top:1px;display:flex;align-items:center;justify-content:center;font-size:12px;color:#fff"></div>
           <div><div style="font-size:13px;font-weight:700;color:var(--txt)" id="bc-lbl">Budgetfreundlich planen</div>
             <div style="font-size:11px;color:var(--gr3);margin-top:2px">Bevorzugt günstige Grundzutaten und vermeidet teure Spezialzutaten.</div></div>
@@ -3790,7 +3790,8 @@ var SYNC_DATEIEN = {
   'ratings.json':       { lokal: 'local_ratings', wurzel: function(e) { return (e.gericht || e.name) ? 'r:' + (e.gericht || e.name) + '|' + (e.date || '') : null; } },
   'foto-rezepte.json':  { lokal: 'foto_rezepte', wurzel: function(e) { return e._id ? 'i:' + e._id : (e.name ? 'n:' + e.name : null); } },
   'foto-geloescht.json': { lokal: 'foto_deleted', karte: true },
-  'plan-geloescht.json': { lokal: 'plan_geloescht', karte: true }
+  'plan-geloescht.json': { lokal: 'plan_geloescht', karte: true },
+  'prefs.json':         { lokal: 'prefs', objekt: true }      // v7.51: Praeferenzen in der Cloud, je Konto (Schluessel prefs_<name> = getPrefKey())
 };
 
 function syncLokalLesen(datei) {
@@ -3905,6 +3906,7 @@ function syncNachMerge(datei, wert) {
       var koch = document.getElementById('sc') && document.getElementById('sc').classList.contains('on');
       if (!koch) renderActivePlan();
     } else if (datei === 'foto-rezepte.json') { if (typeof loadSavedFotoRezepte === 'function') loadSavedFotoRezepte(); }
+    else if (datei === 'prefs.json') { prefsNachSync(); }
   } catch (e) {}
 }
 
@@ -4236,8 +4238,8 @@ function datenWiederherstellen(sicherung) {
     var d = namen[i]; archivRegistrieren(d);
     if (!SYNC_DATEIEN[d]) return { ok: false, fehler: 'Unbekannte Datei in der Sicherung: ' + d };
     var v = sicherung.dateien[d];
-    var karte = !!SYNC_DATEIEN[d].karte, istAktivPlan = d === 'active-plan.json';
-    if (!(karte || istAktivPlan ? syncIstObjekt(v) : Array.isArray(v))) return { ok: false, fehler: 'Beschädigter Inhalt in ' + d + '.' };
+    var karte = !!SYNC_DATEIEN[d].karte, istAktivPlan = d === 'active-plan.json', istObj = !!SYNC_DATEIEN[d].objekt;
+    if (!(karte || istAktivPlan || istObj ? syncIstObjekt(v) : Array.isArray(v))) return { ok: false, fehler: 'Beschädigter Inhalt in ' + d + '.' };
   }
   namen.forEach(function(d) {
     var fremd = sicherung.dateien[d], lokal = syncLokalLesen(d);
@@ -4269,15 +4271,19 @@ function datenWiederherstellenDatei(file) {
 
 function syncDatei(datei, headers) {
   archivRegistrieren(datei);
-  var cfg = SYNC_DATEIEN[datei];
+  var cfg = SYNC_DATEIEN[datei], nichtDa = false;
   return fetch(PROXY + '/gh/' + ghFile(datei), { headers: headers })
-    .then(function(r) { return r.ok ? r.json() : null; })
+    .then(function(r) { nichtDa = r.status === 404; return r.ok ? r.json() : null; })
     .then(function(d) {
       var fremd = d ? ghDecode(d) : null;
       return syncBaseLesen(datei).then(function(base) {
         var lokal = syncLokalLesen(datei);
         if (fremd === null) {                                  // Cloud hat (noch) nichts / nicht erreichbar
-          if (d === null) return null;
+          // v7.51 Praeferenzen: gibt es die Datei in der Cloud sicher noch nicht (404, kein Netzfehler), wird der lokale Stand der erste Cloud-Stand.
+          if (datei === 'prefs.json' && nichtDa) {
+            var pl = prefsLesen();
+            if (prefsInhalt(pl)) return ghPut(datei, pl, 'Präferenzen').then(function() { setSyncState('ok'); });
+          }
           return null;
         }
         if (datei === 'active-plan.json' && syncIstObjekt(fremd) && fremd.cleared) {
@@ -4322,7 +4328,7 @@ function syncAllFromGH() {
   if (G_syncLaeuft) return G_syncLaeuft;
   try { fotoSyncPending(); } catch (e) {}
   // Reihenfolge: Loeschlisten zuerst, damit Merge und Anzeige sie kennen
-  var reihe = ['plan-geloescht.json', 'foto-geloescht.json', 'foto-rezepte.json', 'history.json', 'active-plan.json', 'ratings.json'];
+  var reihe = ['plan-geloescht.json', 'foto-geloescht.json', 'foto-rezepte.json', 'history.json', 'active-plan.json', 'ratings.json', 'prefs.json'];
   G_syncLaeuft = reihe.reduce(function(p, f) {
     return p.then(function() { return syncDatei(f, h).catch(function(e) { console.warn('Sync', f, e && e.message); setSyncState('fail', e && e.status ? 'Status ' + e.status : ''); }); });
   }, Promise.resolve()).then(function() {
@@ -4474,6 +4480,7 @@ function setBringListPref(uuid) {
     var pr = JSON.parse(localStorage.getItem(getPrefKey()) || '{}');
     pr.bringList = uuid || '';
     localStorage.setItem(getPrefKey(), JSON.stringify(pr));
+    prefsHochladen();
   } catch(e) {}
 }
 
@@ -5560,7 +5567,7 @@ function readAnthropicStream(response, onProgress) {
 // der volle Systemprompt (4-9 KB je Aufruf; ein Verlauf wuerde damit ueber die 1-MB-Grenze der GitHub-
 // Inhalts-API wachsen), sondern alles, woraus er sich exakt neu bilden laesst: Worker-Version, Aufrufart,
 // Optionen, Nachricht - dazu Hash und Laenge des tatsaechlich gesendeten Prompts als Gegenprobe.
-var APP_VERSION = 'v7.50';
+var APP_VERSION = 'v7.51';
 var GEN_MSG_MAX = 3000;
 function genOptsKompakt(o) {
   var k = {};
@@ -10745,6 +10752,7 @@ function bildAutoSetzen(an) {
     var pr = {}; try { pr = JSON.parse(localStorage.getItem(getPrefKey()) || '{}') || {}; } catch (e) {}
     pr.bildAuto = an ? 1 : 0;
     localStorage.setItem(getPrefKey(), JSON.stringify(pr));
+    prefsHochladen();
     if (fe) fe.style.display = 'none';
     if (ok) { ok.style.display = 'block'; setTimeout(function() { ok.style.display = 'none'; }, 1800); }
   } catch (e) {
@@ -16231,6 +16239,36 @@ function prefsLesen(){
   var nf=G_prefsNotfall[getPrefKey()];
   return nf?Object.assign({},gespeichert,nf):gespeichert;
 }
+// ─── v7.51: Praeferenzen in der Cloud (je Konto, nicht je Haushalt) ───
+// Frueher lagen sie nur im Browser (pro Adresse und Geraet) und waren auf einem neuen Geraet oder unter einer neuen Adresse leer.
+// Jetzt laufen sie ueber denselben Abgleich wie Plaene und Verlauf (Datei prefs.json). {budget:0} legt die App beim Start selbst an und zaehlt nicht als eigener Inhalt.
+function prefsInhalt(o){
+  if(!syncIstObjekt(o))return false;
+  return Object.keys(o).some(function(k){return !(k==='budget'&&!o[k]);});
+}
+function prefsHochladen(){
+  try{
+    if(!getSession()||!getAuthHeaders())return Promise.resolve(null);
+    var v=prefsLesen();
+    if(!prefsInhalt(v))return Promise.resolve(null);
+    return ghPut('prefs.json',v,'Präferenzen').catch(function(){setSyncState('fail','Präferenzen');return null;});
+  }catch(e){return Promise.resolve(null);}
+}
+// Nach einem Abgleich, der neue Praeferenzen gebracht hat: im Dashboard sofort uebernehmen; im Praeferenzen-Bildschirm nur, wenn dort noch nichts veraendert wurde.
+// In allen anderen Bildschirmen (Planung, Kochmodus, Druck) nichts anfassen - der lokale Speicher ist schon aktuell und gilt beim naechsten Oeffnen.
+function prefsNachSync(){
+  try{
+    if(window._tempPrefs&&Object.keys(window._tempPrefs).length)return;
+    var id=aktuellerScreenId();
+    if(id==='sh'){loadPrefs();try{applyBringListPref();}catch(e){}return;}
+    if(id==='sprefs'){
+      var g=window._prefsGeladen||{};
+      var k=$('pref-kuechen'),a=$('pref-avoid'),e=$('pref-einkaufstag');
+      var unberuehrt=(!k||k.value===(g.kuechen||''))&&(!a||a.value===(g.avoid||''))&&(!e||e.value===(g.einkaufstag||'Mo'));
+      if(unberuehrt)openPrefs();
+    }
+  }catch(e){}
+}
 // Kurzer Befund, wenn das Schreiben scheitert: wie voll ist der Speicher, was belegt ihn.
 function speicherBefund(){
   try{
@@ -16333,6 +16371,7 @@ function openPrefs(){
   chips=document.querySelectorAll('#pref-fchips .chip'); if(chips.length>=2){chips[0].classList.toggle('on',f===1);chips[1].classList.toggle('on',f===0);}
   if($('pref-kuechen'))$('pref-kuechen').value=prefs.kuechen||'';
   if($('pref-avoid'))$('pref-avoid').value=prefs.avoid||'';
+  window._prefsGeladen={kuechen:prefs.kuechen||'',avoid:prefs.avoid||'',einkaufstag:prefs.einkaufstag||'Mo'};   // v7.51: damit ein Abgleich nichts ueberschreibt, was gerade getippt wird
   if($('pref-bildauto'))$('pref-bildauto').checked=bildAutoAn();
   if($('prefs-saved'))$('prefs-saved').style.display='none';
   if($('prefs-fehler'))$('prefs-fehler').style.display='none';
@@ -16364,6 +16403,7 @@ function savePrefs(){
     logFehler('praefs','Präferenzen nicht gespeichert: '+grund,speicherBefund());
   }
   if(gespeichert)delete G_prefsNotfall[getPrefKey()];
+  try{prefsHochladen();}catch(e){}   // v7.51: auch in die Cloud
   G.einkaufstag = prefs.einkaufstag;   // vor setN(), siehe loadPrefs()
   try { if (gespeichert) applyBringListPref(); } catch (e) {}   // Standard-Bring!-Liste (v7.46) gleich in der Einkaufsliste vorwaehlen
   try{
@@ -16611,7 +16651,7 @@ function updateProfileDisplay(){
 }
 function resetLearningProfile(){
   if(!confirm('Lernprofil zurücksetzen?'))return;
-  var prefs=JSON.parse(localStorage.getItem(getPrefKey())||'{}');prefs.profileReset=new Date().toISOString();localStorage.setItem(getPrefKey(),JSON.stringify(prefs));updateProfileDisplay();
+  var prefs=JSON.parse(localStorage.getItem(getPrefKey())||'{}');prefs.profileReset=new Date().toISOString();localStorage.setItem(getPrefKey(),JSON.stringify(prefs));prefsHochladen();updateProfileDisplay();
 }
 // ─── KONTO UND DATEN LOESCHEN ──────────────────────────────
 function kontoLoeschenOeffnen() {
