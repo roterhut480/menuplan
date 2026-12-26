@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=yes">
-<title>Menüfuchs v7.51</title>
+<title>Menüfuchs v7.53</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <meta name="theme-color" content="#5B7C78">
@@ -180,7 +180,7 @@ button:focus:not(:focus-visible),[role=button]:focus:not(:focus-visible){outline
 .rk-badge{padding:0 14px 8px}
 .rk-aktionen{padding:0 14px 10px;display:flex;gap:8px}
 .rk-aktionen .btn{padding:10px;font-size:13px;min-height:44px}
-.rk-bewerten{background:none;border:none;padding:4px 2px;min-height:32px;font-family:inherit;cursor:pointer;flex-shrink:0;color:var(--red);font-size:12px;white-space:nowrap}
+.rk-bewerten{background:none;border:none;padding:4px 2px;min-height:44px;font-family:inherit;cursor:pointer;flex-shrink:0;color:var(--red);font-size:12px;white-space:nowrap}
 .rk-bewerten.hat{color:#f59e0b;font-size:13px}
 .rk-menu{border-top:.5px solid var(--gr)}
 .rk-menu>summary{list-style:none;cursor:pointer;padding:11px 14px;font-size:12px;color:var(--gr3);min-height:44px;display:flex;align-items:center;gap:6px}
@@ -217,6 +217,16 @@ button:focus:not(:focus-visible),[role=button]:focus:not(:focus-visible){outline
 .pa-karte[aria-disabled="true"]{opacity:.65;cursor:not-allowed}
 .pa-karte[aria-disabled="true"] .pa-g{display:block}
 .pa-karte:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+/* v7.52: ueberall dieselbe Optik fuer «ausgewaehlt» (getoenter Grund, 2px Rahmen, Titel in Hauptfarbe) */
+.chip-card.on{background:var(--rl) !important}
+#snew .fld label,#sprefs .fld label{font-size:14px;font-weight:700;color:var(--txt)}
+.fest-leiste{position:sticky;bottom:0;z-index:20;padding:10px 10px calc(10px + env(safe-area-inset-bottom));background:var(--background);border-top:.5px solid var(--bdr);box-shadow:0 -4px 14px rgba(0,0,0,.06)}
+.info-feld{background:#f1efe9;border-left:3px solid var(--bdr)}
+#dashboard{display:flex;flex-direction:column}
+.rk-bewerten{min-height:44px}
+#dash-woche-kopf{min-height:44px}
+#dash-einkauf-btn,#dash-today-btn{min-height:44px}
+.kopf-aktion{min-height:44px;min-width:44px}
 /* inputs */
 input,select{width:100%;background:var(--surface);border:1px solid var(--border);border-radius:10px;color:var(--txt);font-size:14px;padding:10px 12px;outline:none;font-family:inherit;transition:border-color .2s}
 input:focus,select:focus{border-color:var(--red)}
@@ -1097,7 +1107,7 @@ body:has(#sc.feed.on){overflow:hidden}
 
 <!-- HOME -->
 <div class="scr on" id="sh">
-  <div class="hero"><h1>Menüfuchs</h1><p id="hsub">v7.51 &nbsp;·&nbsp; Deine Wochenplanung</p></div>
+  <div class="hero"><h1>Menüfuchs</h1><p id="hsub">v7.53 &nbsp;·&nbsp; Deine Wochenplanung</p></div>
 
   <!-- Active plan card -->
 
@@ -1109,13 +1119,13 @@ body:has(#sc.feed.on){overflow:hidden}
         <button onclick="toggleUserMenu()" id="user-menu-btn" aria-label="Menü öffnen" style="display:none;align-items:center;justify-content:center;width:44px;height:44px;border-radius:50%;background:var(--red);color:#fff;border:none;font-size:19px;cursor:pointer;flex-shrink:0;line-height:1">⚙️</button>
       </div>
 
-      <div id="dash-fehler" onclick="openPrefs()" style="display:none;background:var(--warning-soft);color:var(--warning);border-radius:10px;padding:10px 14px;margin-bottom:12px;font-size:13px;font-weight:600;cursor:pointer;min-height:44px;line-height:24px"></div>
-      <div id="dash-bring-card" style="display:none;background:#fff;border-radius:var(--rlg);border:.5px solid var(--bdr);padding:14px 16px;margin-bottom:12px">
+      <div id="dash-fehler" role="button" tabindex="0" onclick="fehlerlogOeffnen()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();fehlerlogOeffnen();}" style="display:none;background:var(--warning-soft);color:var(--warning);border-radius:10px;padding:10px 14px;margin-bottom:12px;font-size:13px;font-weight:600;cursor:pointer;min-height:44px;line-height:24px"></div>
+      <div id="dash-bring-card" style="order:4;display:none;background:#fff;border-radius:var(--rlg);border:.5px solid var(--bdr);padding:14px 16px;margin-bottom:12px">
         <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
           <div style="width:34px;height:34px;border-radius:9px;background:#f5f5f5;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0">🛒</div>
           <div>
             <div style="font-size:14px;font-weight:700;color:var(--txt)">Mit Bring! verbinden</div>
-            <div style="font-size:12px;color:var(--gr3)">Damit Einkaufslisten direkt übertragen werden können</div>
+            <div style="font-size:12px;color:var(--gr3)">Freiwillig: schickt die Einkaufsliste mit einem Tipp in deine Bring!-App. Geht auch später in den Präferenzen.</div>
           </div>
         </div>
         <div class="fld" style="margin-bottom:8px"><input type="email" id="dash-bemail" placeholder="Bring! E-Mail" autocomplete="email" aria-label="Bring! E-Mail"></div>
@@ -1152,8 +1162,8 @@ body:has(#sc.feed.on){overflow:hidden}
           </div>
           <div id="dash-week-days"></div>
         </div>
-        <div id="dash-einkauf-card" style="display:none;background:#fff;border-radius:var(--rlg);border:.5px solid var(--bdr);padding:14px 16px;margin-bottom:12px">
-          <div style="font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--gr3);margin-bottom:8px">Einkauf</div>
+        <div id="dash-einkauf-card" style="display:none;order:2;background:#fff;border-radius:var(--rlg);border:.5px solid var(--bdr);padding:14px 16px;margin-bottom:12px">
+          <div style="font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--gr3);margin-bottom:8px">Einkaufsliste</div>
           <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px">
             <div id="dash-einkauf-dot" style="width:9px;height:9px;border-radius:50%;background:var(--gr2);flex-shrink:0"></div>
             <div id="dash-einkauf-txt" style="font-size:14px;font-weight:600;color:var(--txt)"></div>
@@ -1162,18 +1172,18 @@ body:has(#sc.feed.on){overflow:hidden}
           <button id="dash-einkauf-btn" onclick="openActivePlan('e')" style="width:100%;background:#f5f5f5;border:none;border-radius:8px;padding:10px;font-size:13px;font-weight:600;color:var(--txt);cursor:pointer">Einkaufsliste öffnen →</button>
         </div>
       </div>
-      <button id="dash-kalender-btn" onclick="openKalender()" style="display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:#fff;border:2px solid var(--primary);border-radius:var(--rlg);padding:14px 16px;margin-bottom:12px;font-family:inherit;color:var(--txt);cursor:pointer;min-height:64px">
+      <button id="dash-kalender-btn" onclick="openKalender()" style="order:1;display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:#fff;border:2px solid var(--primary);border-radius:var(--rlg);padding:14px 16px;margin-bottom:12px;font-family:inherit;color:var(--txt);cursor:pointer;min-height:64px">
         <span style="width:40px;height:40px;border-radius:10px;background:var(--primary-soft);display:flex;align-items:center;justify-content:center;flex:none">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--primary-dark)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>
         </span>
         <span style="flex:1;min-width:0">
           <span style="display:block;font-size:15px;font-weight:700">Kalender &amp; Planung</span>
-          <span style="display:block;font-size:12px;color:var(--gr3);margin-top:2px">Nachschauen, Fotos, neue Woche planen</span>
+          <span id="dash-kal-sub" style="display:block;font-size:12px;color:var(--gr3);margin-top:2px">Nachschauen, Fotos, neue Woche planen</span>
         </span>
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--gr3)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
       </button>
-      <div style="font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--gr3);margin:6px 2px 8px">Ausserhalb dieser Woche</div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px">
+      <div style="font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--gr3);margin:6px 2px 8px;order:3">Ausserhalb dieser Woche</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px;order:3">
         <button onclick="openFotoScreen(true)" style="background:#fff;border:.5px solid var(--bdr);border-radius:var(--rlg);padding:14px;text-align:left;cursor:pointer;font-family:inherit"><div style="font-size:22px;margin-bottom:4px">📷</div><div style="font-size:13px;font-weight:700;color:var(--txt)">Neues Rezept</div><div style="font-size:11px;color:var(--gr3)">Foto oder Text</div></button>
         <button onclick="openRezeptdatenbank()" style="background:#fff;border:.5px solid var(--bdr);border-radius:var(--rlg);padding:14px;text-align:left;cursor:pointer;font-family:inherit"><div style="font-size:22px;margin-bottom:4px">🍳</div><div style="font-size:13px;font-weight:700;color:var(--txt)">Rezepte</div><div style="font-size:11px;color:var(--gr3)">Gekochtes, Wochen & Fotos</div></button>
       </div>
@@ -1191,6 +1201,7 @@ body:has(#sc.feed.on){overflow:hidden}
           <div style="font-size:12px;font-weight:700;color:var(--grn);margin-bottom:2px">Einladung erhalten!</div>
           <div style="font-size:12px;color:var(--grn)">Melde dich an, wenn du schon ein Konto hast. Hast du einen Einladungscode erhalten, tippe unten auf «Ich habe einen Einladungscode».</div>
         </div>
+        <div id="login-intro" style="font-size:13px;color:var(--gr3);line-height:1.5;margin-bottom:14px">Menüfuchs plant deine Abendessen für die Woche, schreibt die Rezepte dazu und macht die Einkaufsliste. Den Zugang gibt es mit einem Einladungscode.</div>
         <div class="clbl" id="login-title">Anmelden</div>
         <div class="fld" id="login-code-fld" style="display:none"><label for="login-code">Einladungscode</label><input id="login-code" placeholder="ABCD-EFGH" autocapitalize="characters" autocorrect="off" spellcheck="false" maxlength="12" autocomplete="off" onkeydown="if(event.key==='Enter')$('login-user').focus()" aria-label="Einladungscode"></div>
         <div class="fld"><label for="login-user">Benutzername</label><input id="login-user" placeholder="z.B. roman, anna..." autocomplete="username" onkeydown="if(event.key==='Enter')$('login-pw').focus()" aria-label="z.B. roman, anna..."></div>
@@ -1216,8 +1227,9 @@ body:has(#sc.feed.on){overflow:hidden}
   <div class="tbar">
     <div class="tbar-bk" onclick="go('sh')" aria-label="Zurück zur Startseite">&#8592;</div>
     <div><h1>Kalender</h1><div class="tbar-sub">Nachschauen &amp; Planen</div></div>
-    <button onclick="kalenderZuHeute()" style="margin-left:auto;min-height:36px;padding:0 14px;border-radius:18px;border:1px solid rgba(255,255,255,.7);background:none;color:#fff;font-size:13px;font-weight:600;font-family:inherit;cursor:pointer">Heute</button>
+    <button onclick="kalenderZuHeute()" style="margin-left:auto;min-height:44px;padding:0 16px;border-radius:22px;border:1px solid rgba(255,255,255,.7);background:none;color:#fff;font-size:13px;font-weight:600;font-family:inherit;cursor:pointer">Heute</button>
   </div>
+  <div id="day-picker-intro" style="display:none;font-size:12px;color:var(--gr3);line-height:1.5;margin:10px 14px 4px">Häkchen setzen bei jedem Tag, an dem du kochst. Rechts stellst du den Aufwand ein: <b>Schnell</b> (bis ca. 20 Min.), <b>Normal</b> (30–45 Min.) oder <b>Aufwendig</b> (darf länger dauern). 🛒 markiert den Einkaufstag. Unten tippst du auf «Planen».</div>
   <div id="day-picker" style="padding:0 10px"></div>
   <div id="day-picker-hint" style="font-size:11px;color:var(--gr3);margin:8px 14px 0;line-height:1.4"></div>
   <div style="height:150px"></div>
@@ -1244,6 +1256,7 @@ body:has(#sc.feed.on){overflow:hidden}
   <div class="card">
     <div class="cp">
       <div class="clbl" id="snew-zeitraum">Planung</div>
+      <div id="snew-hinweis" style="font-size:12px;color:var(--gr3);margin:-4px 0 10px;line-height:1.4">Vorbelegt mit deinen Präferenzen. Änderungen hier gelten nur für diese Woche.</div>
 
       <!-- Personen Regler -->
       <div class="fld">
@@ -1274,9 +1287,9 @@ body:has(#sc.feed.on){overflow:hidden}
       <div class="fld" style="margin-top:4px">
         <label>🥩 Fleisch-Modus</label>
         <div class="chips" id="mchips">
-          <button class="chip" onclick="setM('vegi')">🥦 Vegetarisch</button>
-          <button class="chip on" onclick="setM('optional')">🥩 Optional</button>
-          <button class="chip" onclick="setM('fleisch')">🍗 Alle</button>
+          <button class="chip" onclick="setM('vegi')">Vegetarisch</button>
+          <button class="chip on" onclick="setM('optional')">Optional Fleisch</button>
+          <button class="chip" onclick="setM('fleisch')">Alle mit Fleisch</button>
         </div>
       </div>
 
@@ -1321,11 +1334,11 @@ body:has(#sc.feed.on){overflow:hidden}
         <label>♻️ Resteverwertung</label>
         <div style="display:flex;flex-direction:column;gap:6px" id="rchips">
           <button class="chip-card on" id="rc-mikro" onclick="setR(1,'mikro')" style="text-align:left;padding:10px 14px;border-radius:10px;background:#fff;border:2px solid var(--red);cursor:pointer;font-family:inherit">
-            <div style="font-size:13px;font-weight:700;color:var(--red)">✅ Ja – Mittag aus Resten</div>
+            <div style="font-size:13px;font-weight:700;color:var(--red)">Ja – Mittag aus Resten</div>
             <div style="font-size:11px;color:var(--gr3);margin-top:2px">Reste vom Abend gibt es am nächsten Mittag: aufgewärmt nur in der Mikrowelle (kein Herd), kalte Gerichte kalt.</div>
           </button>
           <button class="chip-card" id="rc-nein" onclick="setR(0,'nein')" style="text-align:left;padding:10px 14px;border-radius:10px;background:#fff;border:1.5px solid var(--bdr);cursor:pointer;font-family:inherit">
-            <div style="font-size:13px;font-weight:700;color:var(--txt)">❌ Nein – nur Abendessen</div>
+            <div style="font-size:13px;font-weight:700;color:var(--txt)">Nein – nur Abendessen</div>
             <div style="font-size:11px;color:var(--gr3);margin-top:2px">Keine zusätzlichen Mittagsportionen einplanen.</div>
           </button>
         </div>
@@ -1336,17 +1349,17 @@ body:has(#sc.feed.on){overflow:hidden}
         <label>🧊 Einfrierportionen</label>
         <div style="display:flex;flex-direction:column;gap:6px">
           <button class="chip-card on" id="fc-ja" onclick="setF(1)" style="text-align:left;padding:10px 14px;border-radius:10px;background:#fff;border:2px solid var(--red);cursor:pointer;font-family:inherit">
-            <div style="font-size:13px;font-weight:700;color:var(--red)">🧊 Ja – +2 Portionen einfrieren</div>
+            <div style="font-size:13px;font-weight:700;color:var(--red)">Ja – +2 Portionen einfrieren</div>
             <div style="font-size:11px;color:var(--gr3);margin-top:2px">Pro Gericht 2 Extra-Portionen für den Tiefkühler mitkochen.</div>
           </button>
           <button class="chip-card" id="fc-nein" onclick="setF(0)" style="text-align:left;padding:10px 14px;border-radius:10px;background:#fff;border:1.5px solid var(--bdr);cursor:pointer;font-family:inherit">
-            <div style="font-size:13px;font-weight:700;color:var(--txt)">❌ Nein – exakte Menge</div>
+            <div style="font-size:13px;font-weight:700;color:var(--txt)">Nein – exakte Menge</div>
             <div style="font-size:11px;color:var(--gr3);margin-top:2px">Nur die benötigte Menge kochen, nichts einfrieren.</div>
           </button>
         </div>
       </div>
 
-      <div id="port-summe" role="status" style="margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--rl);font-size:12px;line-height:1.5;color:var(--txt2)"></div>
+      <div id="port-summe" class="info-feld" role="status" style="margin-top:10px;padding:10px 12px;border-radius:10px;font-size:12px;line-height:1.5;color:var(--txt2)"></div>
 
       <div class="fld" style="margin-top:10px">
         <label>💰 Budget</label>
@@ -1364,7 +1377,7 @@ body:has(#sc.feed.on){overflow:hidden}
   </div>
 
   <!-- Generieren Button -->
-  <div style="padding:0 10px 10px">
+  <div class="fest-leiste">
     <div id="snew-err" class="st er" role="alert" tabindex="-1" style="display:none;margin:0 0 10px"></div>
     <div class="netz-hint st inf" role="note" style="margin:0 0 10px">Kein Internet – zum Generieren wird eine Verbindung gebraucht. Gespeicherte Pläne und Rezepte funktionieren weiter.</div>
     <button class="btn btn-red braucht-netz" onclick="goSuggest()" style="font-size:15px;padding:14px;font-weight:700">✨ Menüvorschläge generieren</button>
@@ -1422,7 +1435,7 @@ body:has(#sc.feed.on){overflow:hidden}
         <div class="fld"><label for="blist">Welche Liste?</label><select id="blist" onchange="onBringListChange()"></select></div>
         <label style="display:flex;align-items:center;gap:8px;margin-bottom:12px;cursor:pointer;font-size:13px;color:var(--txt2)">
           <input type="checkbox" id="bclr" checked style="width:18px;height:18px;accent-color:var(--red)">
-          Liste vor Import leeren
+          Liste vor Import leeren (ganze Bring!-Liste, mit Rückfrage)
         </label>
       </div>
       <div id="einkauf-transfer-status" style="display:none;background:#E8F2EC;border:.5px solid #B8D5C4;border-radius:8px;padding:9px 12px;margin-bottom:10px;font-size:12px;color:#4F8067">
@@ -1437,7 +1450,7 @@ body:has(#sc.feed.on){overflow:hidden}
     <div class="card"><div class="cp">
       <div style="display:flex;align-items:baseline;justify-content:space-between;gap:10px">
         <div class="clbl">Einkaufsliste</div>
-        <button id="elist-toggle" onclick="toggleEinkaufListe()" style="display:none;background:none;border:none;color:var(--red);font-size:12px;cursor:pointer;font-family:inherit;text-decoration:underline;padding:0">anzeigen</button>
+        <button id="elist-toggle" onclick="toggleEinkaufListe()" style="display:none;background:none;border:none;color:var(--red);font-size:14px;font-weight:600;cursor:pointer;font-family:inherit;text-decoration:underline;padding:0 4px;min-height:44px">anzeigen</button>
       </div>
       <div id="elist-hinweis" style="display:none;font-size:13px;color:var(--gr3);line-height:1.5;padding:4px 0 2px"></div>
       <div id="elist"></div>
@@ -1490,7 +1503,7 @@ body:has(#sc.feed.on){overflow:hidden}
   <div class="tbar">
     <div class="tbar-bk" id="sf-zurueck" role="button" tabindex="0" aria-label="Zurück" onclick="fotoZurueck()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();fotoZurueck()}">&#8592;</div>
     <div><h1 id="sf-titel">Neues Rezept</h1><div class="tbar-sub" id="sf-sub">Per Foto oder Text erstellen</div></div>
-    <button aria-label="Einzelrezepte aktualisieren" onclick="syncFotoRezepte(this)" style="background:rgba(255,255,255,.2);border:none;border-radius:6px;padding:6px 10px;font-size:12px;color:#fff;cursor:pointer;font-family:inherit;margin-left:auto">&#x1F504;</button>
+    <button aria-label="Einzelrezepte aktualisieren" onclick="syncFotoRezepte(this)" class="kopf-aktion" style="background:rgba(255,255,255,.2);border:none;border-radius:6px;padding:6px 10px;font-size:12px;color:#fff;cursor:pointer;font-family:inherit;margin-left:auto">&#x1F504; Aktualisieren</button>
   </div>
 
   <div class="card" id="foto-eingabe"><div class="cp">
@@ -1550,7 +1563,7 @@ body:has(#sc.feed.on){overflow:hidden}
     </div>
     <div class="fld" style="margin-top:8px">
       <label for="foto-hint">Hinweis (optional)</label>
-      <input id="foto-hint" placeholder="z.B. vegetarisch, ohne Nuesse, fuer 2 Personen..." aria-label="z.B. vegetarisch, ohne Nuesse, fuer 2 Personen...">
+      <input id="foto-hint" placeholder="z.B. vegetarisch, ohne Nüsse, für 2 Personen..." aria-label="z.B. vegetarisch, ohne Nüsse, für 2 Personen...">
     </div>
 
     <div class="netz-hint st inf" role="note" style="margin:4px 0 8px">Kein Internet – zum Ableiten eines Rezepts wird eine Verbindung gebraucht. Gespeicherte Rezepte kannst du weiter öffnen, einplanen und kochen.</div>
@@ -1559,7 +1572,7 @@ body:has(#sc.feed.on){overflow:hidden}
 
   <!-- Gespeicherte Rezepte stehen in der Rezeptdatenbank (Verlauf -> Rezepte) -->
   <div id="foto-saved-section" style="display:none;margin:10px 10px 0">
-    <button class="btn btn-out" id="foto-zur-datenbank" onclick="openRezeptdatenbank()" style="width:100%;font-size:13px;padding:11px">🗂 Alle gespeicherten Rezepte → Rezeptdatenbank</button>
+    <button class="btn btn-out" id="foto-zur-datenbank" onclick="openRezeptdatenbank()" style="width:100%;font-size:13px;padding:11px">🗂 Alle gespeicherten Rezepte ansehen</button>
   </div>
 
   <div id="foto-load" style="display:none;text-align:center;padding:32px">
@@ -1638,16 +1651,16 @@ body:has(#sc.feed.on){overflow:hidden}
     <div class="fld" style="margin-top:10px"><label for="pref-kuechen">Lieblingsküchen (optional)</label>
       <input id="pref-kuechen" placeholder="z.B. asiatisch, mediterran, mexikanisch..." aria-label="z.B. asiatisch, mediterran, mexikanisch..."></div>
     <div class="fld"><label for="pref-avoid">Abneigungen / Allergien (optional)</label>
-      <input id="pref-avoid" placeholder="z.B. Erdnuesse, Sellerie, zu scharf..." aria-label="z.B. Erdnuesse, Sellerie, zu scharf..."></div>
+      <input id="pref-avoid" placeholder="z.B. Erdnüsse, Sellerie, zu scharf..." aria-label="z.B. Erdnüsse, Sellerie, zu scharf..."></div>
     <button class="btn btn-red" onclick="savePrefs()" style="margin-top:4px">Präferenzen speichern</button>
-    <div id="prefs-saved" style="display:none;font-size:12px;color:var(--grn);text-align:center;margin-top:8px">&#10003; Gespeichert!</div>
+    <div id="prefs-saved" role="status" style="display:none;font-size:15px;font-weight:700;color:var(--grn);text-align:center;margin-top:10px">&#10003; Gespeichert!</div>
     <div id="prefs-fehler" role="alert" style="display:none;font-size:12px;color:var(--red);margin-top:8px;line-height:1.4"></div>
   </div></div>
   <div class="card"><div class="cp">
     <div class="clbl">Rezeptbilder (KI)</div>
     <label style="display:flex;align-items:flex-start;gap:10px;font-size:14px;cursor:pointer">
       <input type="checkbox" id="pref-bildauto" checked onchange="bildAutoSetzen(this.checked)" style="margin-top:3px;width:18px;height:18px;flex:none">
-      <span>Bilder automatisch erstellen<br><span style="font-size:11px;color:var(--gr3);line-height:1.4">Zu fertigen Rezepten entsteht von selbst ein KI-Bild. Jedes Bild verursacht Kosten beim Betreiber, darum ist die Zahl pro Haushalt und Monat begrenzt. Ausgeschaltet gibt es Bilder nur noch auf Knopfdruck (im Foto-Blatt und im Rezept). Gilt für dieses Konto auf diesem Gerät.</span></span>
+      <span>Bilder automatisch erstellen<br><span style="font-size:11px;color:var(--gr3);line-height:1.4">Zu fertigen Rezepten entsteht von selbst ein KI-Bild. Jedes Bild verursacht Kosten beim Betreiber, darum ist die Zahl pro Haushalt und Monat begrenzt. Ausgeschaltet gibt es Bilder nur noch auf Knopfdruck (im Foto-Blatt und im Rezept). Gilt für dieses Konto auf diesem Gerät.<br><b>Wird sofort gespeichert</b> – ohne den Knopf oben.</span></span>
     </label>
     <div id="pref-bildauto-ok" style="display:none;font-size:12px;color:var(--grn);text-align:center;margin-top:8px">&#10003; Gespeichert!</div>
     <div id="pref-bildauto-fehler" role="alert" style="display:none;font-size:12px;color:var(--red);margin-top:8px;line-height:1.4">Nicht gespeichert: Der Speicher dieses Geräts lässt das Schreiben nicht zu.</div>
@@ -1709,7 +1722,7 @@ body:has(#sc.feed.on){overflow:hidden}
   <div class="tbar">
     <div class="tbar-bk" onclick="go('sh')">&#8592;</div>
     <div><h1>Rezepte</h1><div class="tbar-sub">Rezepte &amp; Menüpläne</div></div>
-    <button aria-label="Rezepte aktualisieren" onclick="syncHistory()" style="background:rgba(255,255,255,.2);border:none;border-radius:6px;padding:6px 10px;font-size:12px;color:#fff;cursor:pointer;font-family:inherit;margin-left:auto">&#x1F504;</button>
+    <button aria-label="Rezepte aktualisieren" onclick="syncHistory()" class="kopf-aktion" style="background:rgba(255,255,255,.2);border:none;border-radius:6px;padding:6px 10px;font-size:12px;color:#fff;cursor:pointer;font-family:inherit;margin-left:auto">&#x1F504; Aktualisieren</button>
   </div>
   <div class="tabs" role="tablist" aria-label="Rezepte und Menüpläne" style="margin:10px 10px 0">
     <div class="tab on" id="htab-recipes" role="tab" aria-selected="true" onclick="hwtab('recipes')">&#127859; Rezepte</div>
@@ -2346,6 +2359,12 @@ function logFehler(quelle, meldung, detail) {
   } catch (e) {}
 }
 
+// Antippen des Hinweises auf Start: Präferenzen öffnen und zum Fehlerprotokoll scrollen.
+function fehlerlogOeffnen() {
+  openPrefs();
+  setTimeout(function() { try { var z = $('fehlerlog-liste'); if (z) z.scrollIntoView({ block: 'start' }); } catch (e) {} }, 150);
+}
+
 function leseFehlerlog() {
   try { return JSON.parse(localStorage.getItem('menuplan_fehlerlog') || '[]'); }
   catch (e) { return []; }
@@ -2768,7 +2787,7 @@ function initDayPicker() {
           '<label style="display:flex;align-items:center;gap:10px;flex:1;min-width:0;min-height:44px;cursor:pointer">' +
             '<input type="checkbox" id="dc-' + t.iso + '" onchange="toggleDay(\'' + t.iso + '\')" ' + (an ? 'checked ' : '') +
               'style="width:18px;height:18px;accent-color:var(--red);flex:none;cursor:pointer">' +
-            '<span class="kl-datum">' + datum + (( entwurfWert('einkaufstag') || 'Mo') === t.tag ? ' <span title="Einkaufstag" aria-label="Einkaufstag" style="font-size:11px">🛒</span>' : '') + '</span>' +
+            '<span class="kl-datum">' + datum + (( entwurfWert('einkaufstag') || 'Mo') === t.tag ? ' <span title="Einkaufstag" aria-label="Einkaufstag" style="font-size:11px">🛒 <span style="font-size:11px;font-weight:400;color:var(--gr3)">Einkaufstag</span></span>' : '') + '</span>' +
           '</label>' +
           '<select id="dm-' + t.iso + '" aria-label="Zeitrahmen ' + datum + '" onchange="setDayMode(\'' + t.tag + '\',this.value)" ' + (!an ? 'disabled ' : '') +
             'style="' + (an ? '' : 'display:none;') + 'font-size:12px;padding:6px 8px;border-radius:6px;border:.5px solid var(--bdr);background:#fff;font-family:inherit;color:var(--txt);max-width:150px">' +
@@ -2794,7 +2813,9 @@ function initDayPicker() {
     }).join('');
   }
   var hint = $('day-picker-hint');
-  if (hint) hint.textContent = 'Ein Plan umfasst bis zu 7 aufeinanderfolgende Tage – auch über das Wochenende hinaus (z. B. Do bis Mi). Tippst du einen freien Tag ausserhalb dieser 7 Tage an, beginnt die Auswahl dort neu.';
+  if (hint) hint.textContent = 'Ein Plan umfasst bis zu 7 aufeinanderfolgende Tage – auch über das Wochenende hinaus (z. B. Do bis Mi). Ausgegraut sind Tage, die nicht mehr in denselben Plan passen. Tippst du einen davon an, beginnt die Auswahl dort neu.';
+  var intro = $('day-picker-intro');
+  if (intro) { var neuK = false; try { neuK = !(G.activePlan && G.activePlan.sug && !G.activePlan.cleared) && !collectHistoryPlans().length; } catch (e) {} intro.style.display = neuK ? 'block' : 'none'; }
   updateNFromDays();
   try { fotosHydrate(dp); } catch (e) {}
   try { kalenderZiehenInit(); } catch (e) {}
@@ -4221,7 +4242,7 @@ function datenSichern() {
   a.download = 'menuplan-sicherung-' + (sicherung.benutzer || 'nutzer') + '-' + isoDateLocal(new Date()) + '.json';
   document.body.appendChild(a); a.click();
   setTimeout(function() { URL.revokeObjectURL(a.href); a.remove(); }, 500);
-  kurzHinweis('Sicherung erstellt: ' + Object.keys(sicherung.dateien).length + ' Dateien.');
+  kurzHinweis('Sicherung erstellt: «' + a.download + '» – liegt im Download-Ordner dieses Geräts. Enthält Pläne, Rezepte, Bewertungen, Fotos und Präferenzen (nicht das Passwort).', 6500);
   return sicherung;
 }
 // Prueft und uebernimmt eine Sicherung. Rueckgabe: { ok, fehler?, ergaenzt:{datei:n} }.
@@ -5567,7 +5588,7 @@ function readAnthropicStream(response, onProgress) {
 // der volle Systemprompt (4-9 KB je Aufruf; ein Verlauf wuerde damit ueber die 1-MB-Grenze der GitHub-
 // Inhalts-API wachsen), sondern alles, woraus er sich exakt neu bilden laesst: Worker-Version, Aufrufart,
 // Optionen, Nachricht - dazu Hash und Laenge des tatsaechlich gesendeten Prompts als Gegenprobe.
-var APP_VERSION = 'v7.51';
+var APP_VERSION = 'v7.53';
 var GEN_MSG_MAX = 3000;
 function genOptsKompakt(o) {
   var k = {};
@@ -7194,7 +7215,7 @@ function goWeekRender(sug, opts) {
   var keepTab = opts && opts.keepTab;
   var targetTab = (keepTab && swOn) ? currentWeekTab() : 'e';
   if ($('wtit')) $('wtit').textContent = sug.thema;
-  if ($('wsub')) $('wsub').textContent = sug.kochabende ? sug.kochabende.join(' - ') : '';
+  if ($('wsub')) $('wsub').textContent = einkaufKopfzeile(sug);
   syncBringUiState();
   renderEink(sug);
   G_timelineOpen = null; G_timelineInitialized = false; G_timelineScrolled = false; // frischer Zustand bei jedem Betreten
@@ -7365,8 +7386,9 @@ function updateEinkaufAnsicht() {
     hinweis.style.display = uebertragen ? 'block' : 'none';
     if (uebertragen) {
       var p = G.activePlan;
+      var gerichteNamen = ((p.sug && p.sug.gerichte) || []).filter(function(g) { return !g._cancelled && g.abend; }).map(function(g) { return (g.tag ? String(g.tag).slice(0, 2) + ' ' : '') + g.abend; });
       hinweis.textContent = (p.bringItemCount || (G.einkaufItems || []).length) +
-        ' Artikel sind in Bring! – dort abhaken.';
+        ' Artikel sind in Bring! – dort abhaken.' + (gerichteNamen.length ? ' Gilt für: ' + gerichteNamen.join(', ') + '.' : '');
     }
   }
   if (knopf) {
@@ -7421,6 +7443,19 @@ function markPlanChangedSinceTransfer() {
   updateDashboard();
 }
 
+// v7.52: Untertitel des Einkaufsbildschirms: «Einkaufsliste · Sa 26.12. – So 27.12.» (frueher nur «Sa - So», ohne Datum)
+function einkaufKopfzeile(sug) {
+  var tage = (sug && sug.kochabende) ? sug.kochabende : [];
+  if (!tage.length) return 'Einkaufsliste';
+  var ws = G.activePlan && G.activePlan.weekStart;
+  function fmt(t) {
+    var tag = String(t).slice(0, 2), d = null;
+    try { d = dateFromTag(ws, tag); } catch (e) {}
+    return d ? tag + ' ' + d.getDate() + '.' + (d.getMonth() + 1) + '.' : String(t);
+  }
+  var a = fmt(tage[0]), b = fmt(tage[tage.length - 1]);
+  return 'Einkaufsliste · ' + (a === b ? a : a + ' – ' + b);
+}
 function updateTransferStatusUI() {
   // Das #einkauf-transfer-text Element existiert erst NACHDEM innerHTML gesetzt
   // wurde - hier daher nicht vorab abfragen, sonst bricht die Funktion sofort ab.
@@ -7435,8 +7470,8 @@ function updateTransferStatusUI() {
     box.style.background = '#E8F2EC';
     box.style.borderColor = '#B8D5C4';
     box.style.color = '#4F8067';
-    box.innerHTML = '✅ <span id="einkauf-transfer-text">' +
-      (count ? count + ' Artikel' : 'Liste') + ' übertragen ' + (plan.bringImportedAt === BRING_ZEIT_FRUEHER ? 'früher' : 'am ' + plan.bringImportedAt) + '.</span>';
+    box.innerHTML = '📤 <span id="einkauf-transfer-text">' +
+      (count ? count + ' Artikel' : 'Liste') + ' übertragen ' + (plan.bringImportedAt === BRING_ZEIT_FRUEHER ? 'früher' : 'am ' + plan.bringImportedAt) + '.</span> <span style="opacity:.85">Gekauft ist damit noch nichts – das hakst du in Bring! ab.</span>';
     box.style.display = 'block';
   } else if (plan && plan.bringImportedAt && plan.bringStale) {
     box.style.background = '#FFF3E3';
@@ -10996,6 +11031,9 @@ function kalenderZuHeute(sofort) {
   var wk = document.querySelector('#day-picker .kl-wk');
   var oben = (tbar ? tbar.getBoundingClientRect().height : 0) + (wk ? wk.getBoundingClientRect().height : 0) + 6;
   var ziel = Math.max(0, Math.round(row.getBoundingClientRect().top + (window.scrollY || 0) - oben));
+  // v7.53: Steht oben die Erklaerung fuer neue Konten, bleibt sie sichtbar (sonst scrollt «heute» sie sofort aus dem Bild).
+  var intro = $('day-picker-intro');
+  if (intro && intro.offsetParent !== null && ziel < 300) ziel = 0;
   window.scrollTo({ top: ziel, behavior: sofort ? 'auto' : 'smooth' });
 }
 
@@ -11026,6 +11064,14 @@ function kalenderOeffneTag(iso) {
 
 function kalenderPlanen() {
   if (!cookingDays().length) return;
+  // v7.53: Ganz neues Konto (nichts gespeichert, nichts geplant): Mittagsreste und Einfrieren starten auf «Nein», damit der erste Plan
+  // nur den Abend kocht (sonst dreifache Mengen, ohne dass man es gewählt hat). Bestehende Konten behalten ihre Werte unverändert.
+  var neuK = false; try { neuK = tourKontoIstNeu(); } catch (e) {}
+  if (neuK) { setR(0); setF(0); }
+  var hh = $('snew-hinweis');
+  if (hh) hh.textContent = neuK
+    ? 'Noch keine Präferenzen gespeichert. Mittagsreste und Einfrieren sind zum Start aus (unten einschaltbar). Änderungen hier gelten nur für diese Woche; dauerhaft stellst du es im Menü unter «Präferenzen» ein.'
+    : 'Vorbelegt mit deinen Präferenzen. Änderungen hier gelten nur für diese Woche.';
   go('snew');
 }
 
@@ -13729,8 +13775,32 @@ function updateDashboard() {
     var el = $('dash-fehler');
     if (!el) return;
     el.style.display = n ? 'block' : 'none';
-    if (n) el.textContent = '⚠ ' + n + (n === 1 ? ' Fehler protokolliert' : ' Fehler protokolliert') + ' – antippen';
+    if (n) {
+      // v7.52: die letzte Meldung steht gleich im Hinweis; Antippen springt zum Protokoll (vorher: nur oben in die Präferenzen)
+      var l0 = leseFehlerlog()[0] || {};
+      var m0 = String(l0.m || '').replace(/\s+/g, ' ').trim();
+      if (m0.length > 90) m0 = m0.slice(0, 87) + '…';
+      el.textContent = '⚠ ' + n + (n === 1 ? ' Fehler protokolliert' : ' Fehler protokolliert') + (l0.t ? ' (letzter: ' + l0.t.slice(8, 10) + '.' + l0.t.slice(5, 7) + '.)' : '') + (m0 ? ': «' + m0 + '»' : '') + ' – antippen zum Nachlesen';
+    }
   }, 0);
+  // v7.53: Ganz neues Konto (kein Plan, kein Verlauf): «Menüplan erstellen» ist der eine Weg; die zweite Karte mit demselben Ziel entfällt.
+  try {
+    var kb = $('dash-kalender-btn');
+    if (kb) {
+      var leer = !(G.activePlan && G.activePlan.sug && !G.activePlan.cleared) && !collectHistoryPlans().length;
+      kb.style.display = leer ? 'none' : 'flex';
+    }
+  } catch (e) {}
+  // v7.52: Auf Start steht, wenn schon etwas für die nächste Kalenderwoche geplant ist (sonst sieht man es dort nirgends).
+  try {
+    var ks = $('dash-kal-sub');
+    if (ks) {
+      var nm = mondayOf(new Date()); nm.setDate(nm.getDate() + 7);
+      var tl = buildTimelineDays() || {}, cnt = 0;
+      for (var ki = 0; ki < 7; ki++) { var kd = new Date(nm.getTime()); kd.setDate(kd.getDate() + ki); if (tl[isoDateLocal(kd)]) cnt++; }
+      ks.textContent = cnt ? 'Nächste Woche: ' + cnt + (cnt === 1 ? ' Gericht' : ' Gerichte') + ' geplant' : 'Nachschauen, Fotos, neue Woche planen';
+    }
+  } catch (e) {}
   var session = getSession();
   if (!session) return;
 
@@ -13754,7 +13824,7 @@ function updateDashboard() {
   var staleEl = $('dash-stale');
   if (staleEl) staleEl.style.display = (hasPlan && isStale) ? 'block' : 'none';
   if ($('dash-no-plan')) $('dash-no-plan').style.display = hasPlan ? 'none' : 'block';
-  if ($('dash-has-plan')) $('dash-has-plan').style.display = hasPlan ? 'block' : 'none';
+  if ($('dash-has-plan')) $('dash-has-plan').style.display = hasPlan ? 'contents' : 'none';
   if (!hasPlan) return;
   try { bringMarkerAusVerlaufHerstellen(); } catch (e) {}
   var gerichte = plan.sug.gerichte || [];
@@ -13784,7 +13854,7 @@ function updateDashboard() {
     var isCancelled = !!g._cancelled;
     var isPast = info.isPastDay && !isCooked;  // zeitlich vorbei, aber nicht gekocht
     var hasReste = g.mittag_nächster_tag && g.mittag_nächster_tag !== 'Restename' && !isCancelled;
-    var klick = info.iso ? ' role="button" tabindex="0" aria-label="' + esc((g.abend || '') + ' im Kalender öffnen') + '" onclick="kalenderOeffneTag(\'' + info.iso + '\')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();kalenderOeffneTag(\'' + info.iso + '\')}" style="display:flex;align-items:flex-start;gap:10px;padding:8px 0;border-bottom:.5px solid #f5f5f5;cursor:pointer;min-height:36px"' : ' style="display:flex;align-items:flex-start;gap:10px;padding:6px 0;border-bottom:.5px solid #f5f5f5"';
+    var klick = info.iso ? ' role="button" tabindex="0" aria-label="' + esc((g.abend || '') + ' im Kalender öffnen') + '" onclick="kalenderOeffneTag(\'' + info.iso + '\')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();kalenderOeffneTag(\'' + info.iso + '\')}" style="display:flex;align-items:flex-start;gap:10px;padding:8px 0;border-bottom:.5px solid #f5f5f5;cursor:pointer;min-height:44px"' : ' style="display:flex;align-items:flex-start;gap:10px;padding:6px 0;border-bottom:.5px solid #f5f5f5"';
     return '<div class="dash-tag"' + klick + '>' +
       '<span style="font-size:11px;font-weight:700;min-width:22px;margin-top:2px;color:' + (isToday?'var(--red)':isPast?'#ccc':'var(--gr3)') + '">' + esc(tag) + '</span>' +
       '<div style="flex:1"><div style="font-size:14px;font-weight:' + (isToday?'700':'500') + ';color:' + (isCooked?'var(--grn)':isCancelled?'#bbb':isPast?'#bbb':'var(--txt)') + ';' + ((isCooked||isCancelled)?'text-decoration:line-through':'') + '">' + (isCooked?'✓ ':isCancelled?'':'') + esc(g.abend||'') + bewertungsZusatz(plan.sug.thema, g, isCooked, '@aktiv', gIdx) + '</div>' +
@@ -13805,7 +13875,8 @@ function updateDashboard() {
   var featured = todayDish || nextDish;
   if (featured && $('dash-today-card')) {
     $('dash-today-card').style.display = 'block';
-    if ($('dash-today-label')) $('dash-today-label').textContent = todayDish ? 'Heute' : 'Nächstes – ' + (featured.tag||'').slice(0,2);
+    var heuteImPlan = gerichte.some(function(g) { return !g._cancelled && dayInfo(g).isToday; });
+    if ($('dash-today-label')) $('dash-today-label').textContent = todayDish ? 'Heute' : (heuteImPlan ? 'Nächstes – ' : 'Heute nichts geplant · nächstes: ') + (featured.tag||'').slice(0,2);
     if ($('dash-today-name')) $('dash-today-name').textContent = featured.abend || '';
     if ($('dash-today-meta')) {
       var parts = [];
@@ -13821,7 +13892,7 @@ function updateDashboard() {
         btn.textContent = '👨‍🍳 Jetzt kochen';
         btn.onclick = function() { if (wechselZuPlan()) startCook(gi); };
       } else {
-        btn.textContent = '👀 Rezept ansehen';
+        btn.textContent = '👀 Zutaten ansehen';
         btn.onclick = function() {
           var d = plan && plan.weekStart && featured && featured.tag ? dateFromTag(plan.weekStart, featured.tag) : null;
           if (d) kalenderOeffneTag(isoDateLocal(d)); else openKalender();
@@ -13863,10 +13934,14 @@ function updateDashboard() {
       if ($('dash-einkauf-txt')) $('dash-einkauf-txt').textContent = bs.txt;
       if ($('dash-einkauf-sub')) $('dash-einkauf-sub').textContent = bs.sub;
     }
+    if (aktive.length && $('dash-einkauf-sub')) {
+      var tA = (aktive[0].tag || '').slice(0, 2), tB = (aktive[aktive.length - 1].tag || '').slice(0, 2);
+      if (tA) $('dash-einkauf-sub').textContent += ' · für ' + (tA === tB ? tA : tA + '–' + tB);
+    }
     if (imported && plan.bringItemCount !== 0) { try { bringStatusLaden(false); } catch (e) {} }
     if ($('dash-einkauf-dot')) $('dash-einkauf-dot').style.background = stale ? '#B97836' : (bs && !bs.fertig) ? '#E0A030' : imported ? 'var(--grn)' : 'var(--gr2)';
     if ($('dash-einkauf-btn')) $('dash-einkauf-btn').textContent = (imported || stale)
-      ? 'Liste ansehen / erneut übertragen →' : 'Einkaufsliste öffnen →';
+      ? 'Einkaufsliste & Bring!-Import →' : 'Einkaufsliste öffnen →';
   }
 
 }
@@ -14032,13 +14107,13 @@ function submitRating() {
   setTimeout(function(){var msg=G_rating.stars>=4?'Super! Bewertung gespeichert.':'Bewertung gespeichert.';showSt('ist',msg,'ok');setTimeout(function(){if($('ist'))$('ist').style.display='none';},3000);},300);
 }
 // Kurzer Hinweis ohne Rueckgaengig, fuer abgelehnte Aktionen.
-function kurzHinweis(msg) {
+function kurzHinweis(msg, dauer) {
   var ind = document.createElement('div');
   ind.setAttribute('role', 'status');
   ind.textContent = msg;
   ind.style.cssText = 'position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#555;color:#fff;padding:10px 16px;border-radius:10px;font-size:13px;z-index:9999;max-width:90%;text-align:center';
   document.body.appendChild(ind);
-  setTimeout(function() { ind.remove(); }, 2800);
+  setTimeout(function() { ind.remove(); }, dauer || 2800);
 }
 
 // Bewertungsregel: bewertet wird nur, was gekocht ist - Einzelgericht, Einzelrezept
@@ -14645,7 +14720,7 @@ function bewertenLinkHtml(planId, idx) {
   var a = "'" + String(planId).replace(/['\\]/g, '') + "'," + idx;
   return ' <span class="titel-bewerten" role="button" tabindex="0" aria-label="Gericht bewerten" onclick="event.stopPropagation();bewerteGericht(' + a + ')" ' +
     'onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();event.stopPropagation();bewerteGericht(' + a + ')}" ' +
-    'style="display:inline-block;color:var(--red);font-size:.8em;font-weight:500;white-space:nowrap;text-decoration:none;cursor:pointer;padding:2px 0">(bewerten)</span>';
+    'style="display:inline-block;color:var(--red);font-size:.8em;font-weight:500;white-space:nowrap;text-decoration:none;cursor:pointer;padding:12px 6px;margin:-12px -6px">(bewerten)</span>';
 }
 // Sterne, wenn bewertet - sonst "(bewerten)", wenn das Gericht gekocht ist.
 function bewertungsZusatz(thema, g, gekocht, planId, idx) {
@@ -15661,7 +15736,7 @@ function einplanenAuf(tag, ziel) {
     updateHistoryEntryPlan(p);        // Plan liegt im Verlauf (z.B. kommende Woche) und bleibt dort
     try { updateDashboard(); } catch (e) {}
   }
-  showSwapToast('Eingeplant für ' + datumTxt, '#4F8067');
+  showSwapToast('Eingeplant für ' + datumTxt + (istAktiv ? '' : ' – zu sehen im Kalender'), '#4F8067');
 }
 
 // Foto-Rezepte trugen frueher den Standardstatus "geplant", obwohl sie nur
@@ -16383,10 +16458,24 @@ function setPref(key,val){
   if(!window._tempPrefs)window._tempPrefs={};window._tempPrefs[key]=val;
   renderPrefStil();
 }
+// v7.52: Was die Chips im Praeferenzen-Bildschirm gerade anzeigen (auch wenn es nur aus der laufenden Planung stammt und nie angetippt wurde).
+// Frueher wurde nur gespeichert, was in dieser Sitzung angetippt wurde: «Vegetarisch» sah gespeichert aus, fehlte aber in der Ablage.
+function prefsAusAnzeige(){
+  var o={};
+  function an(id){var c=document.querySelectorAll('#'+id+' .chip'),r=[];c.forEach(function(x,i){if(x.classList.contains('on'))r.push(i);});return r.length===1?r[0]:-1;}
+  var i;
+  i=an('pref-pchips'); if(i>=0)o.personen=i+1;
+  i=an('pref-mchips'); if(i>=0)o.modus=['vegi','optional','fleisch'][i];
+  i=an('pref-nchips'); if(i>=0)o.n=i+2;
+  i=an('pref-rchips'); if(i>=0)o.reste=i===0?1:0;
+  i=an('pref-fchips'); if(i>=0)o.freeze=i===0?1:0;
+  return o;
+}
 function savePrefs(){
   wechselZuEntwurf();
   var prefs=prefsLesen();
   if(window._tempPrefs){Object.keys(window._tempPrefs).forEach(function(k){prefs[k]=window._tempPrefs[k];});window._tempPrefs={};}
+  try{var anz=prefsAusAnzeige();Object.keys(anz).forEach(function(k){if(prefs[k]===undefined)prefs[k]=anz[k];});}catch(e){}
   // Ernaehrungsstil (v7.44): nur gueltige Kombinationen speichern (Vegan nur mit Vegetarisch, Fleisch-Essende nur bei Optional und unter der Personenzahl)
   var stPr=stilAus({modus:prefs.modus||G.modus||'optional',personen:prefs.personen||G.personen||2,vegan:prefs.vegan,lowcarb:prefs.lowcarb,protein:prefs.protein,fleischEss:prefs.fleischEss});
   prefs.vegan=stPr.vegan?1:0;prefs.lowcarb=stPr.lowcarb?1:0;prefs.protein=stPr.protein?1:0;prefs.fleischEss=stPr.fleischEss;
@@ -16417,7 +16506,7 @@ function savePrefs(){
     return;
   }
   if(fe)fe.style.display='none';
-  if($('prefs-saved')){$('prefs-saved').style.display='block';setTimeout(function(){$('prefs-saved').style.display='none';go('sh');},1500);}
+  if($('prefs-saved')){$('prefs-saved').style.display='block';setTimeout(function(){$('prefs-saved').style.display='none';go('sh');kurzHinweis('✓ Präferenzen gespeichert');},1500);}
 }
 // ─── KÜCHENROTATION ───────────────────────────────────────
 // Die drei Vorschlaege entstehen in DREI PARALLELEN Aufrufen. Keiner weiss,
@@ -16722,10 +16811,13 @@ function haushaltLaden(codeVorbelegt) {
 }
 function haushaltZeichnen(codeVorbelegt) {
   var d = G_haushalt, s = getSession(), el = $('hh-inhalt'); if (!d || !s || !el) return;
-  var html = '<div style="font-weight:600;color:var(--txt);margin-bottom:6px">Mitglieder (' + d.mitglieder.length + ' von ' + d.max + ')</div>';
+  var html = '<div id="hh-erklaerung" style="font-size:12px;color:var(--gr3);margin-bottom:10px;line-height:1.4">Wer im Haushalt ist, teilt Pläne, Rezepte, Bewertungen, Fotos und das KI-Limit. ' + (d.gruender ? 'Du hast den Haushalt gegründet und kannst Personen einladen und entfernen.' : 'Nur wer den Haushalt gegründet hat, kann Personen entfernen.') + '</div>' +
+    '<div style="font-weight:600;color:var(--txt);margin-bottom:6px">Mitglieder (' + d.mitglieder.length + ' von ' + d.max + ')</div>';
   d.mitglieder.forEach(function(n) {
-    html += '<div class="hh-mitglied" style="padding:6px 0;border-bottom:.5px solid var(--bdr);color:var(--txt)">' + esc(n) + (n === s.username ? ' <span style="color:var(--gr3)">(du)</span>' : '') + (n === d.haushalt ? ' <span style="color:var(--gr3);font-size:12px">· Gründer</span>' : '') + '</div>';
+    var entf = (d.gruender && n !== s.username) ? '<button class="btn btn-out hh-entfernen" data-name="' + esc(n) + '" onclick="haushaltEntfernenFrage(this.dataset.name)" style="width:auto;min-height:44px;padding:0 14px;font-size:13px;margin-left:auto">Entfernen…</button>' : '';
+    html += '<div class="hh-mitglied" style="display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:.5px solid var(--bdr);color:var(--txt)"><span>' + esc(n) + (n === s.username ? ' <span style="color:var(--gr3)">(du)</span>' : '') + (n === d.haushalt ? ' <span style="color:var(--gr3);font-size:12px">· Gründer</span>' : '') + '</span>' + entf + '</div>';
   });
+  html += '<div id="hh-entfernen-box"></div>';
   html += '<div style="font-weight:600;color:var(--txt);margin:14px 0 6px">Offene Einladungen</div>';
   if (!d.einladungen.length) html += '<div id="hh-keine" style="color:var(--gr3)">Keine offene Einladung.</div>';
   d.einladungen.forEach(function(c) {
@@ -16808,6 +16900,28 @@ function haushaltBeitreten() {
     setTimeout(function() { location.reload(); }, 900);   // danach lädt die App die gemeinsamen Daten
   }).catch(function() { if (b) { b.disabled = false; b.textContent = 'Beitreten'; } hhFehler('Keine Verbindung. Bitte später nochmals versuchen.'); });
 }
+// v7.52: Der Gruender entfernt ein Mitglied (Worker v4.50, POST /haushalt/entfernen). Mit Passwort-Bestaetigung wie beim Verlassen.
+function haushaltEntfernenFrage(name) {
+  var box = $('hh-entfernen-box'); if (!box || !name) return; hhFehler('');
+  box.innerHTML = '<div style="margin:12px 0;padding:12px;border:1px solid var(--bdr);border-radius:10px;background:#fff">' +
+    '<div style="font-weight:700;color:var(--txt);margin-bottom:6px">«' + esc(name) + '» entfernen?</div>' +
+    '<div style="font-size:12px;color:var(--gr3);line-height:1.5;margin-bottom:8px">' + esc(name) + ' verliert sofort den Zugriff auf eure Pläne, Rezepte, Bewertungen und Fotos und teilt das KI-Limit nicht mehr. Das Konto von ' + esc(name) + ' bleibt bestehen und ist danach leer. Eine Kopie, die schon auf einem Gerät von ' + esc(name) + ' liegt, kann ich von hier aus nicht löschen.</div>' +
+    '<div class="fld"><label for="hh-ent-pw">Zur Bestätigung dein Passwort</label><input type="password" id="hh-ent-pw" autocomplete="current-password" onkeydown="if(event.key===\'Enter\')haushaltEntfernen(\'' + esc(name) + '\')" aria-label="Passwort"></div>' +
+    '<div style="display:flex;gap:8px"><button id="hh-entfernen-ok" class="btn btn-red" data-name="' + esc(name) + '" onclick="haushaltEntfernen(this.dataset.name)" style="flex:1;padding:10px;font-size:13px">Jetzt entfernen</button>' +
+    '<button class="btn btn-out" onclick="haushaltZeichnen()" style="flex:1;padding:10px;font-size:13px">Abbrechen</button></div></div>';
+  setTimeout(function() { try { $('hh-ent-pw').focus(); } catch (e) {} }, 50);
+}
+function haushaltEntfernen(name) {
+  var h = getAuthHeaders(); if (!h || !name) return; hhFehler('');
+  var pw = $('hh-ent-pw') && $('hh-ent-pw').value; if (!pw) return hhFehler('Bitte dein Passwort eingeben.');
+  var b = $('hh-entfernen-ok'); if (b) { b.disabled = true; b.textContent = 'Moment...'; }
+  fetch(PROXY + '/haushalt/entfernen', { method: 'POST', headers: h, body: JSON.stringify({ name: name, password: pw }) }).then(hhJson).then(function(x) {
+    if (x.r.status === 401) { if (b) { b.disabled = false; b.textContent = 'Jetzt entfernen'; } if ($('hh-ent-pw')) $('hh-ent-pw').value = ''; return hhFehler('Falsches Passwort.'); }
+    if (!x.r.ok) { if (b) { b.disabled = false; b.textContent = 'Jetzt entfernen'; } return hhFehler((x.d && x.d.error) || ('Entfernen fehlgeschlagen (Status ' + x.r.status + ').')); }
+    kurzHinweis('«' + name + '» wurde aus dem Haushalt entfernt.');
+    haushaltLaden();
+  }).catch(function() { if (b) { b.disabled = false; b.textContent = 'Jetzt entfernen'; } hhFehler('Keine Verbindung. Bitte später nochmals versuchen.'); });
+}
 function haushaltVerlassenFrage() {
   var box = $('hh-verlassen-box'); if (!box) return;
   box.innerHTML = '<div class="fld"><label for="hh-pw">Zur Bestätigung dein Passwort</label><input type="password" id="hh-pw" autocomplete="current-password" onkeydown="if(event.key===\'Enter\')haushaltVerlassen()" aria-label="Passwort"></div>' +
@@ -16864,6 +16978,7 @@ function ladeVerbrauch() {
 function toggleUserMenu(){
   var menu=$('user-menu');if(!menu)return;
   var isVisible=menu.style.display!=='none';menu.style.display=isVisible?'none':'block';
+  if(!isVisible){try{var sh=$('app-shell');var re=sh?sh.getBoundingClientRect().right:window.innerWidth;menu.style.right=Math.max(10,Math.round(window.innerWidth-re+10))+'px';}catch(e){}}
   if(!isVisible){var session=getSession();if($('um-username'))$('um-username').textContent=session?session.username:'';ladeVerbrauch();setTimeout(function(){document.addEventListener('click',function closeMenu(e){if(!menu.contains(e.target)&&e.target.id!=='user-menu-btn'){menu.style.display='none';document.removeEventListener('click',closeMenu);}});},100);}
 }
 
@@ -16930,32 +17045,32 @@ var STAR_LABELS = ['', 'Nicht so gut', 'Geht so', 'Gut', 'Sehr gut', 'Ausgezeich
     <div id="um-usage" style="display:none;font-size:11px;opacity:.9;margin-top:4px"></div>
   </div>
   <div style="padding:6px 0">
-    <button onclick="openRezeptdatenbank();toggleUserMenu()" style="width:100%;text-align:left;padding:11px 16px;background:none;border:none;font-size:14px;color:var(--txt);cursor:pointer;font-family:inherit;display:flex;align-items:center;gap:10px"><span style="font-size:17px">&#127859;</span> Rezepte</button>
+    <button onclick="openRezeptdatenbank();toggleUserMenu()" style="width:100%;text-align:left;padding:11px 16px;background:none;border:none;font-size:14px;color:var(--txt);cursor:pointer;font-family:inherit;display:flex;align-items:center;gap:10px"><span style="font-size:17px;width:24px;text-align:center;flex:none">&#127859;</span> Rezepte</button>
     <div style="height:.5px;background:var(--bdr);margin:0 16px"></div>
-    <button onclick="openPrefs();toggleUserMenu()" style="width:100%;text-align:left;padding:11px 16px;background:none;border:none;font-size:14px;color:var(--txt);cursor:pointer;font-family:inherit;display:flex;align-items:center;gap:10px"><span style="font-size:17px">&#9881;</span> Präferenzen</button>
+    <button onclick="openPrefs();toggleUserMenu()" style="width:100%;text-align:left;padding:11px 16px;background:none;border:none;font-size:14px;color:var(--txt);cursor:pointer;font-family:inherit;display:flex;align-items:center;gap:10px"><span style="font-size:17px;width:24px;text-align:center;flex:none">&#9881;&#65039;</span> Präferenzen</button>
     <div style="height:.5px;background:var(--bdr);margin:0 16px"></div>
-    <button id="menu-sichern" onclick="toggleUserMenu();datenSichern()" style="width:100%;text-align:left;padding:11px 16px;background:none;border:none;font-size:14px;color:var(--txt);cursor:pointer;font-family:inherit;display:flex;align-items:center;gap:10px">💾 Daten sichern</button>
+    <button id="menu-sichern" onclick="toggleUserMenu();datenSichern()" style="width:100%;text-align:left;padding:11px 16px;background:none;border:none;font-size:14px;color:var(--txt);cursor:pointer;font-family:inherit;display:flex;align-items:center;gap:10px"><span style="font-size:17px;width:24px;text-align:center;flex:none">&#128190;</span> Daten sichern</button>
     <div style="height:.5px;background:var(--bdr);margin:0 16px"></div>
-    <button id="menu-wiederherstellen" onclick="toggleUserMenu();datenWiederherstellenWaehlen()" style="width:100%;text-align:left;padding:11px 16px;background:none;border:none;font-size:14px;color:var(--txt);cursor:pointer;font-family:inherit;display:flex;align-items:center;gap:10px">♻️ Daten wiederherstellen</button>
+    <button id="menu-wiederherstellen" onclick="toggleUserMenu();datenWiederherstellenWaehlen()" style="width:100%;text-align:left;padding:11px 16px;background:none;border:none;font-size:14px;color:var(--txt);cursor:pointer;font-family:inherit;display:flex;align-items:center;gap:10px"><span style="font-size:17px;width:24px;text-align:center;flex:none">&#9851;&#65039;</span> Daten wiederherstellen</button>
     <input type="file" id="sicherung-input" accept="application/json,.json" style="display:none" onchange="datenWiederherstellenDatei(this.files[0])">
     <div style="height:.5px;background:var(--bdr);margin:0 16px"></div>
-    <button onclick="toggleUserMenu();tourStarten()" style="width:100%;text-align:left;padding:11px 16px;background:none;border:none;font-size:14px;color:var(--txt);cursor:pointer;font-family:inherit;display:flex;align-items:center;gap:10px"><span style="font-size:17px">&#128075;</span> Einführung</button>
+    <button onclick="toggleUserMenu();tourStarten()" style="width:100%;text-align:left;padding:11px 16px;background:none;border:none;font-size:14px;color:var(--txt);cursor:pointer;font-family:inherit;display:flex;align-items:center;gap:10px"><span style="font-size:17px;width:24px;text-align:center;flex:none">&#128075;</span> Einführung</button>
     <div style="height:.5px;background:var(--bdr);margin:0 16px"></div>
-    <button id="menu-haushalt" onclick="toggleUserMenu();haushaltOeffnen()" style="display:none;width:100%;text-align:left;padding:11px 16px;background:none;border:none;font-size:14px;color:var(--txt);cursor:pointer;font-family:inherit;align-items:center;gap:10px"><span style="font-size:17px">&#127968;</span> Haushalt</button>
+    <button id="menu-haushalt" onclick="toggleUserMenu();haushaltOeffnen()" style="display:none;width:100%;text-align:left;padding:11px 16px;background:none;border:none;font-size:14px;color:var(--txt);cursor:pointer;font-family:inherit;align-items:center;gap:10px"><span style="font-size:17px;width:24px;text-align:center;flex:none">&#127968;</span> Haushalt</button>
     <div style="height:.5px;background:var(--bdr);margin:0 16px"></div>
-    <button id="menu-einladung" onclick="toggleUserMenu();einladungscodesOeffnen()" style="display:none;width:100%;text-align:left;padding:11px 16px;background:none;border:none;font-size:14px;color:var(--txt);cursor:pointer;font-family:inherit;align-items:center;gap:10px"><span style="font-size:17px">&#128279;</span> Einladungscodes</button>
+    <button id="menu-einladung" onclick="toggleUserMenu();einladungscodesOeffnen()" style="display:none;width:100%;text-align:left;padding:11px 16px;background:none;border:none;font-size:14px;color:var(--txt);cursor:pointer;font-family:inherit;align-items:center;gap:10px"><span style="font-size:17px;width:24px;text-align:center;flex:none">&#128279;</span> Einladungscodes</button>
     <div style="height:.5px;background:var(--bdr);margin:0 16px"></div>
-    <button id="menu-admin" onclick="openAdmin();toggleUserMenu()" style="display:none;width:100%;text-align:left;padding:11px 16px;background:none;border:none;font-size:14px;color:var(--txt);cursor:pointer;font-family:inherit;align-items:center;gap:10px"><span style="font-size:17px">&#128101;</span> Benutzer verwalten</button>
+    <button id="menu-admin" onclick="openAdmin();toggleUserMenu()" style="display:none;width:100%;text-align:left;padding:11px 16px;background:none;border:none;font-size:14px;color:var(--txt);cursor:pointer;font-family:inherit;align-items:center;gap:10px"><span style="font-size:17px;width:24px;text-align:center;flex:none">&#128101;</span> Benutzer verwalten</button>
     <div id="menu-admin-sep" style="display:none;height:.5px;background:var(--bdr);margin:0 16px"></div>
-    <button onclick="showChangePassword();toggleUserMenu()" style="width:100%;text-align:left;padding:11px 16px;background:none;border:none;font-size:14px;color:var(--txt);cursor:pointer;font-family:inherit;display:flex;align-items:center;gap:10px"><span style="font-size:17px">&#128274;</span> Passwort ändern</button>
+    <button onclick="showChangePassword();toggleUserMenu()" style="width:100%;text-align:left;padding:11px 16px;background:none;border:none;font-size:14px;color:var(--txt);cursor:pointer;font-family:inherit;display:flex;align-items:center;gap:10px"><span style="font-size:17px;width:24px;text-align:center;flex:none">&#128274;</span> Passwort ändern</button>
     <div style="height:.5px;background:var(--bdr);margin:0 16px"></div>
-    <button id="menu-alle-abmelden" onclick="if(confirm('Auf allen Geräten abmelden? Überall muss danach das Passwort neu eingegeben werden.')){doLogout(false,true);toggleUserMenu()}" style="width:100%;text-align:left;padding:11px 16px;background:none;border:none;font-size:14px;color:var(--red);cursor:pointer;font-family:inherit;display:flex;align-items:center;gap:10px"><span style="font-size:17px">&#8855;</span> Auf allen Geräten abmelden</button>
+    <button id="menu-alle-abmelden" onclick="if(confirm('Auf allen Geräten abmelden? Überall muss danach das Passwort neu eingegeben werden.')){doLogout(false,true);toggleUserMenu()}" style="width:100%;text-align:left;padding:11px 16px;background:none;border:none;font-size:14px;color:var(--red);cursor:pointer;font-family:inherit;display:flex;align-items:center;gap:10px"><span style="font-size:17px;width:24px;text-align:center;flex:none">&#128241;</span> Auf allen Geräten abmelden</button>
     <div style="height:.5px;background:var(--bdr);margin:0 16px"></div>
-    <button id="menu-datenschutz" onclick="toggleUserMenu();window.open('datenschutz.html','_blank','noopener')" style="width:100%;text-align:left;padding:11px 16px;background:none;border:none;font-size:14px;color:var(--txt);cursor:pointer;font-family:inherit;display:flex;align-items:center;gap:10px"><span style="font-size:17px">&#128196;</span> Datenschutz</button>
-    <button id="menu-konto-loeschen" onclick="toggleUserMenu();kontoLoeschenOeffnen()" style="display:none;width:100%;text-align:left;padding:11px 16px;background:none;border:none;font-size:14px;color:var(--txt);cursor:pointer;font-family:inherit;align-items:center;gap:10px"><span style="font-size:17px">&#128465;</span> Konto und Daten löschen</button>
+    <button id="menu-datenschutz" onclick="toggleUserMenu();window.open('datenschutz.html','_blank','noopener')" style="width:100%;text-align:left;padding:11px 16px;background:none;border:none;font-size:14px;color:var(--txt);cursor:pointer;font-family:inherit;display:flex;align-items:center;gap:10px"><span style="font-size:17px;width:24px;text-align:center;flex:none">&#128196;</span> Datenschutz</button>
+    <button id="menu-konto-loeschen" onclick="toggleUserMenu();kontoLoeschenOeffnen()" style="display:none;width:100%;text-align:left;padding:11px 16px;background:none;border:none;font-size:14px;color:var(--txt);cursor:pointer;font-family:inherit;align-items:center;gap:10px"><span style="font-size:17px;width:24px;text-align:center;flex:none">&#128465;</span> Konto und Daten löschen</button>
     <div id="menu-recht" style="padding:6px 16px 8px;font-size:11px;color:var(--gr3)">© 2026 Menüfuchs · Alle Rechte vorbehalten</div>
     <div style="height:.5px;background:var(--bdr);margin:0 16px"></div>
-    <button onclick="doLogout();toggleUserMenu()" style="width:100%;text-align:left;padding:11px 16px;background:none;border:none;font-size:14px;color:var(--red);cursor:pointer;font-family:inherit;display:flex;align-items:center;gap:10px"><span style="font-size:17px">&#8594;</span> Abmelden</button>
+    <button onclick="doLogout();toggleUserMenu()" style="width:100%;text-align:left;padding:11px 16px;background:none;border:none;font-size:14px;color:var(--red);cursor:pointer;font-family:inherit;display:flex;align-items:center;gap:10px"><span style="font-size:17px;width:24px;text-align:center;flex:none">&#128682;</span> Abmelden</button>
   </div>
 </div>
 
